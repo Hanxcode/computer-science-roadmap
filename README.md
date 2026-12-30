@@ -17,7 +17,7 @@ npm run dev
 npm run verify
 ```
 
-该命令依次执行 Astro 类型检查、生产构建、构建后站内链接检查和 Chromium 浏览器烟雾测试。
+该命令依次执行内容完整性测试、Astro 类型检查、生产构建、构建后站内链接检查和 Chromium 浏览器烟雾测试。
 
 ## 部署
 
