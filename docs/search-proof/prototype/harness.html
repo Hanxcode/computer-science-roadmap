@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>静态中文搜索一次性验证原型（非生产页面）</title>
+    <style>
+      :root { color-scheme: light; --ink: #17202a; --muted: #526273; --accent: #175cd3; --line: #d7e0ea; --bg: #f6f8fb; }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 28px; font: 15px/1.65 system-ui, "Microsoft YaHei", sans-serif; color: var(--ink); background: var(--bg); }
+      main { max-width: 1100px; margin: 0 auto; }
+      h1 { font-size: 1.5rem; margin: 0 0 8px; }
+      h2 { font-size: 1.05rem; margin: 24px 0 10px; }
+      .notice { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: #fff; padding: 12px 16px; border-radius: 8px; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      button, input, select { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+      button { cursor: pointer; }
+      button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .state { margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+      .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+      ol { padding-left: 24px; }
+      li { margin-bottom: 12px; }
+      .badge { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--accent); margin-right: 8px; }
+      .snippet { color: var(--muted); font-size: 0.9rem; margin: 3px 0; }
+      a { color: var(--accent); word-break: break-all; }
+      code { font-size: 0.85rem; }
+      .link-state { font-size: 0.8rem; margin-left: 8px; }
+      table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin-top: 8px; }
+      th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+      th { background: #eef3fa; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>静态中文搜索一次性验证原型</h1>
+      <p class="notice">
+        <strong>一次性验证材料，非生产页面。</strong>
+        本页面只在本地构建副本中提供，使用真实中文已发布内容比较四个候选方案在
+        <code>/computer-science-roadmap/</code> 子路径下的中文匹配、标题优先、摘要、索引体积与结果链接。
+      </p>
+
+      <h2>候选方案</h2>
+      <div id="candidate-buttons" class="controls"></div>
+
+      <h2>代表性中文查询（自由点击）</h2>
+      <div id="query-buttons" class="controls"></div>
+      <div class="controls">
+        <input id="custom-query" type="search" placeholder="输入自定义中文查询" aria-label="自定义中文查询" />
+        <button id="run-query" type="button">查询</button>
+        <button id="verify-links" type="button">验证当前结果链接</button>
+      </div>
+
+      <section class="state" aria-live="polite">
+        <h2 id="state-title">当前状态</h2>
+        <p id="state-meta" class="meta"></p>
+        <div id="state-results"></div>
+      </section>
+
+      <h2>构建期索引体积（字节）</h2>
+      <table id="size-table">
+        <thead><tr><th>候选方案</th><th>构建期索引总量</th><th>浏览器查询必需文件</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </main>
+
+    <script type="module">
+      import { QUERIES, createAdapters, normalizeLink } from './harness.mjs';
+
+      const { adapters, manifest } = await createAdapters();
+      window.__searchProof = { adapters, manifest, QUERIES };
+      let candidate = 'pagefind-entities';
+      let query = QUERIES[0];
+      let results = [];
+
+      const candidateLabels = {
+        'pagefind-plain': 'A: Pagefind 原样 HTML',
+        'pagefind-entities': 'B: Pagefind 实体记录',
+        minisearch: 'C: MiniSearch + Intl.Segmenter',
+        fuse: 'D: Fuse.js 模糊匹配',
+      };
+
+      const candidateButtons = document.getElementById('candidate-buttons');
+      const queryButtons = document.getElementById('query-buttons');
+      const stateTitle = document.getElementById('state-title');
+      const stateMeta = document.getElementById('state-meta');
+      const stateResults = document.getElementById('state-results');
+      const sizeBody = document.querySelector('#size-table tbody');
+
+      for (const [key, label] of Object.entries(candidateLabels)) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.dataset.candidate = key;
+        button.addEventListener('click', () => {
+          candidate = key;
+          render();
+        });
+        candidateButtons.append(button);
+      }
+
+      for (const item of QUERIES) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = item;
+        button.dataset.query = item;
+        button.addEventListener('click', () => {
+          query = item;
+          document.getElementById('custom-query').value = item;
+          render();
+        });
+        queryButtons.append(button);
+      }
+
+      for (const [key, sizes] of Object.entries(manifest.candidates)) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${candidateLabels[key]}</td><td>${sizes.totalBytes}</td><td>${sizes.browserBytes}</td>`;
+        sizeBody.append(row);
+      }
+
+      document.getElementById('run-query').addEventListener('click', () => {
+        query = document.getElementById('custom-query').value.trim();
+        if (query) render();
+      });
+
+      document.getElementById('verify-links').addEventListener('click', async () => {
+        const nodes = stateResults.querySelectorAll('[data-link]');
+        for (const node of nodes) {
+          const url = normalizeLink(node.dataset.link);
+          const [path, fragment] = url.split('#');
+          const status = node.querySelector('.link-state');
+          try {
+            const response = await fetch(path);
+            let ok = response.ok;
+            if (ok && fragment) {
+              const html = await response.text();
+              ok = html.includes(`id="${fragment}"`);
+            }
+            status.textContent = ok ? '✓ 子路径链接有效' : '✗ 链接无效';
+          } catch {
+            status.textContent = '✗ 请求失败';
+          }
+        }
+      });
+
+      async function render() {
+        results = await adapters[candidate].search(query);
+        for (const button of candidateButtons.children) {
+          button.classList.toggle('active', button.dataset.candidate === candidate);
+        }
+        for (const button of queryButtons.children) {
+          button.classList.toggle('active', button.dataset.query === query);
+        }
+        stateTitle.textContent = `当前状态：${candidateLabels[candidate]} · 「${query}」`;
+        stateMeta.textContent = `命中 ${results.length} 条；链接均以 ${manifest.base} 为前缀。`;
+        stateResults.replaceChildren();
+
+        const list = document.createElement('ol');
+        for (const result of results) {
+          const item = document.createElement('li');
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = result.type;
+          const title = document.createElement('strong');
+          title.textContent = result.title;
+          const score = document.createElement('span');
+          score.className = 'meta';
+          score.textContent = ` score=${result.score}`;
+          const snippet = document.createElement('p');
+          snippet.className = 'snippet';
+          snippet.textContent = result.snippet;
+          const link = document.createElement('a');
+          link.href = normalizeLink(result.url);
+          link.dataset.link = result.url;
+          link.textContent = normalizeLink(result.url);
+          const linkState = document.createElement('span');
+          linkState.className = 'link-state';
+          item.append(badge, title, score, snippet, link, linkState);
+          list.append(item);
+        }
+        stateResults.append(list);
+      }
+
+      await render();
+      window.__searchProofReady = true;
+    </script>
+  </body>
+</html>

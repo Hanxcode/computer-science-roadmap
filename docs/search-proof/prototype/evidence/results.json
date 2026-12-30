@@ -1,0 +1,2869 @@
+{
+  "base": "/computer-science-roadmap/",
+  "corpusCount": 50,
+  "corpusCounts": {
+    "path": 1,
+    "stage": 3,
+    "module": 6,
+    "point": 18,
+    "resource": 22
+  },
+  "queries": [
+    "MySQL 索引",
+    "Java 并发",
+    "缓存",
+    "事务隔离级别",
+    "廖雪峰",
+    "面向对象",
+    "持续交付",
+    "异常处理",
+    "联合索引",
+    "接口设计",
+    "Spring Boot",
+    "Java 后端开发"
+  ],
+  "sizes": {
+    "pagefind-plain": {
+      "totalBytes": 674056,
+      "browserBytes": 238729,
+      "browserGzipBytes": 175095,
+      "fileCount": 40
+    },
+    "pagefind-entities": {
+      "totalBytes": 643596,
+      "browserBytes": 208269,
+      "browserGzipBytes": 145183,
+      "fileCount": 64
+    },
+    "minisearch": {
+      "totalBytes": 168159,
+      "browserBytes": 168159,
+      "browserGzipBytes": 42987,
+      "fileCount": 2
+    },
+    "fuse": {
+      "totalBytes": 86411,
+      "browserBytes": 86411,
+      "browserGzipBytes": 25417,
+      "fileCount": 2
+    }
+  },
+  "runs": [
+    {
+      "candidate": "pagefind-plain",
+      "query": "MySQL 索引",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "点. MySQL 索引与查询优化. 理解 B+ 树索引、联合索引最左前缀与执行计划，定位并优化慢查询",
+          "score": "23.205",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": ". MySQL 8.0 Reference Manual :: Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 #",
+          "score": "9.838",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": ". MySQL 8.0 Reference Manual :: Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 #",
+          "score": "8.550",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": ". MySQL 8.0 Reference Manual :: Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 #",
+          "score": "8.493",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "SQL 查询基础",
+          "url": "/computer-science-roadmap/knowledge/sql-basics/",
+          "snippet": "英文. MySQL 8.0 Reference Manual. MySQL 8.0 官方参考手册，是 SQL 语法、数据类型与数据库管理的权威来源。 #MySQL#",
+          "score": "7.467",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "事务与隔离级别",
+          "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+          "snippet": "档、课程、书籍或开源项目。 官方文档英文. MySQL 8.0 Reference Manual :: InnoDB Transaction Isolation Levels. 官方事务隔离级别",
+          "score": "7.344",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "Java 并发",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": ". Java 并发与线程池. 理解线程生命周期、共享状态与线程池配置，写出安全且可观测的并发",
+          "score": "9.093",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "档英文. Java 并发官方教程. 介绍线程、同步、Executors 与并发工具类的官方入门材料。 #Java#并发#线",
+          "score": "4.022",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "档英文. Java 并发官方教程. 介绍线程、同步、Executors 与并发工具类的官方入门材料。 #Java#并发#线",
+          "score": "3.576",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "档英文. Java 并发官方教程. 介绍线程、同步、Executors 与并发工具类的官方入门材料。 #Java#并发#线",
+          "score": "3.465",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "事务与隔离级别",
+          "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+          "snippet": "和幻读现象。 锁与 MVCC：InnoDB 通过行锁和多版本并发控制兼顾并发与一致性。 死锁处理：保持加锁顺序",
+          "score": "3.383",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "档英文. Java 集合与泛型教程. Oracle 官方 Collections 教程，讲解 List、Map、Set 与泛型容器。 #Java#集合",
+          "score": "2.761",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 #Java#中文#在",
+          "score": "2.694",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "其他页面",
+          "title": "计算机学习路径与资源导航",
+          "url": "/computer-science-roadmap/",
+          "snippet": "档英文. The Java Tutorials. Oracle 官方 Java 教程，覆盖语言基础、集合、泛型、异常与并发。 #Java#入门#",
+          "score": "2.117",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": ". Java 语言基础. 理解 Java 程序运行机制与基础语法，掌握变量、控制流、方法与常用类库。 难度：入门.",
+          "score": "2.116",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": "队列与异步处理进阶. Java 并发与线程池进阶. 学习路径上下文. 职业方向. Java 后端开发 工程实践与",
+          "score": "1.841",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "缓存",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": ". Redis 缓存设计. 理解缓存读写策略、过期与淘汰机制，处理缓存穿透、击穿和一致性问题。 难度",
+          "score": "16.975",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "工程实践与生产就绪",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/",
+          "snippet": "↗ 缓存、消息与可观测性. 通过 Redis、消息队列以及日志、指标和链路追踪提升服务性能与可靠性。 Redis",
+          "score": "6.418",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "消息队列与异步处理",
+          "url": "/computer-science-roadmap/knowledge/message-queue/",
+          "snippet": "点. Redis 缓存设计进阶. 学习路径上下文. 职业方向. Java 后端开发 工程实践与生产就绪 / 缓存、消息",
+          "score": "5.472",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "日志、指标与链路追踪",
+          "url": "/computer-science-roadmap/knowledge/observability/",
+          "snippet": "与生产就绪 / 缓存、消息与可观测性. 学习优先级：拓展. 返回阶段查看知识模块：缓存、消息",
+          "score": "4.754",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "↗ 缓存、消息与可观测性. 通过 Redis、消息队列以及日志、指标和链路追踪提升服务性能与可靠性。 Redis",
+          "score": "4.708",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "MyBatis 与 JPA 数据访问",
+          "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+          "snippet": "Hibernate：用实体类和 EntityManager 管理持久化状态，理解一级缓存与懒加载。 Spring Data 仓储：通过接口方法",
+          "score": "3.576",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "后端业务大量围绕数据集合展开：查询结果、请求参数、缓存条目和去重集合都需要合适的容器。 核心概念",
+          "score": "3.535",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "涵盖数据结构、过期策略、持久化和缓存使用模式。 #Redis#缓存#官方文档. 访问外部资源 ↗",
+          "score": "3.392",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "接口设计入门. 集合与泛型入门. 关联知识点. Redis 缓存设计进阶. 学习路径上下文. 职业方向. Java 后",
+          "score": "3.332",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "事务隔离级别",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "事务与隔离级别",
+          "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+          "snippet": "点. 事务与隔离级别. 理解 ACID、事务隔离级别、锁与死锁，保证并发写入下的数据一致性。 难度：进",
+          "score": "16.025",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": "Levels. 官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 #MySQL#事务#隔离级别.",
+          "score": "11.719",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "MyBatis 与 JPA 数据访问",
+          "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+          "snippet": "↗ 返回首页. 前置知识点. SQL 查询基础入门. 事务与隔离级别进阶. 关联知识点. 暂无关联知识点。",
+          "score": "9.552",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "Levels. 官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 #MySQL#事务#隔离级别.",
+          "score": "8.239",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Levels. 官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 #MySQL#事务#隔离级别.",
+          "score": "7.775",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "前置知识点. SQL 查询基础入门. 关联知识点. 事务与隔离级别进阶. 学习路径上下文. 职业方向. Java 后",
+          "score": "7.467",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "廖雪峰",
+      "hits": [
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "· 必学. 模块学习资源. 在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象",
+          "score": "14.989",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "其他页面",
+          "title": "计算机学习路径与资源导航",
+          "url": "/computer-science-roadmap/",
+          "snippet": "#官方文档. 访问外部资源 ↗ 在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象",
+          "score": "13.966",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "、课程、书籍或开源项目。 在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象",
+          "score": "13.700",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "、课程、书籍或开源项目。 在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象",
+          "score": "13.646",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "· 必学. 模块学习资源. 在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象",
+          "score": "12.308",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "22 个学习资源. 学习资源库. 在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象",
+          "score": "11.295",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "面向对象",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "点. 面向对象与接口设计. 通过封装、继承、多态和接口设计划分职责，写出易扩展、可测试的",
+          "score": "7.276",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "个阶段. Java 基础与面向对象. 阶段目标. 建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见",
+          "score": "5.751",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 #Java#",
+          "score": "4.824",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "阶段. 阶段 01. Java 基础与面向对象. 建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务",
+          "score": "4.819",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "Java 基础与面向对象 / 面向对象与并发基础. 学习优先级：必学. 返回阶段查看知识模块：面向对象与并发",
+          "score": "4.762",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "其他页面",
+          "title": "计算机学习路径与资源导航",
+          "url": "/computer-science-roadmap/",
+          "snippet": "在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 #Java#",
+          "score": "3.571",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "在线教程中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 #Java#",
+          "score": "3.401",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Spring IoC 与依赖注入",
+          "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+          "snippet": "依赖注入. 访问外部资源 ↗ 返回首页. 前置知识点. 面向对象与接口设计入门. 关联知识点. 暂无关联知识点",
+          "score": "3.400",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": ". 学习路径上下文. 职业方向. Java 后端开发 Java 基础与面向对象 / Java 语法与核心类库. 学习优先级：必",
+          "score": "2.874",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "异常处理",
+          "url": "/computer-science-roadmap/knowledge/exception-handling/",
+          "snippet": ". 学习路径上下文. 职业方向. Java 后端开发 Java 基础与面向对象 / Java 语法与核心类库. 学习优先级：必",
+          "score": "2.830",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "持续交付",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Docker 与持续交付",
+          "url": "/computer-science-roadmap/knowledge/docker-ci-cd/",
+          "snippet": ". Docker 与持续交付. 容器化 Java 服务并接入 CI/CD，让构建、测试、镜像发布和部署可以重复",
+          "score": "8.396",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "工程实践与生产就绪",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/",
+          "snippet": "、可部署、可观测并可持续优化。 知识模块. 构建、测试与持续交付. 使用 Maven 或 Gradle、JUnit",
+          "score": "7.629",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "构建、测试与持续交付. 学习优先级：选学. 返回阶段查看知识模块：构建、测试与持续交付.",
+          "score": "6.717",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "JUnit 单元测试",
+          "url": "/computer-science-roadmap/knowledge/junit-testing/",
+          "snippet": "构建、测试与持续交付. 学习优先级：必学. 返回阶段查看知识模块：构建、测试与持续交付.",
+          "score": "6.294",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "化交付与线上排障能力，使服务可测试、可部署、可观测并可持续优化。 构建、测试与持续",
+          "score": "5.567",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "日志、指标与链路追踪",
+          "url": "/computer-science-roadmap/knowledge/observability/",
+          "snippet": ". 前置知识点. Spring Boot REST 接口进阶. Docker 与持续交付进阶. 关联知识点. 暂无关联知识点。 学习",
+          "score": "4.137",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "建并运行容器化应用与镜像。 #Docker#容器#持续交付. 访问外部资源 ↗ 官方文档英文. GitHub Actions Documentation",
+          "score": "2.624",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "异常处理",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "异常处理",
+          "url": "/computer-science-roadmap/knowledge/exception-handling/",
+          "snippet": "点. 异常处理. 区分受检异常与运行时异常，使用 try/catch/finally 和自定义异常写出可诊断的代码。",
+          "score": "8.118",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "参数校验与统一异常处理",
+          "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+          "snippet": "校验与统一异常处理. 使用 Bean Validation 校验请求参数，并通过 @RestControllerAdvice 返回一致的错误结构。 难度：进阶.",
+          "score": "6.073",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": ". Java 异常处理官方教程. 系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 #Java#异常#",
+          "score": "5.969",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": ". Java 异常处理官方教程. 系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 #Java#异常#",
+          "score": "5.252",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": ". Java 异常处理官方教程. 系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 #Java#异常#",
+          "score": "5.101",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "链，再通过小练习巩固语法。遇到异常时学会阅读堆栈信息，并继续学习异常处理与集合类。 学习资源. 直接",
+          "score": "4.033",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "其他页面",
+          "title": "计算机学习路径与资源导航",
+          "url": "/computer-science-roadmap/",
+          "snippet": ". Oracle 官方 Java 教程，覆盖语言基础、集合、泛型、异常与并发。 #Java#入门#官方文档. 访问外部",
+          "score": "3.125",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": ". 前置知识点. Java 语言基础入门. 关联知识点. 异常处理入门. 学习路径上下文. 职业方向. Java 后端开发",
+          "score": "3.051",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": ". 理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。 Spring IoC 与依赖注入进阶 · 必",
+          "score": "3.042",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "联合索引",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": ". MySQL 索引与查询优化. 理解 B+ 树索引、联合索引最左前缀与执行计划，定位并优化慢查询。",
+          "score": "11.881",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": ": Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 #MySQL#索引#查询优",
+          "score": "8.077",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": ": Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 #MySQL#索引#查询优",
+          "score": "5.767",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": ": Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 #MySQL#索引#查询优",
+          "score": "5.631",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "接口设计",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "面向对象与接口设计. 通过封装、继承、多态和接口设计划分职责，写出易扩展、可测试的业务代码",
+          "score": "4.965",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "Java 接口与继承官方教程. 解释接口、继承、多态与抽象类的设计取舍和语法规则。 #Java#面向对象#",
+          "score": "4.331",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": "Redis 缓存设计. 理解缓存读写策略、过期与淘汰机制，处理缓存穿透、击穿和一致性问题。 难度：",
+          "score": "3.968",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": "Spring Boot REST 接口. 使用 Spring MVC 控制器、请求映射和响应状态码实现清晰稳定的 RESTful 接口。 难度：进阶. Spring Boot",
+          "score": "3.478",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "Java 接口与继承官方教程. 解释接口、继承、多态与抽象类的设计取舍和语法规则。 #Java#面向对象#",
+          "score": "3.474",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "消息队列与异步处理",
+          "url": "/computer-science-roadmap/knowledge/message-queue/",
+          "snippet": "首页. 前置知识点. Spring Boot REST 接口进阶. 关联知识点. Redis 缓存设计进阶. 学习路径上下文. 职业",
+          "score": "3.372",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "并发设计的经典著作。 #Java#并发#技术书籍. 访问外部资源 ↗ 返回首页. 前置知识点. 面向对象与接口",
+          "score": "3.337",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Spring IoC 与依赖注入",
+          "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+          "snippet": "访问外部资源 ↗ 返回首页. 前置知识点. 面向对象与接口设计入门. 关联知识点. 暂无关联知识点。 学习路径",
+          "score": "3.154",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Java 接口与继承官方教程. 解释接口、继承、多态与抽象类的设计取舍和语法规则。 #Java#面向对象#",
+          "score": "2.958",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "Spring Boot",
+      "hits": [
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": ". Spring Boot REST 接口. 使用 Spring MVC 控制器、请求映射和响应状态码实现清晰稳定的 RESTful 接口。 难度：进阶. Spring",
+          "score": "14.783",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": "HTTP 服务。 #Spring Boot#REST#实操. 访问外部资源 ↗ 官方文档英文. Spring Boot Reference Documentation. Spring Boot 官方参考",
+          "score": "6.552",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Spring IoC 与依赖注入",
+          "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+          "snippet": ". Spring IoC 与依赖注入. 理解 Spring 容器如何管理 Bean 生命周期，并通过构造器注入组织应用依赖。 难度：进阶.",
+          "score": "6.381",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "HTTP 服务。 #Spring Boot#REST#实操. 访问外部资源 ↗ 官方文档英文. Spring Boot Reference Documentation. Spring Boot 官方参考",
+          "score": "5.898",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习资源",
+          "title": "学习资源",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "档英文. Spring Boot Reference Documentation. Spring Boot 官方参考文档，覆盖自动配置、Web 开发与生产特性。 #Spring Boot#REST",
+          "score": "5.761",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "参数校验与统一异常处理",
+          "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+          "snippet": "档英文. Spring Framework Documentation :: Bean Validation. 讲解 Bean Validation 集成与在 Spring MVC 中校验请求参数的方法。 #Spring#",
+          "score": "5.478",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "。 最小示例. <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-web</artifactId> <",
+          "score": "4.996",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "消息队列与异步处理",
+          "url": "/computer-science-roadmap/knowledge/message-queue/",
+          "snippet": "异步处理. 访问外部资源 ↗ 返回首页. 前置知识点. Spring Boot REST 接口进阶. 关联知识点. Redis 缓存设计",
+          "score": "3.079",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "日志、指标与链路追踪",
+          "url": "/computer-science-roadmap/knowledge/observability/",
+          "snippet": "#OpenTelemetry. 访问外部资源 ↗ 返回首页. 前置知识点. Spring Boot REST 接口进阶. Docker 与持续交付进阶. 关联",
+          "score": "3.079",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": "文档. 访问外部资源 ↗ 返回首页. 前置知识点. Spring Boot REST 接口进阶. 关联知识点. 消息队列与异步",
+          "score": "2.941",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-plain",
+      "query": "Java 后端开发",
+      "hits": [
+        {
+          "id": "",
+          "type": "其他页面",
+          "title": "职业方向",
+          "url": "/computer-science-roadmap/careers/",
+          "snippet": "完整的能力范围。 职业方向列表. 职业方向. Java 后端开发. 从 Java 编程基础出发，逐步掌握 Web 服务与数据",
+          "score": "1.069",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "方向. Java 后端开发. 从 Java 编程基础出发，逐步掌握 Web 服务与数据访问，最终具备生产环境交付、观测与",
+          "score": "1.017",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": ". Java 语言基础. 理解 Java 程序运行机制与基础语法，掌握变量、控制流、方法与常用类库。 难度：入门.",
+          "score": "0.978",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "其他页面",
+          "title": "计算机学习路径与资源导航",
+          "url": "/computer-science-roadmap/",
+          "snippet": "者了解完整的能力范围。 查看全部职业方向. Java 后端开发. 从 Java 编程基础出发，逐步掌握 Web 服务与数据",
+          "score": "0.945",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "异常处理",
+          "url": "/computer-science-roadmap/knowledge/exception-handling/",
+          "snippet": "档英文. Java 异常处理官方教程. 系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 #Java#",
+          "score": "0.812",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "档英文. Java 集合与泛型教程. Oracle 官方 Collections 教程，讲解 List、Map、Set 与泛型容器。 #Java#集合",
+          "score": "0.783",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "点. Java 并发与线程池. 理解线程生命周期、共享状态与线程池配置，写出安全且可观测的",
+          "score": "0.780",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "SQL 查询基础",
+          "url": "/computer-science-roadmap/knowledge/sql-basics/",
+          "snippet": "置知识点。 关联知识点. Java 语言基础入门. 学习路径上下文. 职业方向. Java 后端开发 Web 服务与数据访问 /",
+          "score": "0.725",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "事务与隔离级别进阶. 学习路径上下文. 职业方向. Java 后端开发 Web 服务与数据访问 / MySQL 与数据访问. 学习",
+          "score": "0.722",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "参数校验与统一异常处理",
+          "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+          "snippet": "点. 暂无关联知识点。 学习路径上下文. 职业方向. Java 后端开发 Web 服务与数据访问 / Spring Boot 与 REST 接口.",
+          "score": "0.686",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "Docker 与持续交付",
+          "url": "/computer-science-roadmap/knowledge/docker-ci-cd/",
+          "snippet": "点. 暂无关联知识点。 学习路径上下文. 职业方向. Java 后端开发 工程实践与生产就绪 / 构建、测试与持续",
+          "score": "0.653",
+          "metaFilters": []
+        },
+        {
+          "id": "",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "中文. 廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 #Java#中文#在",
+          "score": "0.627",
+          "metaFilters": []
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "MySQL 索引",
+      "hits": [
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "MySQL 索引与查询优化. 理解 B+ 树索引、联合索引最左前缀与执行计划，定位并优化慢查询。 索引",
+          "score": "37.134",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:mysql-indexes",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: Indexes",
+          "url": "/computer-science-roadmap/resources/#resource-mysql-indexes",
+          "snippet": "MySQL 8.0 Reference Manual :: Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 MySQL 索引",
+          "score": "20.350",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "module:mysql-data-access",
+          "type": "知识模块",
+          "title": "MySQL 与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-mysql-data-access",
+          "snippet": "MySQL 与数据访问. 掌握 SQL、索引与事务基础，使用 MyBatis 或 JPA 完成可靠的数据持久化。",
+          "score": "19.312",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "Java 并发",
+      "hits": [
+        {
+          "id": "resource:oracle-concurrency",
+          "type": "学习资源",
+          "title": "Java 并发官方教程",
+          "url": "/computer-science-roadmap/resources/#resource-oracle-concurrency",
+          "snippet": "Java 并发官方教程. 介绍线程、同步、Executors 与并发工具类的官方入门材料。 Java 并发 线程池. 官方文档",
+          "score": "25.028",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:java-concurrency",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "Java 并发与线程池. 理解线程生命周期、共享状态与线程池配置，写出安全且可观测的并发代码",
+          "score": "23.401",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:java-concurrency-in-practice",
+          "type": "学习资源",
+          "title": "Java Concurrency in Practice",
+          "url": "/computer-science-roadmap/resources/#resource-java-concurrency-in-practice",
+          "snippet": "Java Concurrency in Practice. Brian Goetz 等著，系统讲解线程安全、共享状态与并发设计的经典著作。 Java 并发 技术书籍. 技术",
+          "score": "11.571",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "stage:java-backend-foundations",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "Java 基础与面向对象. 建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+          "score": "11.212",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:oracle-java-tutorial",
+          "type": "学习资源",
+          "title": "The Java Tutorials",
+          "url": "/computer-science-roadmap/resources/#resource-oracle-java-tutorial",
+          "snippet": "The Java Tutorials. Oracle 官方 Java 教程，覆盖语言基础、集合、泛型、异常与并发。 Java 入门 官方文档. 官方文",
+          "score": "11.162",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:collections-generics",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "记住常用集合的复杂度与线程安全性，拒绝在遍历时直接修改集合。并发场景需要进一步了解 java.util.concurrent 中的并发容器。",
+          "score": "4.392",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "缓存",
+      "hits": [
+        {
+          "id": "point:redis-cache",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": "Redis 缓存设计. 理解缓存读写策略、过期与淘汰机制，处理缓存穿透、击穿和一致性问题。 Redis 常用",
+          "score": "28.888",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "module:caching-messaging-observability",
+          "type": "知识模块",
+          "title": "缓存、消息与可观测性",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-caching-messaging-observability",
+          "snippet": "缓存、消息与可观测性. 通过 Redis、消息队列以及日志、指标和链路追踪提升服务性能与可靠性。",
+          "score": "19.359",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:redis-docs",
+          "type": "学习资源",
+          "title": "Redis Documentation",
+          "url": "/computer-science-roadmap/resources/#resource-redis-docs",
+          "snippet": "Redis Documentation. Redis 官方文档，涵盖数据结构、过期策略、持久化和缓存使用模式。 Redis 缓存 官方文档",
+          "score": "15.594",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:mybatis-jpa",
+          "type": "知识点",
+          "title": "MyBatis 与 JPA 数据访问",
+          "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+          "snippet": "Hibernate ：用实体类和 EntityManager 管理持久化状态，理解一级缓存与懒加载。 Spring Data 仓储 ：通过接口方法",
+          "score": "4.591",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:collections-generics",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "后端业务大量围绕数据集合展开：查询结果、请求参数、缓存条目和去重集合都需要合适的容器。 核心概念",
+          "score": "4.430",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "事务隔离级别",
+      "hits": [
+        {
+          "id": "resource:mysql-transactions",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: InnoDB Transaction Isolation Levels",
+          "url": "/computer-science-roadmap/resources/#resource-mysql-transactions",
+          "snippet": "Isolation Levels. 官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 MySQL 事务 隔离级别. 官方文",
+          "score": "28.902",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:mysql-transactions",
+          "type": "知识点",
+          "title": "事务与隔离级别",
+          "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+          "snippet": "事务与隔离级别. 理解 ACID、事务隔离级别、锁与死锁，保证并发写入下的数据一致性。 当多个请求同时修改",
+          "score": "28.163",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "廖雪峰",
+      "hits": [
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/#resource-liaoxuefeng-java",
+          "snippet": "廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程. 在线",
+          "score": "40.109",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "面向对象",
+      "hits": [
+        {
+          "id": "module:object-oriented-and-concurrency",
+          "type": "知识模块",
+          "title": "面向对象与并发基础",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+          "snippet": "面向对象与并发基础. 理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+          "score": "17.699",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:oop-design",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "面向对象与接口设计. 通过封装、继承、多态和接口设计划分职责，写出易扩展、可测试的业务代码",
+          "score": "15.471",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "stage:java-backend-foundations",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "Java 基础与面向对象. 建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+          "score": "14.857",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/#resource-liaoxuefeng-java",
+          "snippet": "廖雪峰 Java 教程. 面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程. 在线",
+          "score": "13.866",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:oracle-interfaces-inheritance",
+          "type": "学习资源",
+          "title": "Java 接口与继承官方教程",
+          "url": "/computer-science-roadmap/resources/#resource-oracle-interfaces-inheritance",
+          "snippet": "Java 接口与继承官方教程. 解释接口、继承、多态与抽象类的设计取舍和语法规则。 Java 面向对象 接口. 官方",
+          "score": "12.512",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "掌握变量、控制流、方法与常用类库。 Java 是面向对象的后端开发主力语言。学习 Java 后端，先要理解",
+          "score": "5.223",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "持续交付",
+      "hits": [
+        {
+          "id": "module:build-test-delivery",
+          "type": "知识模块",
+          "title": "构建、测试与持续交付",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-build-test-delivery",
+          "snippet": "构建、测试与持续交付. 使用 Maven 或 Gradle、JUnit、Docker 与 CI/CD 建立可重复的构建、测试和发布",
+          "score": "16.350",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "stage:java-backend-production",
+          "type": "学习阶段",
+          "title": "工程实践与生产就绪",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/",
+          "snippet": "工程实践与生产就绪. 形成工程化交付与线上排障能力，使服务可测试、可部署、可观测并可持续优",
+          "score": "15.046",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:docker-get-started",
+          "type": "学习资源",
+          "title": "Docker Get Started",
+          "url": "/computer-science-roadmap/resources/#resource-docker-get-started",
+          "snippet": "Docker Get Started. Docker 官方入门教程，构建并运行容器化应用与镜像。 Docker 容器 持续交付. 官方文档.",
+          "score": "14.418",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:docker-ci-cd",
+          "type": "知识点",
+          "title": "Docker 与持续交付",
+          "url": "/computer-science-roadmap/knowledge/docker-ci-cd/",
+          "snippet": "与持续交付. 容器化 Java 服务并接入 CI/CD，让构建、测试、镜像发布和部署可以重复执行。",
+          "score": "12.888",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:maven-gradle",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "目录，避免“本地能构建、CI 失败”。把测试和检查接入构建，继续学习持续集成与容器交付。",
+          "score": "4.502",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "异常处理",
+      "hits": [
+        {
+          "id": "resource:oracle-exceptions",
+          "type": "学习资源",
+          "title": "Java 异常处理官方教程",
+          "url": "/computer-science-roadmap/resources/#resource-oracle-exceptions",
+          "snippet": "Java 异常处理官方教程. 系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 Java 异常 官方文档.",
+          "score": "16.019",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:exception-handling",
+          "type": "知识点",
+          "title": "异常处理",
+          "url": "/computer-science-roadmap/knowledge/exception-handling/",
+          "snippet": "异常处理. 区分受检异常与运行时异常，使用 try/catch/finally 和自定义异常写出可诊断的代码。 异常机制",
+          "score": "14.779",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "module:spring-boot-rest",
+          "type": "知识模块",
+          "title": "Spring Boot 与 REST 接口",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+          "snippet": "Spring Boot 与 REST 接口. 理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+          "score": "12.088",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "module:java-programming-basics",
+          "type": "知识模块",
+          "title": "Java 语法与核心类库",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-java-programming-basics",
+          "snippet": "Java 语法与核心类库. 掌握语法、流程控制、异常处理、集合与泛型，能够编写结构清晰的 Java 程序。",
+          "score": "12.000",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:spring-mvc-validation",
+          "type": "知识点",
+          "title": "参数校验与统一异常处理",
+          "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+          "snippet": "验与统一异常处理. 使用 Bean Validation 校验请求参数，并通过 @RestControllerAdvice 返回一致的错误结构。 接口边界是防止脏数据",
+          "score": "11.166",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "JDK 版本与工具链，再通过小练习巩固语法。遇到异常时学会阅读堆栈信息，并继续学习异常处理与集合类。",
+          "score": "4.952",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "联合索引",
+      "hits": [
+        {
+          "id": "resource:mysql-indexes",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: Indexes",
+          "url": "/computer-science-roadmap/resources/#resource-mysql-indexes",
+          "snippet": "MySQL 8.0 Reference Manual :: Indexes. 官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 MySQL 索引",
+          "score": "20.012",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "MySQL 索引与查询优化. 理解 B+ 树索引、联合索引最左前缀与执行计划，定位并优化慢查询。 索引",
+          "score": "18.932",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "接口设计",
+      "hits": [
+        {
+          "id": "resource:oracle-interfaces-inheritance",
+          "type": "学习资源",
+          "title": "Java 接口与继承官方教程",
+          "url": "/computer-science-roadmap/resources/#resource-oracle-interfaces-inheritance",
+          "snippet": "Java 接口与继承官方教程. 解释接口、继承、多态与抽象类的设计取舍和语法规则。 Java 面向对象 接口. 官方",
+          "score": "13.157",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "module:object-oriented-and-concurrency",
+          "type": "知识模块",
+          "title": "面向对象与并发基础",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+          "snippet": "面向对象与并发基础. 理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+          "score": "11.386",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:oop-design",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "对象与接口设计. 通过封装、继承、多态和接口设计划分职责，写出易扩展、可测试的业务代码。",
+          "score": "11.032",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:spring-boot-rest",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": "Boot REST 接口. 使用 Spring MVC 控制器、请求映射和响应状态码实现清晰稳定的 RESTful 接口。 Spring Boot 让 Web 应用的启动和",
+          "score": "7.730",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:message-queue",
+          "type": "知识点",
+          "title": "消息队列与异步处理",
+          "url": "/computer-science-roadmap/knowledge/message-queue/",
+          "snippet": "耦 ：生产者发布事件，消费者按自身节奏处理，降低接口响应时间并隔离故障。 可靠投递 ：理解确认机制、",
+          "score": "3.215",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "Spring Boot",
+      "hits": [
+        {
+          "id": "resource:spring-boot-reference",
+          "type": "学习资源",
+          "title": "Spring Boot Reference Documentation",
+          "url": "/computer-science-roadmap/resources/#resource-spring-boot-reference",
+          "snippet": "Spring Boot Reference Documentation. Spring Boot 官方参考文档，覆盖自动配置、Web 开发与生产特性。 Spring Boot REST 官方文档. 官方",
+          "score": "32.814",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "module:spring-boot-rest",
+          "type": "知识模块",
+          "title": "Spring Boot 与 REST 接口",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+          "snippet": "Spring Boot 与 REST 接口. 理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+          "score": "32.385",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:spring-boot-rest",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": "Spring Boot REST 接口. 使用 Spring MVC 控制器、请求映射和响应状态码实现清晰稳定的 RESTful 接口。 Spring Boot 让 Web 应用的启动",
+          "score": "30.136",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "resource:spring-rest-guide",
+          "type": "学习资源",
+          "title": "Building a RESTful Web Service",
+          "url": "/computer-science-roadmap/resources/#resource-spring-rest-guide",
+          "snippet": "Building a RESTful Web Service. Spring 官方实操指南，一步一步构建可运行的 RESTful HTTP 服务。 Spring Boot REST 实操. 在",
+          "score": "11.984",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "stage:java-backend-web-data",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": "Web 服务与数据访问. 掌握 Spring Boot Web 开发与关系型数据库访问，能够独立实现可用的后端接口。",
+          "score": "11.929",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:spring-ioc",
+          "type": "知识点",
+          "title": "Spring IoC 与依赖注入",
+          "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+          "snippet": "Spring IoC 与依赖注入. 理解 Spring 容器如何管理 Bean 生命周期，并通过构造器注入组织应用依赖。 Spring 的核心是控制反转",
+          "score": "8.470",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:maven-gradle",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "方向。 最小示例 <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-web</artifactId> <",
+          "score": "4.592",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "pagefind-entities",
+      "query": "Java 后端开发",
+      "hits": [
+        {
+          "id": "path:java-backend",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "Java 后端开发. 从 Java 编程基础出发，逐步掌握 Web 服务与数据访问，最终具备生产环境交付、观测与优化",
+          "score": "27.555",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "stage:java-backend-web-data",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": "Web 服务与数据访问. 掌握 Spring Boot Web 开发与关系型数据库访问，能够独立实现可用的后端接口。",
+          "score": "20.189",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "Java 语言基础. 理解 Java 程序运行机制与基础语法，掌握变量、控制流、方法与常用类库。 Java 是面向对象的",
+          "score": "13.035",
+          "metaFilters": [
+            "type"
+          ]
+        },
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "优化慢查询。 索引决定数据库能否快速定位数据。后端开发者需要读懂执行计划，结合业务访问模式设计索引",
+          "score": "7.089",
+          "metaFilters": [
+            "type"
+          ]
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "MySQL 索引",
+      "hits": [
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "索引决定数据库能否快速定位数据。后端开发者需要读懂执行计划，结合业务访问模式设计索引，而不是盲目加索引。 核心概念 B+ 树索引 ：主键索引存储整行，二级索引存储索引列和主键值。 联合索引 ：…",
+          "score": "37.131"
+        },
+        {
+          "id": "resource:mysql-indexes",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: Indexes",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 MySQL 索引 查询优化 官方文档",
+          "score": "33.112"
+        },
+        {
+          "id": "module:mysql-data-access",
+          "type": "知识模块",
+          "title": "MySQL 与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-mysql-data-access",
+          "snippet": "掌握 SQL、索引与事务基础，使用 MyBatis 或 JPA 完成可靠的数据持久化。",
+          "score": "23.798"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "Java 并发",
+      "hits": [
+        {
+          "id": "resource:oracle-concurrency",
+          "type": "学习资源",
+          "title": "Java 并发官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "介绍线程、同步、Executors 与并发工具类的官方入门材料。 Java 并发 线程池 官方文档",
+          "score": "30.267"
+        },
+        {
+          "id": "stage:java-backend-foundations",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+          "score": "29.433"
+        },
+        {
+          "id": "point:java-concurrency",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "后端服务需要同时处理大量请求。并发编程的核心不是“多开线程”，而是正确管理共享状态、任务队列和资源上限。 核心概念 线程与任务 ：区分 Thread 、 Runnable 、 Callable 与 Future 。 线程安…",
+          "score": "25.277"
+        },
+        {
+          "id": "resource:java-concurrency-in-practice",
+          "type": "学习资源",
+          "title": "Java Concurrency in Practice",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Brian Goetz 等著，系统讲解线程安全、共享状态与并发设计的经典著作。 Java 并发 技术书籍 技术书籍",
+          "score": "22.567"
+        },
+        {
+          "id": "resource:oracle-java-tutorial",
+          "type": "学习资源",
+          "title": "The Java Tutorials",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Oracle 官方 Java 教程，覆盖语言基础、集合、泛型、异常与并发。 Java 入门 官方文档 官方文档",
+          "score": "21.260"
+        },
+        {
+          "id": "point:collections-generics",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "… key -> new ArrayList<>()).add(\"java-basics\"); 学习建议 记住常用集合的复杂度与线程安全性，拒绝在遍历时直接修改集合。并发场景需要进一步了解 java.util.concurrent 中的并发容器。",
+          "score": "10.496"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "缓存",
+      "hits": [
+        {
+          "id": "point:redis-cache",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": "Redis 常用于降低数据库压力、缓存热点数据和实现分布式协调。缓存引入了一致性和可用性权衡，需要结合业务场景设计。 核心概念 缓存模式 ：Cache Aside 先更新数据库再删除缓存，读时回填并设置合理过期时间。 过期与淘…",
+          "score": "64.763"
+        },
+        {
+          "id": "resource:redis-docs",
+          "type": "学习资源",
+          "title": "Redis Documentation",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Redis 官方文档，涵盖数据结构、过期策略、持久化和缓存使用模式。 Redis 缓存 官方文档 官方文档",
+          "score": "33.428"
+        },
+        {
+          "id": "module:caching-messaging-observability",
+          "type": "知识模块",
+          "title": "缓存、消息与可观测性",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-caching-messaging-observability",
+          "snippet": "通过 Redis、消息队列以及日志、指标和链路追踪提升服务性能与可靠性。",
+          "score": "16.004"
+        },
+        {
+          "id": "point:mybatis-jpa",
+          "type": "知识点",
+          "title": "MyBatis 与 JPA 数据访问",
+          "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+          "snippet": "…用实体类和 EntityManager 管理持久化状态，理解一级缓存与懒加载。 Spring Data 仓储 ：通过接口方法名或 @Query 派生查询，减少样板代码。 事务边界 ：数据访问方法应配合事务管理，避免在视图层触发额外查询。 最小示例 publ…",
+          "score": "12.045"
+        },
+        {
+          "id": "point:collections-generics",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "后端业务大量围绕数据集合展开：查询结果、请求参数、缓存条目和去重集合都需要合适的容器。 核心概念 集合接口 ： List 保持顺序， Set 保证唯一性， Map 建立键值映射。 实现取舍 ： ArrayList 适合随机访问， Linked…",
+          "score": "11.939"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "事务隔离级别",
+      "hits": [
+        {
+          "id": "point:mysql-transactions",
+          "type": "知识点",
+          "title": "事务与隔离级别",
+          "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+          "snippet": "当多个请求同时修改同一组数据时，事务用于保证操作要么全部生效，要么全部回滚。理解隔离级别有助于判断并发行为。 核心概念 ACID ：原子性、一致性、隔离性和持久性共同描述事务语义。 隔离级别 ：读未提交、读已提交、可重复读和…",
+          "score": "132.710"
+        },
+        {
+          "id": "resource:mysql-transactions",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: InnoDB Transaction Isolation Levels",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 MySQL 事务 隔离级别 官方文档",
+          "score": "77.945"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "廖雪峰",
+      "hits": [
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程 在线教程",
+          "score": "46.369"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "面向对象",
+      "hits": [
+        {
+          "id": "stage:java-backend-foundations",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+          "score": "48.897"
+        },
+        {
+          "id": "point:oop-design",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "面向对象不是语法练习，而是控制复杂度的工具。合理的对象边界能让业务规则集中、依赖清晰，也更容易替换实现。 核心概念 封装 ：把状态和操作状态的方法放在一起，只暴露必要的接口。 继承与组合 ：优…",
+          "score": "29.729"
+        },
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程 在线教程",
+          "score": "20.241"
+        },
+        {
+          "id": "resource:oracle-interfaces-inheritance",
+          "type": "学习资源",
+          "title": "Java 接口与继承官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "解释接口、继承、多态与抽象类的设计取舍和语法规则。 Java 面向对象 接口 官方文档",
+          "score": "17.801"
+        },
+        {
+          "id": "module:object-oriented-and-concurrency",
+          "type": "知识模块",
+          "title": "面向对象与并发基础",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+          "snippet": "理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+          "score": "15.657"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "Java 是面向对象的后端开发主力语言。学习 Java 后端，先要理解代码如何被编译为字节码并运行在 Java 虚拟机（JVM）之上。 核心概念 JVM 与字节码 ：源码经 javac 编译为 .clas…",
+          "score": "12.652"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "持续交付",
+      "hits": [
+        {
+          "id": "stage:java-backend-production",
+          "type": "学习阶段",
+          "title": "工程实践与生产就绪",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/",
+          "snippet": "形成工程化交付与线上排障能力，使服务可测试、可部署、可观测并可持续优化。",
+          "score": "36.690"
+        },
+        {
+          "id": "point:docker-ci-cd",
+          "type": "知识点",
+          "title": "Docker 与持续交付",
+          "url": "/computer-science-roadmap/knowledge/docker-ci-cd/",
+          "snippet": "持续交付把代码变更自动转化为经过验证的构建产物和部署。容器提供一致的运行环境，CI/CD 负责把验证和发布串联起来。 核心概念 容器镜像 ：通过多阶段 Dockerfile 分离构建环境和运行…",
+          "score": "29.454"
+        },
+        {
+          "id": "resource:docker-get-started",
+          "type": "学习资源",
+          "title": "Docker Get Started",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "…官方入门教程，构建并运行容器化应用与镜像。 Docker 容器 持续交付 官方文档",
+          "score": "17.801"
+        },
+        {
+          "id": "module:build-test-delivery",
+          "type": "知识模块",
+          "title": "构建、测试与持续交付",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-build-test-delivery",
+          "snippet": "使用 Maven 或 Gradle、JUnit、Docker 与 CI/CD 建立可重复的构建、测试和发布流程。",
+          "score": "16.753"
+        },
+        {
+          "id": "point:maven-gradle",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "…，避免“本地能构建、CI 失败”。把测试和检查接入构建，继续学习持续集成与容器交付。",
+          "score": "11.378"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "异常处理",
+      "hits": [
+        {
+          "id": "point:exception-handling",
+          "type": "知识点",
+          "title": "异常处理",
+          "url": "/computer-science-roadmap/knowledge/exception-handling/",
+          "snippet": "异常机制让程序在出错时保留上下文并沿调用栈传播问题。后端服务需要把异常转换为清晰的日志、指标和接口错误响应。 核心概念 Throwable 体系 ： Error 通常表示不可恢复的 JVM 问…",
+          "score": "42.747"
+        },
+        {
+          "id": "resource:oracle-exceptions",
+          "type": "学习资源",
+          "title": "Java 异常处理官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 Java 异常 官方文档 官方文档",
+          "score": "32.903"
+        },
+        {
+          "id": "point:spring-mvc-validation",
+          "type": "知识点",
+          "title": "参数校验与统一异常处理",
+          "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+          "snippet": "接口边界是防止脏数据进入业务层的第一道防线。参数校验和统一异常处理能让调用方稳定地理解错误原因。 核心概念 声明式校验 ：在请求 DTO 上使用 @NotBlank 、 @Size 、 @Min 等注解，并在控制器参数上添加 @Valid 。 错误收…",
+          "score": "28.317"
+        },
+        {
+          "id": "module:java-programming-basics",
+          "type": "知识模块",
+          "title": "Java 语法与核心类库",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-java-programming-basics",
+          "snippet": "掌握语法、流程控制、异常处理、集合与泛型，能够编写结构清晰的 Java 程序。",
+          "score": "27.719"
+        },
+        {
+          "id": "module:spring-boot-rest",
+          "type": "知识模块",
+          "title": "Spring Boot 与 REST 接口",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+          "snippet": "理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+          "score": "27.400"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "…习建议 先熟悉 JDK 版本与工具链，再通过小练习巩固语法。遇到异常时学会阅读堆栈信息，并继续学习异常处理与集合类。",
+          "score": "10.560"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "联合索引",
+      "hits": [
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "索引决定数据库能否快速定位数据。后端开发者需要读懂执行计划，结合业务访问模式设计索引，而不是盲目加索引。 核心概念 B+ 树索引 ：主键索引存储整行，二级索引存储索引列和主键值。 联合索引 ：…",
+          "score": "47.695"
+        },
+        {
+          "id": "resource:mysql-indexes",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: Indexes",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 MySQL 索引 查询优化 官方文档",
+          "score": "29.861"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "接口设计",
+      "hits": [
+        {
+          "id": "point:oop-design",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "… 核心概念 封装 ：把状态和操作状态的方法放在一起，只暴露必要的接口。 继承与组合 ：优先使用组合复用行为，继承只用于真正的“是一个”关系。 多态 ：面向接口编程，让调用方依赖抽象而不是具体实现。 接口与依赖方向 ：高层业务模块不应直接依赖低层细节，依赖应…",
+          "score": "33.436"
+        },
+        {
+          "id": "resource:oracle-interfaces-inheritance",
+          "type": "学习资源",
+          "title": "Java 接口与继承官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "解释接口、继承、多态与抽象类的设计取舍和语法规则。 Java 面向对象 接口 官方文档",
+          "score": "29.602"
+        },
+        {
+          "id": "module:object-oriented-and-concurrency",
+          "type": "知识模块",
+          "title": "面向对象与并发基础",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+          "snippet": "理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+          "score": "26.434"
+        },
+        {
+          "id": "point:spring-boot-rest",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": "Spring Boot 让 Web 应用的启动和配置变得简单。设计 REST 接口时，需要关注资源建模、HTTP 语义、状态码和接口契约。 核心概念 控制器与映射 ：使用 @RestController 、 @RequestMapping 、 @GetM…",
+          "score": "23.202"
+        },
+        {
+          "id": "point:message-queue",
+          "type": "知识点",
+          "title": "消息队列与异步处理",
+          "url": "/computer-science-roadmap/knowledge/message-queue/",
+          "snippet": "…核心概念 异步解耦 ：生产者发布事件，消费者按自身节奏处理，降低接口响应时间并隔离故障。 可靠投递 ：理解确认机制、持久化、重试和死信队列，避免消息丢失或无限重试。 幂等消费 ：使用业务唯一键或去重表保证重复消息不会产生重复副作用。 顺序与积压 ：明确分区…",
+          "score": "7.871"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "Spring Boot",
+      "hits": [
+        {
+          "id": "resource:spring-boot-reference",
+          "type": "学习资源",
+          "title": "Spring Boot Reference Documentation",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Spring Boot 官方参考文档，覆盖自动配置、Web 开发与生产特性。 Spring Boot REST 官方文档 官方文档",
+          "score": "41.608"
+        },
+        {
+          "id": "point:spring-boot-rest",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": "Spring Boot 让 Web 应用的启动和配置变得简单。设计 REST 接口时，需要关注资源建模、HTTP 语义、状态码和接口契约。 核心概念 控制器与映射 ：使用 @RestContr…",
+          "score": "29.510"
+        },
+        {
+          "id": "stage:java-backend-web-data",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": "掌握 Spring Boot Web 开发与关系型数据库访问，能够独立实现可用的后端接口。",
+          "score": "29.284"
+        },
+        {
+          "id": "point:spring-ioc",
+          "type": "知识点",
+          "title": "Spring IoC 与依赖注入",
+          "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+          "snippet": "Spring 的核心是控制反转（IoC）容器：对象的创建、装配和生命周期由容器负责，业务代码只声明依赖。 核心概念 Bean 与容器 ：通过组件扫描、配置类或启动类注册 Bean，由 Appl…",
+          "score": "23.107"
+        },
+        {
+          "id": "resource:spring-rest-guide",
+          "type": "学习资源",
+          "title": "Building a RESTful Web Service",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Spring 官方实操指南，一步一步构建可运行的 RESTful HTTP 服务。 Spring Boot REST 实操 在线教程",
+          "score": "18.342"
+        },
+        {
+          "id": "module:spring-boot-rest",
+          "type": "知识模块",
+          "title": "Spring Boot 与 REST 接口",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+          "snippet": "理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+          "score": "13.848"
+        },
+        {
+          "id": "point:maven-gradle",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "… 最小示例 <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-web</artifactId> </dependency> 学习…",
+          "score": "10.076"
+        }
+      ]
+    },
+    {
+      "candidate": "minisearch",
+      "query": "Java 后端开发",
+      "hits": [
+        {
+          "id": "path:java-backend",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "从 Java 编程基础出发，逐步掌握 Web 服务与数据访问，最终具备生产环境交付、观测与优化能力。",
+          "score": "97.149"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "Java 是面向对象的后端开发主力语言。学习 Java 后端，先要理解代码如何被编译为字节码并运行在 Java 虚拟机（JVM）之上。 核心概念 JVM 与字节码 ：源码经 javac 编译为…",
+          "score": "69.255"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "MySQL 索引",
+      "hits": [
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "索引决定数据库能否快速定位数据。后端开发者需要读懂执行计划，结合业务访问模式设计索引，而不是盲目加索引。 核心概念 B+ 树索引 ：主键索引存储整行，二级索引存储索引列和主键值。 联合索引 ：…",
+          "score": "0.947"
+        },
+        {
+          "id": "resource:mysql-indexes",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: Indexes",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 MySQL 索引 查询优化 官方文档",
+          "score": "0.522"
+        },
+        {
+          "id": "resource:mysql-8-reference",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "MySQL 8.0 官方参考手册，是 SQL 语法、数据类型与数据库管理的权威来源。 MySQL SQL 官方文档 官方文档",
+          "score": "0.462"
+        },
+        {
+          "id": "module:mysql-data-access",
+          "type": "知识模块",
+          "title": "MySQL 与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-mysql-data-access",
+          "snippet": "掌握 SQL、索引与事务基础，使用 MyBatis 或 JPA 完成可靠的数据持久化。",
+          "score": "0.445"
+        },
+        {
+          "id": "resource:mysql-transactions",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: InnoDB Transaction Isolation Levels",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "…离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 MySQL 事务 隔离级别 官方文档",
+          "score": "0.300"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "Java 并发",
+      "hits": [
+        {
+          "id": "resource:oracle-concurrency",
+          "type": "学习资源",
+          "title": "Java 并发官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "介绍线程、同步、Executors 与并发工具类的官方入门材料。 Java 并发 线程池 官方文档",
+          "score": "0.964"
+        },
+        {
+          "id": "point:java-concurrency",
+          "type": "知识点",
+          "title": "Java 并发与线程池",
+          "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+          "snippet": "后端服务需要同时处理大量请求。并发编程的核心不是“多开线程”，而是正确管理共享状态、任务队列和资源上限。 核心概念 线程与任务 ：区分 Thread 、 Runnable 、 Callable 与 Future 。 线程安…",
+          "score": "0.947"
+        },
+        {
+          "id": "resource:java-concurrency-in-practice",
+          "type": "学习资源",
+          "title": "Java Concurrency in Practice",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Brian Goetz 等著，系统讲解线程安全、共享状态与并发设计的经典著作。 Java 并发 技术书籍 技术书籍",
+          "score": "0.539"
+        },
+        {
+          "id": "stage:java-backend-foundations",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+          "score": "0.509"
+        },
+        {
+          "id": "module:java-programming-basics",
+          "type": "知识模块",
+          "title": "Java 语法与核心类库",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-java-programming-basics",
+          "snippet": "掌握语法、流程控制、异常处理、集合与泛型，能够编写结构清晰的 Java 程序。",
+          "score": "0.509"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "Java 是面向对象的后端开发主力语言。学习 Java 后端，先要理解代码如何被编译为字节码并运行在 Java 虚拟机（JVM）之上。 核心概念 JVM 与字节码 ：源码经 javac 编译为…",
+          "score": "0.496"
+        },
+        {
+          "id": "path:java-backend",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "从 Java 编程基础出发，逐步掌握 Web 服务与数据访问，最终具备生产环境交付、观测与优化能力。",
+          "score": "0.489"
+        },
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程 在线教程",
+          "score": "0.478"
+        },
+        {
+          "id": "resource:oracle-java-tutorial",
+          "type": "学习资源",
+          "title": "The Java Tutorials",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Oracle 官方 Java 教程，覆盖语言基础、集合、泛型、异常与并发。 Java 入门 官方文档 官方文档",
+          "score": "0.468"
+        },
+        {
+          "id": "resource:oracle-collections",
+          "type": "学习资源",
+          "title": "Java 集合与泛型教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "…tions 教程，讲解 List、Map、Set 与泛型容器。 Java 集合 泛型 官方文档",
+          "score": "0.453"
+        },
+        {
+          "id": "resource:oracle-exceptions",
+          "type": "学习资源",
+          "title": "Java 异常处理官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "…受检异常、try-with-resources 与自定义异常。 Java 异常 官方文档 官方文档",
+          "score": "0.453"
+        },
+        {
+          "id": "resource:oracle-interfaces-inheritance",
+          "type": "学习资源",
+          "title": "Java 接口与继承官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "解释接口、继承、多态与抽象类的设计取舍和语法规则。 Java 面向对象 接口 官方文档",
+          "score": "0.453"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "缓存",
+      "hits": [
+        {
+          "id": "point:redis-cache",
+          "type": "知识点",
+          "title": "Redis 缓存设计",
+          "url": "/computer-science-roadmap/knowledge/redis-cache/",
+          "snippet": "Redis 常用于降低数据库压力、缓存热点数据和实现分布式协调。缓存引入了一致性和可用性权衡，需要结合业务场景设计。 核心概念 缓存模式 ：Cache Aside 先更新数据库再删除缓存，读时回填并设置合理过期时间。 过期与淘…",
+          "score": "0.987"
+        },
+        {
+          "id": "module:caching-messaging-observability",
+          "type": "知识模块",
+          "title": "缓存、消息与可观测性",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-caching-messaging-observability",
+          "snippet": "通过 Redis、消息队列以及日志、指标和链路追踪提升服务性能与可靠性。",
+          "score": "0.984"
+        },
+        {
+          "id": "resource:redis-docs",
+          "type": "学习资源",
+          "title": "Redis Documentation",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Redis 官方文档，涵盖数据结构、过期策略、持久化和缓存使用模式。 Redis 缓存 官方文档 官方文档",
+          "score": "0.747"
+        },
+        {
+          "id": "point:collections-generics",
+          "type": "知识点",
+          "title": "集合与泛型",
+          "url": "/computer-science-roadmap/knowledge/collections-generics/",
+          "snippet": "后端业务大量围绕数据集合展开：查询结果、请求参数、缓存条目和去重集合都需要合适的容器。 核心概念 集合接口 ： List 保持顺序， Set 保证唯一性， Map 建立键值映射。 实现取舍 ： ArrayList 适合随机访问， Linked…",
+          "score": "0.051"
+        },
+        {
+          "id": "point:mybatis-jpa",
+          "type": "知识点",
+          "title": "MyBatis 与 JPA 数据访问",
+          "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+          "snippet": "…用实体类和 EntityManager 管理持久化状态，理解一级缓存与懒加载。 Spring Data 仓储 ：通过接口方法名或 @Query 派生查询，减少样板代码。 事务边界 ：数据访问方法应配合事务管理，避免在视图层触发额外查询。 最小示例 publ…",
+          "score": "0.050"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "事务隔离级别",
+      "hits": [
+        {
+          "id": "point:mysql-transactions",
+          "type": "知识点",
+          "title": "事务与隔离级别",
+          "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+          "snippet": "当多个请求同时修改同一组数据时，事务用于保证操作要么全部生效，要么全部回滚。理解隔离级别有助于判断并发行为。 核心概念 ACID ：原子性、一致性、隔离性和持久性共同描述事务语义。 隔离级别 ：读未提交、读已提交、可重复读和…",
+          "score": "0.871"
+        },
+        {
+          "id": "resource:mysql-transactions",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: InnoDB Transaction Isolation Levels",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。 MySQL 事务 隔离级别 官方文档",
+          "score": "0.594"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "廖雪峰",
+      "hits": [
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程 在线教程",
+          "score": "0.909"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "面向对象",
+      "hits": [
+        {
+          "id": "point:oop-design",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "面向对象不是语法练习，而是控制复杂度的工具。合理的对象边界能让业务规则集中、依赖清晰，也更容易替换实现。 核心概念 封装 ：把状态和操作状态的方法放在一起，只暴露必要的接口。 继承与组合 ：优…",
+          "score": "0.985"
+        },
+        {
+          "id": "module:object-oriented-and-concurrency",
+          "type": "知识模块",
+          "title": "面向对象与并发基础",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+          "snippet": "理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+          "score": "0.984"
+        },
+        {
+          "id": "stage:java-backend-foundations",
+          "type": "学习阶段",
+          "title": "Java 基础与面向对象",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+          "snippet": "建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+          "score": "0.980"
+        },
+        {
+          "id": "resource:liaoxuefeng-java",
+          "type": "学习资源",
+          "title": "廖雪峰 Java 教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "面向中文学习者的 Java 语言、面向对象与常用类库教程。 Java 中文 在线教程 在线教程",
+          "score": "0.549"
+        },
+        {
+          "id": "resource:oracle-interfaces-inheritance",
+          "type": "学习资源",
+          "title": "Java 接口与继承官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "解释接口、继承、多态与抽象类的设计取舍和语法规则。 Java 面向对象 接口 官方文档",
+          "score": "0.329"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "Java 是面向对象的后端开发主力语言。学习 Java 后端，先要理解代码如何被编译为字节码并运行在 Java 虚拟机（JVM）之上。 核心概念 JVM 与字节码 ：源码经 javac 编译为 .clas…",
+          "score": "0.050"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "持续交付",
+      "hits": [
+        {
+          "id": "module:build-test-delivery",
+          "type": "知识模块",
+          "title": "构建、测试与持续交付",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-build-test-delivery",
+          "snippet": "使用 Maven 或 Gradle、JUnit、Docker 与 CI/CD 建立可重复的构建、测试和发布流程。",
+          "score": "0.984"
+        },
+        {
+          "id": "point:docker-ci-cd",
+          "type": "知识点",
+          "title": "Docker 与持续交付",
+          "url": "/computer-science-roadmap/knowledge/docker-ci-cd/",
+          "snippet": "持续交付把代码变更自动转化为经过验证的构建产物和部署。容器提供一致的运行环境，CI/CD 负责把验证和发布串联起来。 核心概念 容器镜像 ：通过多阶段 Dockerfile 分离构建环境和运行…",
+          "score": "0.949"
+        },
+        {
+          "id": "resource:docker-get-started",
+          "type": "学习资源",
+          "title": "Docker Get Started",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "…官方入门教程，构建并运行容器化应用与镜像。 Docker 容器 持续交付 官方文档",
+          "score": "0.329"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "异常处理",
+      "hits": [
+        {
+          "id": "point:exception-handling",
+          "type": "知识点",
+          "title": "异常处理",
+          "url": "/computer-science-roadmap/knowledge/exception-handling/",
+          "snippet": "异常机制让程序在出错时保留上下文并沿调用栈传播问题。后端服务需要把异常转换为清晰的日志、指标和接口错误响应。 核心概念 Throwable 体系 ： Error 通常表示不可恢复的 JVM 问…",
+          "score": "1.000"
+        },
+        {
+          "id": "point:spring-mvc-validation",
+          "type": "知识点",
+          "title": "参数校验与统一异常处理",
+          "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+          "snippet": "接口边界是防止脏数据进入业务层的第一道防线。参数校验和统一异常处理能让调用方稳定地理解错误原因。 核心概念 声明式校验 ：在请求 DTO 上使用 @NotBlank 、 @Size 、 @Min 等注解，并在控制器参数上添加 @Valid 。 错误收…",
+          "score": "0.985"
+        },
+        {
+          "id": "resource:oracle-exceptions",
+          "type": "学习资源",
+          "title": "Java 异常处理官方教程",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。 Java 异常 官方文档 官方文档",
+          "score": "0.947"
+        },
+        {
+          "id": "module:java-programming-basics",
+          "type": "知识模块",
+          "title": "Java 语法与核心类库",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-java-programming-basics",
+          "snippet": "掌握语法、流程控制、异常处理、集合与泛型，能够编写结构清晰的 Java 程序。",
+          "score": "0.631"
+        },
+        {
+          "id": "point:message-queue",
+          "type": "知识点",
+          "title": "消息队列与异步处理",
+          "url": "/computer-science-roadmap/knowledge/message-queue/",
+          "snippet": "…性问题。 核心概念 异步解耦 ：生产者发布事件，消费者按自身节奏处理，降低接口响应时间并隔离故障。 可靠投递 ：理解确认机制、持久化、重试和死信队列，避免消息丢失或无限重试。 幂等消费 ：使用业务唯一键或去重表保证重复消息不会产生重复副作用。 顺序与积压 …",
+          "score": "0.565"
+        },
+        {
+          "id": "module:spring-boot-rest",
+          "type": "知识模块",
+          "title": "Spring Boot 与 REST 接口",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+          "snippet": "理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+          "score": "0.538"
+        },
+        {
+          "id": "resource:kafka-documentation",
+          "type": "学习资源",
+          "title": "Apache Kafka Documentation",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "…题、分区、消费者组与消息可靠性配置。 Kafka 消息队列 异步处理 官方文档",
+          "score": "0.077"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "…习建议 先熟悉 JDK 版本与工具链，再通过小练习巩固语法。遇到异常时学会阅读堆栈信息，并继续学习异常处理与集合类。",
+          "score": "0.050"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "联合索引",
+      "hits": [
+        {
+          "id": "point:mysql-indexes",
+          "type": "知识点",
+          "title": "MySQL 索引与查询优化",
+          "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+          "snippet": "索引决定数据库能否快速定位数据。后端开发者需要读懂执行计划，结合业务访问模式设计索引，而不是盲目加索引。 核心概念 B+ 树索引 ：主键索引存储整行，二级索引存储索引列和主键值。 联合索引 ：…",
+          "score": "0.573"
+        },
+        {
+          "id": "resource:mysql-indexes",
+          "type": "学习资源",
+          "title": "MySQL 8.0 Reference Manual :: Indexes",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。 MySQL 索引 查询优化 官方文档",
+          "score": "0.549"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "接口设计",
+      "hits": [
+        {
+          "id": "point:oop-design",
+          "type": "知识点",
+          "title": "面向对象与接口设计",
+          "url": "/computer-science-roadmap/knowledge/oop-design/",
+          "snippet": "… 核心概念 封装 ：把状态和操作状态的方法放在一起，只暴露必要的接口。 继承与组合 ：优先使用组合复用行为，继承只用于真正的“是一个”关系。 多态 ：面向接口编程，让调用方依赖抽象而不是具体实现。 接口与依赖方向 ：高层业务模块不应直接依赖低层细节，依赖应…",
+          "score": "0.996"
+        },
+        {
+          "id": "module:object-oriented-and-concurrency",
+          "type": "知识模块",
+          "title": "面向对象与并发基础",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+          "snippet": "理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+          "score": "0.822"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "Spring Boot",
+      "hits": [
+        {
+          "id": "resource:spring-boot-reference",
+          "type": "学习资源",
+          "title": "Spring Boot Reference Documentation",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Spring Boot 官方参考文档，覆盖自动配置、Web 开发与生产特性。 Spring Boot REST 官方文档 官方文档",
+          "score": "0.955"
+        },
+        {
+          "id": "point:spring-boot-rest",
+          "type": "知识点",
+          "title": "Spring Boot REST 接口",
+          "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+          "snippet": "Spring Boot 让 Web 应用的启动和配置变得简单。设计 REST 接口时，需要关注资源建模、HTTP 语义、状态码和接口契约。 核心概念 控制器与映射 ：使用 @RestContr…",
+          "score": "0.879"
+        },
+        {
+          "id": "module:spring-boot-rest",
+          "type": "知识模块",
+          "title": "Spring Boot 与 REST 接口",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+          "snippet": "理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+          "score": "0.843"
+        },
+        {
+          "id": "stage:java-backend-web-data",
+          "type": "学习阶段",
+          "title": "Web 服务与数据访问",
+          "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+          "snippet": "掌握 Spring Boot Web 开发与关系型数据库访问，能够独立实现可用的后端接口。",
+          "score": "0.538"
+        },
+        {
+          "id": "point:spring-ioc",
+          "type": "知识点",
+          "title": "Spring IoC 与依赖注入",
+          "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+          "snippet": "Spring 的核心是控制反转（IoC）容器：对象的创建、装配和生命周期由容器负责，业务代码只声明依赖。 核心概念 Bean 与容器 ：通过组件扫描、配置类或启动类注册 Bean，由 Appl…",
+          "score": "0.395"
+        },
+        {
+          "id": "resource:spring-rest-guide",
+          "type": "学习资源",
+          "title": "Building a RESTful Web Service",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Spring 官方实操指南，一步一步构建可运行的 RESTful HTTP 服务。 Spring Boot REST 实操 在线教程",
+          "score": "0.292"
+        },
+        {
+          "id": "point:mybatis-jpa",
+          "type": "知识点",
+          "title": "MyBatis 与 JPA 数据访问",
+          "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+          "snippet": "…tityManager 管理持久化状态，理解一级缓存与懒加载。 Spring Data 仓储 ：通过接口方法名或 @Query 派生查询，减少样板代码。 事务边界 ：数据访问方法应配合事务管理，避免在视图层触发额外查询。 最小示例 public inter…",
+          "score": "0.092"
+        },
+        {
+          "id": "resource:spring-ioc",
+          "type": "学习资源",
+          "title": "Spring Framework Documentation :: IoC Container",
+          "url": "/computer-science-roadmap/resources/",
+          "snippet": "Spring 官方 IoC 容器文档，说明 Bean 定义、依赖注入与生命周期。 Spring IoC 依赖注入 官方文档",
+          "score": "0.072"
+        },
+        {
+          "id": "point:maven-gradle",
+          "type": "知识点",
+          "title": "Maven 与 Gradle 构建",
+          "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+          "snippet": "… 最小示例 <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-web</artifactId> </dependency> 学习…",
+          "score": "0.022"
+        }
+      ]
+    },
+    {
+      "candidate": "fuse",
+      "query": "Java 后端开发",
+      "hits": [
+        {
+          "id": "path:java-backend",
+          "type": "学习路径",
+          "title": "Java 后端开发",
+          "url": "/computer-science-roadmap/careers/java-backend/",
+          "snippet": "从 Java 编程基础出发，逐步掌握 Web 服务与数据访问，最终具备生产环境交付、观测与优化能力。",
+          "score": "1.000"
+        },
+        {
+          "id": "point:java-basics",
+          "type": "知识点",
+          "title": "Java 语言基础",
+          "url": "/computer-science-roadmap/knowledge/java-basics/",
+          "snippet": "Java 是面向对象的后端开发主力语言。学习 Java 后端，先要理解代码如何被编译为字节码并运行在 Java 虚拟机（JVM）之上。 核心概念 JVM 与字节码 ：源码经 javac 编译为…",
+          "score": "0.011"
+        }
+      ]
+    }
+  ],
+  "linkChecks": [
+    {
+      "url": "/computer-science-roadmap/knowledge/mysql-indexes/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/sql-basics/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/mysql-transactions/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/java-concurrency/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/collections-generics/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/oop-design/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/java-basics/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/redis-cache/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/production/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/message-queue/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/observability/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/mybatis-jpa/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/spring-ioc/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/exception-handling/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/docker-ci-cd/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/maven-gradle/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/junit-testing/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/spring-mvc-validation/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/knowledge/spring-boot-rest/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-mysql-indexes",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-mysql-data-access",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-oracle-concurrency",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-java-concurrency-in-practice",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-oracle-java-tutorial",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-caching-messaging-observability",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-redis-docs",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-mysql-transactions",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-liaoxuefeng-java",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-object-oriented-and-concurrency",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-oracle-interfaces-inheritance",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/production/#module-build-test-delivery",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-docker-get-started",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-oracle-exceptions",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/web-data/#module-spring-boot-rest",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/careers/java-backend/stages/foundations/#module-java-programming-basics",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-spring-boot-reference",
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "url": "/computer-science-roadmap/resources/#resource-spring-rest-guide",
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "failures": []
+}
