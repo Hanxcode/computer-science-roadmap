@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { loadValidatedContent } from '../lib/content';
+import { PATH_KINDS, PATH_KIND_DETAILS } from '../lib/path-kinds';
 import { routes } from '../lib/routes';
 
 interface Props {
@@ -8,6 +10,10 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const { paths } = await loadValidatedContent();
+const availableKinds = PATH_KINDS.filter((kind) =>
+  paths.some((learningPath) => learningPath.kind === kind),
+);
 ---
 
 <!doctype html>
@@ -104,6 +110,15 @@ const { title, description } = Astro.props;
             <li>
               <a class="text-muted hover:text-accent" href={routes.home}>首页</a>
             </li>
+            {
+              availableKinds.map((kind) => (
+                <li>
+                  <a class="text-muted hover:text-accent" href={routes.pathKind(kind)}>
+                    {PATH_KIND_DETAILS[kind].label}
+                  </a>
+                </li>
+              ))
+            }
             <li>
               <a class="text-muted hover:text-accent" href={routes.about}>关于本站</a>
             </li>

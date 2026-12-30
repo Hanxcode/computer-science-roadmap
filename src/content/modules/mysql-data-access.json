@@ -1,0 +1,9 @@
+{
+  "id": "module:mysql-data-access",
+  "slug": "mysql-data-access",
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-web-data",
+  "title": "MySQL 与数据访问",
+  "summary": "掌握 SQL、索引与事务基础，使用 MyBatis 或 JPA 完成可靠的数据持久化。",
+  "order": 2
+}

@@ -1,0 +1,9 @@
+{
+  "id": "module:object-oriented-and-concurrency",
+  "slug": "object-oriented-and-concurrency",
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-foundations",
+  "title": "面向对象与并发基础",
+  "summary": "理解封装、继承、多态与接口设计，掌握线程、线程池及常用并发工具。",
+  "order": 2
+}

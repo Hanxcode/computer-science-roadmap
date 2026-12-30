@@ -1,0 +1,9 @@
+{
+  "id": "module:build-test-delivery",
+  "slug": "build-test-delivery",
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-production",
+  "title": "构建、测试与持续交付",
+  "summary": "使用 Maven 或 Gradle、JUnit、Docker 与 CI/CD 建立可重复的构建、测试和发布流程。",
+  "order": 1
+}

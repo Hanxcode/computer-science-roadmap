@@ -1,3 +1,5 @@
+import { PATH_KIND_DETAILS, type PathKind } from './path-kinds.ts';
+
 const normalizedBase = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
@@ -5,4 +7,13 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith('/')
 export const routes = {
   home: normalizedBase,
   about: `${normalizedBase}about/`,
+  pathKind(kind: PathKind) {
+    return `${normalizedBase}${PATH_KIND_DETAILS[kind].segment}/`;
+  },
+  learningPath(kind: PathKind, pathSlug: string) {
+    return `${normalizedBase}${PATH_KIND_DETAILS[kind].segment}/${pathSlug}/`;
+  },
+  learningStage(kind: PathKind, pathSlug: string, stageSlug: string) {
+    return `${normalizedBase}${PATH_KIND_DETAILS[kind].segment}/${pathSlug}/stages/${stageSlug}/`;
+  },
 } as const;

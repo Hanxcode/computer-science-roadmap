@@ -1,0 +1,8 @@
+{
+  "id": "stage:java-backend-foundations",
+  "slug": "foundations",
+  "pathId": "path:java-backend",
+  "title": "Java 基础与面向对象",
+  "goal": "建立扎实的 Java 编程能力，能够运用面向对象思想与并发基础解决常见业务问题。",
+  "order": 1
+}

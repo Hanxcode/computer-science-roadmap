@@ -1,0 +1,9 @@
+{
+  "id": "module:java-programming-basics",
+  "slug": "java-programming-basics",
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-foundations",
+  "title": "Java 语法与核心类库",
+  "summary": "掌握语法、流程控制、异常处理、集合与泛型，能够编写结构清晰的 Java 程序。",
+  "order": 1
+}

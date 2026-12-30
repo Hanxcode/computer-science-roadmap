@@ -7,9 +7,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test:content": "node --test tests/content-integrity.test.ts",
     "test:e2e": "playwright test",
     "test:links": "node scripts/check-links.mjs",
-    "verify": "npm run check && npm run build && npm run test:links && npm run test:e2e"
+    "verify": "npm run test:content && npm run check && npm run build && npm run test:links && npm run test:e2e"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -1,0 +1,8 @@
+{
+  "id": "stage:java-backend-web-data",
+  "slug": "web-data",
+  "pathId": "path:java-backend",
+  "title": "Web 服务与数据访问",
+  "goal": "掌握 Spring Boot Web 开发与关系型数据库访问，能够独立实现可用的后端接口。",
+  "order": 2
+}

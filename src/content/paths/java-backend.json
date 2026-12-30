@@ -1,0 +1,8 @@
+{
+  "id": "path:java-backend",
+  "slug": "java-backend",
+  "kind": "career",
+  "title": "Java 后端开发",
+  "summary": "从 Java 编程基础出发，逐步掌握 Web 服务与数据访问，最终具备生产环境交付、观测与优化能力。",
+  "order": 1
+}

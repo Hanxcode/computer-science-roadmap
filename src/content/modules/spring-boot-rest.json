@@ -1,0 +1,9 @@
+{
+  "id": "module:spring-boot-rest",
+  "slug": "spring-boot-rest",
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-web-data",
+  "title": "Spring Boot 与 REST 接口",
+  "summary": "理解 IoC 与依赖注入，能够实现带参数校验和统一异常处理的 RESTful 接口。",
+  "order": 1
+}

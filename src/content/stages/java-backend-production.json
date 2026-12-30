@@ -1,0 +1,8 @@
+{
+  "id": "stage:java-backend-production",
+  "slug": "production",
+  "pathId": "path:java-backend",
+  "title": "工程实践与生产就绪",
+  "goal": "形成工程化交付与线上排障能力，使服务可测试、可部署、可观测并可持续优化。",
+  "order": 3
+}

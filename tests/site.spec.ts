@@ -14,6 +14,48 @@ test('visitor navigates from the home page to the about page', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1, name: '关于本站' })).toBeVisible();
 });
 
+test('visitor browses the career overview to a Java backend stage detail', async ({ page }) => {
+  await page.goto('./');
+
+  const primaryNavigation = page.getByRole('navigation', { name: '主导航' });
+  await expect(primaryNavigation.getByRole('link', { name: '技术专题' })).toHaveCount(0);
+  await expect(primaryNavigation.getByRole('link', { name: '计算机基础' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: '技术专题' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: '计算机基础' })).toHaveCount(0);
+  await expect(
+    page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径' }),
+  ).toBeVisible();
+
+  await primaryNavigation.getByRole('link', { name: '职业方向' }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/`);
+  await expect(page.getByRole('heading', { level: 1, name: '职业方向' })).toBeVisible();
+
+  await page.getByRole('link', { name: '查看 Java 后端开发学习路径' }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/java-backend/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
+  await expect(page.getByText('3 个学习阶段')).toBeVisible();
+  await expect(page.getByText('6 个知识模块')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^查看阶段：/ })).toHaveCount(3);
+  await expect(page.getByRole('heading', { level: 4 })).toHaveCount(6);
+
+  await page
+    .getByRole('link', { name: '查看阶段：Java 基础与面向对象' })
+    .click();
+  expect(new URL(page.url()).pathname).toBe(
+    `${BASE_PATH}/careers/java-backend/stages/foundations/`,
+  );
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 基础与面向对象' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '阶段目标' })).toBeVisible();
+  await expect(page.getByRole('list', { name: '知识模块' }).getByRole('listitem')).toHaveCount(2);
+});
+
+test('empty top-level learning path categories are not published', async ({ page }) => {
+  for (const emptyKind of ['topics', 'fundamentals']) {
+    const response = await page.goto(`./${emptyKind}/`);
+    expect(response?.status()).toBe(404);
+  }
+});
+
 test('keyboard visitor can skip navigation and move focus to main content', async ({ page }) => {
   await page.goto('./');
 

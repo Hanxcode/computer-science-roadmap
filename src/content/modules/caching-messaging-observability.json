@@ -1,0 +1,9 @@
+{
+  "id": "module:caching-messaging-observability",
+  "slug": "caching-messaging-observability",
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-production",
+  "title": "缓存、消息与可观测性",
+  "summary": "通过 Redis、消息队列以及日志、指标和链路追踪提升服务性能与可靠性。",
+  "order": 2
+}
