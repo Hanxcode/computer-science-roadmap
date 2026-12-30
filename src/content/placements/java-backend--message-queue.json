@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-production",
+  "moduleId": "module:caching-messaging-observability",
+  "pointId": "point:message-queue",
+  "order": 2,
+  "priority": "选学"
+}

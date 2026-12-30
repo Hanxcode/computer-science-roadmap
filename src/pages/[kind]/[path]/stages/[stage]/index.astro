@@ -1,8 +1,13 @@
 ---
 import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import MainLayout from '../../../../../layouts/MainLayout.astro';
+import PointPlacementList from '../../../../../components/PointPlacementList.astro';
 import { loadValidatedContent } from '../../../../../lib/content';
-import { getLearningPathDetails } from '../../../../../lib/content-queries';
+import {
+  getLearningPathDetails,
+  getPointsForModule,
+  getPointsPlacedDirectlyOnStage,
+} from '../../../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../../../lib/path-kinds';
 import { routes } from '../../../../../lib/routes';
 
@@ -46,7 +51,11 @@ if (!details || !stageEntry) {
 
 const learningPath = details.path;
 const stage = stageEntry.stage;
-const stageModules = stageEntry.modules;
+const stageModules = stageEntry.modules.map((module) => ({
+  module,
+  points: getPointsForModule(content, learningPath.id, module.id),
+}));
+const stageDirectPoints = getPointsPlacedDirectlyOnStage(content, learningPath.id, stage.id);
 const pathStageCount = details.stages.length;
 const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
 ---
@@ -81,10 +90,13 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
     {
       stageModules.length > 0 ? (
         <ul aria-label="知识模块" class="mt-6 grid gap-4 md:grid-cols-2">
-          {stageModules.map((module) => (
+          {stageModules.map(({ module, points }) => (
             <li id={`module-${module.slug}`} class="rounded-xl border border-line bg-surface p-6">
               <h3 class="text-lg font-semibold text-ink">{module.title}</h3>
               <p class="mt-2 leading-7 text-muted">{module.summary}</p>
+              {points.length > 0 && (
+                <PointPlacementList entries={points} pathSlug={learningPath.slug} />
+              )}
             </li>
           ))}
         </ul>
@@ -93,6 +105,19 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
       )
     }
   </section>
+
+  {
+    stageDirectPoints.length > 0 && (
+      <section aria-labelledby="stage-direct-points-title" class="mt-14">
+        <h2 id="stage-direct-points-title" class="text-2xl font-bold tracking-tight text-ink">
+          阶段知识点
+        </h2>
+        <div class="mt-6 rounded-xl border border-line bg-surface p-6">
+          <PointPlacementList entries={stageDirectPoints} pathSlug={learningPath.slug} />
+        </div>
+      </section>
+    )
+  }
 
   <a
     class="mt-12 inline-flex font-semibold text-accent hover:text-accent-hover"

@@ -245,3 +245,107 @@ test('interactive controls keep sufficient boundary contrast in both themes', as
     expect(contrast).toBeGreaterThanOrEqual(3);
   }
 });
+
+test('visitor opens a knowledge point from a stage and returns through path breadcrumbs', async ({
+  page,
+}) => {
+  await page.goto('./careers/java-backend/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Java 语言基础', exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象' }).click();
+  expect(new URL(page.url()).pathname).toBe(
+    `${BASE_PATH}/careers/java-backend/stages/foundations/`,
+  );
+
+  const stage = page.getByRole('main');
+  const pointLink = stage.getByRole('link', { name: 'Java 语言基础', exact: true });
+  await expect(pointLink).toBeVisible();
+  await expect(pointLink).toHaveAttribute(
+    'href',
+    `${BASE_PATH}/knowledge/java-basics/?path=java-backend`,
+  );
+  await pointLink.click();
+
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/knowledge/java-basics/`);
+  expect(new URL(page.url()).searchParams.get('path')).toBe('java-backend');
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 语言基础' })).toBeVisible();
+  await expect(page.getByText('难度：入门')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '核心概念' })).toBeVisible();
+  await expect(page.getByText(/Java 虚拟机/).first()).toBeVisible();
+
+  const breadcrumbs = page.getByRole('navigation', { name: '面包屑' });
+  await expect(breadcrumbs.getByRole('link', { name: 'Java 后端开发' })).toBeVisible();
+  await expect(breadcrumbs.getByRole('link', { name: 'Java 基础与面向对象' })).toBeVisible();
+  await expect(breadcrumbs.getByRole('link', { name: 'Java 语法与核心类库' })).toBeVisible();
+  await expect(breadcrumbs.getByText('Java 语言基础')).toBeVisible();
+
+  await expect(page.getByRole('heading', { level: 2, name: '前置知识点' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '关联知识点' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '学习路径上下文' })).toBeVisible();
+
+  await breadcrumbs.getByRole('link', { name: 'Java 后端开发' }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/java-backend/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
+});
+
+test('visitor sees prerequisite and derived related knowledge links', async ({ page }) => {
+  await page.goto('./knowledge/collections-generics/');
+  await expect(page.getByRole('heading', { level: 1, name: '集合与泛型' })).toBeVisible();
+  await expect(page.getByText('难度：入门')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: '核心概念' })).toBeVisible();
+
+  const prerequisites = page.getByRole('region', { name: '前置知识点' });
+  await expect(prerequisites.getByRole('link', { name: 'Java 语言基础' })).toBeVisible();
+  await expect(
+    prerequisites.getByRole('link', { name: 'Java 语言基础' }),
+  ).toHaveAttribute('href', `${BASE_PATH}/knowledge/java-basics/`);
+
+  const related = page.getByRole('region', { name: '关联知识点' });
+  await expect(related.getByRole('link', { name: '异常处理' })).toBeVisible();
+  await expect(related.getByRole('link', { name: '异常处理' })).toHaveAttribute(
+    'href',
+    `${BASE_PATH}/knowledge/exception-handling/`,
+  );
+
+  await related.getByRole('link', { name: '异常处理' }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/knowledge/exception-handling/`);
+  await expect(page.getByRole('heading', { level: 1, name: '异常处理' })).toBeVisible();
+
+  const reverseRelated = page.getByRole('region', { name: '关联知识点' });
+  await expect(reverseRelated.getByRole('link', { name: '集合与泛型' })).toBeVisible();
+  await expect(reverseRelated.getByRole('link', { name: '集合与泛型' })).toHaveAttribute(
+    'href',
+    `${BASE_PATH}/knowledge/collections-generics/`,
+  );
+});
+
+test('all Java backend knowledge points are reachable from the path and render standalone pages', async ({
+  page,
+}) => {
+  await page.goto('./careers/java-backend/');
+  const knowledgeHrefs = await page
+    .locator('main a[href*="/knowledge/"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+  const knowledgePaths = [
+    ...new Set(knowledgeHrefs.map((href) => new URL(href, 'http://127.0.0.1').pathname)),
+  ];
+
+  expect(knowledgePaths.length).toBeGreaterThanOrEqual(12);
+
+  for (const knowledgePath of knowledgePaths) {
+    expect(knowledgePath).toMatch(
+      new RegExp(`^${BASE_PATH}/knowledge/[a-z0-9]+(?:-[a-z0-9]+)*/$`),
+    );
+    const response = await page.goto(knowledgePath);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText(/难度：(入门|进阶|高级)/)).toBeVisible();
+    await expect(page.getByRole('navigation', { name: '面包屑' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '前置知识点' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '关联知识点' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '学习路径上下文' })).toBeVisible();
+  }
+});

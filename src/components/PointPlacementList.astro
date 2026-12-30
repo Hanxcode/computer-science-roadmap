@@ -1,0 +1,29 @@
+---
+import type { PointPlacementEntry } from '../lib/content-queries';
+import { routes } from '../lib/routes';
+
+interface Props {
+  entries: PointPlacementEntry[];
+  pathSlug: string;
+}
+
+const { entries, pathSlug } = Astro.props;
+---
+
+<div class="mt-4 space-y-2">
+  {
+    entries.map(({ point, placement }) => (
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+        <a
+          class="font-medium text-accent hover:text-accent-hover"
+          href={routes.knowledgePointInPath(point.slug, pathSlug)}
+        >
+          {point.title}
+        </a>
+        <span class="text-muted">
+          {point.difficulty} · {placement.priority}
+        </span>
+      </div>
+    ))
+  }
+</div>

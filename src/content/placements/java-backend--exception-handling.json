@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-foundations",
+  "moduleId": "module:java-programming-basics",
+  "pointId": "point:exception-handling",
+  "order": 2,
+  "priority": "必学"
+}

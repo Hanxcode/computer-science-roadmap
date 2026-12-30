@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-production",
+  "moduleId": "module:build-test-delivery",
+  "pointId": "point:maven-gradle",
+  "order": 1,
+  "priority": "选学"
+}

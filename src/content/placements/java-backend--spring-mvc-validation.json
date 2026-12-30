@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-web-data",
+  "moduleId": "module:spring-boot-rest",
+  "pointId": "point:spring-mvc-validation",
+  "order": 3,
+  "priority": "选学"
+}

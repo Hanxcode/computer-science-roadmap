@@ -1,12 +1,16 @@
 import { z } from 'astro/zod';
 
 import {
+  knowledgePointSchema,
   learningModuleSchema,
   learningPathSchema,
   learningStageSchema,
+  pathPlacementSchema,
+  type KnowledgePointData,
   type LearningModuleData,
   type LearningPathData,
   type LearningStageData,
+  type PathPlacementData,
 } from '../content/schemas.ts';
 
 export interface RawContentEntry {
@@ -18,6 +22,8 @@ export interface ContentSnapshot {
   paths: readonly RawContentEntry[];
   stages: readonly RawContentEntry[];
   modules: readonly RawContentEntry[];
+  points: readonly RawContentEntry[];
+  placements: readonly RawContentEntry[];
 }
 
 export type ContentDiagnosticCode =
@@ -27,7 +33,15 @@ export type ContentDiagnosticCode =
   | 'SLUG_INVALID'
   | 'SLUG_DUPLICATE'
   | 'OWNER_DANGLING'
-  | 'OWNERSHIP_CONFLICT';
+  | 'OWNERSHIP_CONFLICT'
+  | 'REFERENCE_DANGLING'
+  | 'PLACEMENT_DUPLICATE'
+  | 'PREREQUISITE_SELF'
+  | 'PREREQUISITE_DUPLICATE'
+  | 'PREREQUISITE_CYCLE'
+  | 'RELATED_SELF'
+  | 'RELATED_DUPLICATE'
+  | 'RELATED_DIRECTION';
 
 export interface ContentDiagnostic {
   code: ContentDiagnosticCode;
@@ -42,6 +56,8 @@ export interface ValidatedContent {
   paths: LearningPathData[];
   stages: LearningStageData[];
   modules: LearningModuleData[];
+  points: KnowledgePointData[];
+  placements: PathPlacementData[];
 }
 
 export interface ContentValidationResult {
@@ -55,7 +71,7 @@ interface ParsedEntry<T> {
   data: T;
 }
 
-const ENTITY_ID_PATTERN = /^(path|stage|module):[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ENTITY_ID_PATTERN = /^(path|stage|module|point):[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const URL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function parseEntries<T>(
@@ -229,16 +245,296 @@ function validateOwnership(
   }
 }
 
+function validatePlacements(
+  paths: readonly ParsedEntry<LearningPathData>[],
+  stages: readonly ParsedEntry<LearningStageData>[],
+  modules: readonly ParsedEntry<LearningModuleData>[],
+  points: readonly ParsedEntry<KnowledgePointData>[],
+  placements: readonly ParsedEntry<PathPlacementData>[],
+  diagnostics: ContentDiagnostic[],
+) {
+  const pathsById = new Map(paths.map((entry) => [entry.data.id, entry]));
+  const stagesById = new Map(stages.map((entry) => [entry.data.id, entry]));
+  const modulesById = new Map(modules.map((entry) => [entry.data.id, entry]));
+  const pointIds = new Set(points.map((entry) => entry.data.id));
+  const seenOccurrences = new Map<string, string>();
+
+  for (const entry of placements) {
+    const placement = entry.data;
+    const path = pathsById.get(placement.pathId);
+
+    if (!path) {
+      diagnostics.push({
+        code: 'OWNER_DANGLING',
+        message: `placement for point "${placement.pointId}" references missing learning path "${placement.pathId}"`,
+        source: entry.source,
+        entityId: placement.pointId,
+        field: 'pathId',
+        relatedId: placement.pathId,
+      });
+    }
+
+    const stage = placement.stageId ? stagesById.get(placement.stageId) : undefined;
+    if (placement.stageId && !stage) {
+      diagnostics.push({
+        code: 'OWNER_DANGLING',
+        message: `placement for point "${placement.pointId}" references missing learning stage "${placement.stageId}"`,
+        source: entry.source,
+        entityId: placement.pointId,
+        field: 'stageId',
+        relatedId: placement.stageId,
+      });
+    } else if (stage && path && stage.data.pathId !== placement.pathId) {
+      diagnostics.push({
+        code: 'OWNERSHIP_CONFLICT',
+        message: `placement for point "${placement.pointId}" belongs to "${placement.pathId}", but stage "${stage.data.id}" belongs to "${stage.data.pathId}"`,
+        source: entry.source,
+        entityId: placement.pointId,
+        field: 'stageId',
+        relatedId: stage.data.id,
+      });
+    }
+
+    const module = placement.moduleId ? modulesById.get(placement.moduleId) : undefined;
+    if (placement.moduleId && !module) {
+      diagnostics.push({
+        code: 'OWNER_DANGLING',
+        message: `placement for point "${placement.pointId}" references missing learning module "${placement.moduleId}"`,
+        source: entry.source,
+        entityId: placement.pointId,
+        field: 'moduleId',
+        relatedId: placement.moduleId,
+      });
+    } else if (module) {
+      if (path && module.data.pathId !== placement.pathId) {
+        diagnostics.push({
+          code: 'OWNERSHIP_CONFLICT',
+          message: `placement for point "${placement.pointId}" belongs to "${placement.pathId}", but module "${module.data.id}" belongs to "${module.data.pathId}"`,
+          source: entry.source,
+          entityId: placement.pointId,
+          field: 'moduleId',
+          relatedId: module.data.id,
+        });
+      } else if (
+        path &&
+        placement.stageId &&
+        module.data.pathId === placement.pathId &&
+        module.data.stageId !== placement.stageId
+      ) {
+        diagnostics.push({
+          code: 'OWNERSHIP_CONFLICT',
+          message: `placement for point "${placement.pointId}" declares stage "${placement.stageId}", but module "${module.data.id}" belongs to stage "${module.data.stageId ?? 'none'}"`,
+          source: entry.source,
+          entityId: placement.pointId,
+          field: 'moduleId',
+          relatedId: module.data.id,
+        });
+      }
+    }
+
+    if (!pointIds.has(placement.pointId)) {
+      diagnostics.push({
+        code: 'REFERENCE_DANGLING',
+        message: `placement references missing knowledge point "${placement.pointId}"`,
+        source: entry.source,
+        entityId: placement.pointId,
+        field: 'pointId',
+        relatedId: placement.pointId,
+      });
+    }
+
+    const occurrenceKey = `${placement.pathId}:${placement.pointId}`;
+    const firstSource = seenOccurrences.get(occurrenceKey);
+    if (firstSource) {
+      diagnostics.push({
+        code: 'PLACEMENT_DUPLICATE',
+        message: `knowledge point "${placement.pointId}" appears more than once in path "${placement.pathId}" (also in ${firstSource})`,
+        source: entry.source,
+        entityId: placement.pointId,
+        field: 'pointId',
+        relatedId: firstSource,
+      });
+    } else {
+      seenOccurrences.set(occurrenceKey, entry.source);
+    }
+  }
+}
+
+function validatePrerequisiteCycles(
+  pointsById: Map<string, ParsedEntry<KnowledgePointData>>,
+  diagnostics: ContentDiagnostic[],
+) {
+  const visited = new Set<string>();
+  const stack: string[] = [];
+  const onStack = new Set<string>();
+
+  const visit = (pointId: string) => {
+    visited.add(pointId);
+    stack.push(pointId);
+    onStack.add(pointId);
+
+    const prerequisites = [...(pointsById.get(pointId)?.data.prerequisites ?? [])].sort();
+    for (const prerequisiteId of prerequisites) {
+      if (prerequisiteId === pointId || !pointsById.has(prerequisiteId)) continue;
+
+      if (onStack.has(prerequisiteId)) {
+        const cycleStart = stack.indexOf(prerequisiteId);
+        const cycle = [...stack.slice(cycleStart), prerequisiteId];
+        diagnostics.push({
+          code: 'PREREQUISITE_CYCLE',
+          message: `prerequisite cycle detected: ${cycle.join(' -> ')}`,
+          source: pointsById.get(cycle[0])?.source ?? 'unknown',
+          entityId: cycle[0],
+          field: 'prerequisites',
+          relatedId: prerequisiteId,
+        });
+      } else if (!visited.has(prerequisiteId)) {
+        visit(prerequisiteId);
+      }
+    }
+
+    stack.pop();
+    onStack.delete(pointId);
+  };
+
+  for (const pointId of [...pointsById.keys()].sort()) {
+    if (!visited.has(pointId)) visit(pointId);
+  }
+}
+
+function validateRelations(
+  points: readonly ParsedEntry<KnowledgePointData>[],
+  diagnostics: ContentDiagnostic[],
+) {
+  const pointsById = new Map<string, ParsedEntry<KnowledgePointData>>();
+  for (const entry of points) {
+    if (!pointsById.has(entry.data.id)) pointsById.set(entry.data.id, entry);
+  }
+
+  for (const entry of points) {
+    const point = entry.data;
+
+    const seenPrerequisites = new Set<string>();
+    for (const prerequisiteId of point.prerequisites) {
+      if (prerequisiteId === point.id) {
+        diagnostics.push({
+          code: 'PREREQUISITE_SELF',
+          message: `knowledge point "${point.id}" cannot be its own prerequisite`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'prerequisites',
+          relatedId: prerequisiteId,
+        });
+        continue;
+      }
+      if (seenPrerequisites.has(prerequisiteId)) {
+        diagnostics.push({
+          code: 'PREREQUISITE_DUPLICATE',
+          message: `knowledge point "${point.id}" declares prerequisite "${prerequisiteId}" more than once`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'prerequisites',
+          relatedId: prerequisiteId,
+        });
+        continue;
+      }
+      seenPrerequisites.add(prerequisiteId);
+
+      if (!pointsById.has(prerequisiteId)) {
+        diagnostics.push({
+          code: 'REFERENCE_DANGLING',
+          message: `knowledge point "${point.id}" references missing prerequisite "${prerequisiteId}"`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'prerequisites',
+          relatedId: prerequisiteId,
+        });
+      }
+    }
+
+    const seenRelated = new Set<string>();
+    for (const relatedId of point.related) {
+      if (relatedId === point.id) {
+        diagnostics.push({
+          code: 'RELATED_SELF',
+          message: `knowledge point "${point.id}" cannot be related to itself`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'related',
+          relatedId,
+        });
+        continue;
+      }
+      if (seenRelated.has(relatedId)) {
+        diagnostics.push({
+          code: 'RELATED_DUPLICATE',
+          message: `knowledge point "${point.id}" declares related point "${relatedId}" more than once`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'related',
+          relatedId,
+        });
+        continue;
+      }
+      seenRelated.add(relatedId);
+
+      const other = pointsById.get(relatedId);
+      if (!other) {
+        diagnostics.push({
+          code: 'REFERENCE_DANGLING',
+          message: `knowledge point "${point.id}" references missing related point "${relatedId}"`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'related',
+          relatedId,
+        });
+        continue;
+      }
+
+      if (point.id > relatedId) {
+        diagnostics.push({
+          code: 'RELATED_DIRECTION',
+          message: `related relation between "${point.id}" and "${relatedId}" must be declared on "${relatedId}" (the smaller stable entity ID)`,
+          source: entry.source,
+          entityId: point.id,
+          field: 'related',
+          relatedId,
+        });
+        if (other.data.related.includes(point.id)) {
+          diagnostics.push({
+            code: 'RELATED_DUPLICATE',
+            message: `related relation between "${point.id}" and "${relatedId}" is already declared on "${relatedId}"`,
+            source: entry.source,
+            entityId: point.id,
+            field: 'related',
+            relatedId,
+          });
+        }
+      }
+    }
+  }
+
+  validatePrerequisiteCycles(pointsById, diagnostics);
+}
+
 export function validateContent(snapshot: ContentSnapshot): ContentValidationResult {
   const diagnostics: ContentDiagnostic[] = [];
   const paths = parseEntries('path', snapshot.paths, learningPathSchema, diagnostics);
   const stages = parseEntries('stage', snapshot.stages, learningStageSchema, diagnostics);
   const modules = parseEntries('module', snapshot.modules, learningModuleSchema, diagnostics);
+  const points = parseEntries('point', snapshot.points, knowledgePointSchema, diagnostics);
+  const placements = parseEntries(
+    'placement',
+    snapshot.placements,
+    pathPlacementSchema,
+    diagnostics,
+  );
   const seenIds = new Map<string, string>();
 
   validateEntityIds('path', 'path', paths, seenIds, diagnostics);
   validateEntityIds('stage', 'stage', stages, seenIds, diagnostics);
   validateEntityIds('module', 'module', modules, seenIds, diagnostics);
+  validateEntityIds('point', 'point', points, seenIds, diagnostics);
   validateEntitySlugs('path', paths, (path) => path.kind, diagnostics);
   validateEntitySlugs('stage', stages, (stage) => stage.pathId, diagnostics);
   validateEntitySlugs(
@@ -247,12 +543,17 @@ export function validateContent(snapshot: ContentSnapshot): ContentValidationRes
     (module) => `${module.pathId}:${module.stageId ?? 'direct'}`,
     diagnostics,
   );
+  validateEntitySlugs('point', points, () => 'knowledge', diagnostics);
   validateOwnership(paths, stages, modules, diagnostics);
+  validatePlacements(paths, stages, modules, points, placements, diagnostics);
+  validateRelations(points, diagnostics);
 
   const entities: ValidatedContent = {
     paths: paths.map((entry) => entry.data),
     stages: stages.map((entry) => entry.data),
     modules: modules.map((entry) => entry.data),
+    points: points.map((entry) => entry.data),
+    placements: placements.map((entry) => entry.data),
   };
 
   return {

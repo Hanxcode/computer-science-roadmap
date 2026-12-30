@@ -2,9 +2,11 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 import {
+  knowledgePointSchema,
   learningModuleSchema,
   learningPathSchema,
   learningStageSchema,
+  pathPlacementSchema,
 } from './content/schemas.ts';
 
 const paths = defineCollection({
@@ -22,4 +24,14 @@ const modules = defineCollection({
   schema: learningModuleSchema,
 });
 
-export const collections = { paths, stages, modules };
+const points = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/points' }),
+  schema: knowledgePointSchema,
+});
+
+const placements = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/placements' }),
+  schema: pathPlacementSchema,
+});
+
+export const collections = { paths, stages, modules, points, placements };

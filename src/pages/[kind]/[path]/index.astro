@@ -1,8 +1,14 @@
 ---
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import MainLayout from '../../../layouts/MainLayout.astro';
+import PointPlacementList from '../../../components/PointPlacementList.astro';
 import { loadValidatedContent } from '../../../lib/content';
-import { getLearningPathDetails } from '../../../lib/content-queries';
+import {
+  getLearningPathDetails,
+  getPathPointCount,
+  getPointsForModule,
+  getPointsPlacedDirectlyOnPath,
+} from '../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../lib/path-kinds';
 import { routes } from '../../../lib/routes';
 
@@ -37,6 +43,19 @@ const {
   allModules,
 } = details;
 const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
+const pointCount = getPathPointCount(content, learningPath.id);
+const stageEntries = pathStages.map(({ stage, modules }) => ({
+  stage,
+  modules: modules.map((module) => ({
+    module,
+    points: getPointsForModule(content, learningPath.id, module.id),
+  })),
+}));
+const directModuleEntries = directModules.map((module) => ({
+  module,
+  points: getPointsForModule(content, learningPath.id, module.id),
+}));
+const directPointEntries = getPointsPlacedDirectlyOnPath(content, learningPath.id);
 ---
 
 <MainLayout title={`${learningPath.title} - ${kindDetails.label}`} description={learningPath.summary}>
@@ -59,6 +78,9 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
       <span class="rounded-full border border-line px-3 py-1">
         {allModules.length} 个知识模块
       </span>
+      <span class="rounded-full border border-line px-3 py-1">
+        {pointCount} 个知识点
+      </span>
     </div>
   </section>
 
@@ -67,7 +89,7 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
     {
       pathStages.length > 0 ? (
         <ol aria-label="学习阶段" class="mt-6 space-y-6">
-          {pathStages.map(({ stage, modules: stageModules }) => (
+          {stageEntries.map(({ stage, modules: stageModules }) => (
             <li>
               <article class="rounded-xl border border-line bg-surface p-6">
                 <p class="text-sm font-semibold text-accent">
@@ -78,10 +100,13 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
 
                 {stageModules.length > 0 && (
                   <ul aria-label={`${stage.title}的知识模块`} class="mt-6 space-y-3">
-                    {stageModules.map((module) => (
+                    {stageModules.map(({ module, points }) => (
                       <li class="rounded-lg bg-page p-4">
                         <h4 class="font-semibold text-ink">{module.title}</h4>
                         <p class="mt-1 text-sm leading-6 text-muted">{module.summary}</p>
+                        {points.length > 0 && (
+                          <PointPlacementList entries={points} pathSlug={learningPath.slug} />
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -109,19 +134,35 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
   </section>
 
   {
-    directModules.length > 0 && (
+    directModuleEntries.length > 0 && (
       <section aria-labelledby="direct-modules-title" class="mt-14">
         <h2 id="direct-modules-title" class="text-2xl font-bold tracking-tight text-ink">
           路径知识模块
         </h2>
         <ul aria-label="路径知识模块" class="mt-6 grid gap-4 md:grid-cols-2">
-          {directModules.map((module) => (
+          {directModuleEntries.map(({ module, points }) => (
             <li id={`module-${module.slug}`} class="rounded-xl border border-line bg-surface p-6">
               <h3 class="text-lg font-semibold text-ink">{module.title}</h3>
               <p class="mt-2 leading-7 text-muted">{module.summary}</p>
+              {points.length > 0 && (
+                <PointPlacementList entries={points} pathSlug={learningPath.slug} />
+              )}
             </li>
           ))}
         </ul>
+      </section>
+    )
+  }
+
+  {
+    directPointEntries.length > 0 && (
+      <section aria-labelledby="direct-points-title" class="mt-14">
+        <h2 id="direct-points-title" class="text-2xl font-bold tracking-tight text-ink">
+          路径知识点
+        </h2>
+        <div class="mt-6 rounded-xl border border-line bg-surface p-6">
+          <PointPlacementList entries={directPointEntries} pathSlug={learningPath.slug} />
+        </div>
       </section>
     )
   }

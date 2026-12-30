@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-web-data",
+  "moduleId": "module:mysql-data-access",
+  "pointId": "point:mysql-transactions",
+  "order": 3,
+  "priority": "必学"
+}

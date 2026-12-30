@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-foundations",
+  "moduleId": "module:object-oriented-and-concurrency",
+  "pointId": "point:oop-design",
+  "order": 1,
+  "priority": "必学"
+}

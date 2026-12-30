@@ -16,4 +16,10 @@ export const routes = {
   learningStage(kind: PathKind, pathSlug: string, stageSlug: string) {
     return `${normalizedBase}${PATH_KIND_DETAILS[kind].segment}/${pathSlug}/stages/${stageSlug}/`;
   },
+  knowledgePoint(slug: string) {
+    return `${normalizedBase}knowledge/${slug}/`;
+  },
+  knowledgePointInPath(slug: string, pathSlug: string) {
+    return `${normalizedBase}knowledge/${slug}/?path=${encodeURIComponent(pathSlug)}`;
+  },
 } as const;

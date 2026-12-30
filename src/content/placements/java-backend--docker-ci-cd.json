@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-production",
+  "moduleId": "module:build-test-delivery",
+  "pointId": "point:docker-ci-cd",
+  "order": 3,
+  "priority": "选学"
+}

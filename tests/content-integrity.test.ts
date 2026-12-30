@@ -31,6 +31,25 @@ const learningModule = {
   order: 1,
 };
 
+const knowledgePoint = {
+  id: 'point:java-basics',
+  slug: 'java-basics',
+  title: 'Java 语言基础',
+  summary: '理解 Java 运行模型与基础语法。',
+  difficulty: '入门',
+  prerequisites: [],
+  related: [],
+};
+
+const pathPlacement = {
+  pathId: 'path:java-backend',
+  stageId: 'stage:java-backend-foundations',
+  moduleId: 'module:java-programming-basics',
+  pointId: 'point:java-basics',
+  order: 1,
+  priority: '必学',
+};
+
 test('accepts unified paths, stages, and modules with optional ownership levels', () => {
   const result = validateContent({
     paths: [
@@ -71,6 +90,8 @@ test('accepts unified paths, stages, and modules with optional ownership levels'
         },
       },
     ],
+    points: [],
+    placements: [],
   });
 
   assert.equal(result.ok, true);
@@ -87,6 +108,8 @@ test('reports invalid entity fields through the shared schema', () => {
     ],
     stages: [],
     modules: [],
+    points: [],
+    placements: [],
   });
 
   assert.equal(result.ok, false);
@@ -112,6 +135,8 @@ test('reports illegal and duplicate typed entity IDs', () => {
         data: { ...learningModule, slug: 'duplicate-module', title: '重复模块' },
       },
     ],
+    points: [],
+    placements: [],
   });
 
   assert.equal(result.ok, false);
@@ -147,6 +172,8 @@ test('reports duplicate IDs across entity collections', () => {
       },
     ],
     modules: [],
+    points: [],
+    placements: [],
   });
 
   assert.ok(
@@ -183,6 +210,8 @@ test('reports invalid and duplicate URL slugs within the same route scope', () =
     ],
     stages: [],
     modules: [],
+    points: [],
+    placements: [],
   });
 
   assert.ok(
@@ -265,6 +294,8 @@ test('reports dangling ownership and stage/module path conflicts', () => {
         },
       },
     ],
+    points: [],
+    placements: [],
   });
 
   assert.equal(result.ok, false);
@@ -298,6 +329,669 @@ test('reports dangling ownership and stage/module path conflicts', () => {
         diagnostic.code === 'OWNERSHIP_CONFLICT' &&
         diagnostic.entityId === 'module:conflicting-stage' &&
         diagnostic.relatedId === secondStage.id,
+    ),
+  );
+});
+
+test('accepts reusable knowledge points across paths with optional placement levels and valid relations', () => {
+  const secondPath = {
+    ...learningPath,
+    id: 'path:data-platform',
+    slug: 'data-platform',
+    kind: 'topic',
+    title: '数据平台',
+  };
+  const secondModule = {
+    ...learningModule,
+    id: 'module:data-platform-direct',
+    slug: 'data-platform-direct',
+    pathId: secondPath.id,
+    stageId: undefined,
+    title: '数据平台直接模块',
+  };
+  const javaBasics = {
+    ...knowledgePoint,
+    related: ['point:oop-design'],
+  };
+  const oopDesign = {
+    ...knowledgePoint,
+    id: 'point:oop-design',
+    slug: 'oop-design',
+    title: '面向对象与接口设计',
+    prerequisites: ['point:java-basics'],
+  };
+  const javaConcurrency = {
+    ...knowledgePoint,
+    id: 'point:java-concurrency',
+    slug: 'java-concurrency',
+    title: 'Java 并发与线程池',
+    difficulty: '进阶',
+    prerequisites: ['point:oop-design'],
+    related: ['point:spring-ioc'],
+  };
+  const springIoc = {
+    ...knowledgePoint,
+    id: 'point:spring-ioc',
+    slug: 'spring-ioc',
+    title: 'Spring IoC 与依赖注入',
+    difficulty: '进阶',
+    prerequisites: ['point:oop-design'],
+  };
+
+  const result = validateContent({
+    paths: [
+      { source: 'paths/java-backend.json', data: learningPath },
+      { source: 'paths/data-platform.json', data: secondPath },
+    ],
+    stages: [{ source: 'stages/foundations.json', data: learningStage }],
+    modules: [
+      { source: 'modules/java-programming-basics.json', data: learningModule },
+      { source: 'modules/data-platform-direct.json', data: secondModule },
+    ],
+    points: [
+      { source: 'points/java-basics.md', data: javaBasics },
+      { source: 'points/oop-design.md', data: oopDesign },
+      { source: 'points/java-concurrency.md', data: javaConcurrency },
+      { source: 'points/spring-ioc.md', data: springIoc },
+    ],
+    placements: [
+      { source: 'placements/java-basics.json', data: pathPlacement },
+      {
+        source: 'placements/oop-design.json',
+        data: {
+          ...pathPlacement,
+          pointId: 'point:oop-design',
+          order: 2,
+          priority: '选学',
+        },
+      },
+      {
+        source: 'placements/data-platform-java-basics.json',
+        data: {
+          pathId: secondPath.id,
+          pointId: 'point:java-basics',
+          order: 1,
+          priority: '拓展',
+        },
+      },
+      {
+        source: 'placements/data-platform-oop-design.json',
+        data: {
+          pathId: secondPath.id,
+          moduleId: secondModule.id,
+          pointId: 'point:oop-design',
+          order: 2,
+          priority: '必学',
+        },
+      },
+    ],
+  });
+
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.diagnostics, []);
+  assert.equal(result.entities.points.length, 4);
+  assert.equal(result.entities.placements.length, 4);
+  assert.equal(
+    result.entities.placements.filter((placement) => placement.pointId === 'point:java-basics')
+      .length,
+    2,
+  );
+});
+
+test('reports invalid point schema fields, IDs, and global slugs', () => {
+  const result = validateContent({
+    paths: [],
+    stages: [],
+    modules: [],
+    points: [
+      {
+        source: 'points/invalid-schema.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:invalid-schema',
+          slug: 'invalid-schema',
+          difficulty: '专家',
+        },
+      },
+      {
+        source: 'points/invalid-id.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:Java_Basics',
+          slug: 'invalid-id',
+        },
+      },
+      {
+        source: 'points/java-basics.md',
+        data: knowledgePoint,
+      },
+      {
+        source: 'points/duplicate.md',
+        data: { ...knowledgePoint, slug: 'duplicate-point', title: '重复知识点' },
+      },
+      {
+        source: 'points/duplicate-slug.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:duplicate-slug',
+          title: '重复知识点 slug',
+        },
+      },
+      {
+        source: 'points/invalid-slug.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:invalid-slug',
+          slug: 'Invalid_Slug',
+          title: '非法知识点 slug',
+        },
+      },
+    ],
+    placements: [
+      {
+        source: 'placements/invalid-schema.json',
+        data: { ...pathPlacement, priority: '重要', order: 0 },
+      },
+    ],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SCHEMA_INVALID' &&
+        diagnostic.field === 'difficulty' &&
+        diagnostic.source === 'points/invalid-schema.md',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SCHEMA_INVALID' &&
+        diagnostic.field === 'priority' &&
+        diagnostic.source === 'placements/invalid-schema.json',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SCHEMA_INVALID' &&
+        diagnostic.field === 'order' &&
+        diagnostic.source === 'placements/invalid-schema.json',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'ID_INVALID' &&
+        diagnostic.entityId === 'point:Java_Basics' &&
+        diagnostic.source === 'points/invalid-id.md',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'ID_DUPLICATE' &&
+        diagnostic.entityId === 'point:java-basics' &&
+        diagnostic.source === 'points/duplicate.md',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SLUG_INVALID' &&
+        diagnostic.entityId === 'point:invalid-slug' &&
+        diagnostic.field === 'slug',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SLUG_DUPLICATE' &&
+        diagnostic.entityId === 'point:duplicate-slug' &&
+        diagnostic.field === 'slug',
+    ),
+  );
+});
+
+test('reports dangling references in placements and knowledge relations', () => {
+  const result = validateContent({
+    paths: [{ source: 'paths/java-backend.json', data: learningPath }],
+    stages: [{ source: 'stages/foundations.json', data: learningStage }],
+    modules: [{ source: 'modules/java-programming-basics.json', data: learningModule }],
+    points: [
+      {
+        source: 'points/broken-relations.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:broken-relations',
+          slug: 'broken-relations',
+          prerequisites: ['point:missing-prerequisite'],
+          related: ['point:missing-related'],
+        },
+      },
+    ],
+    placements: [
+      {
+        source: 'placements/missing-path.json',
+        data: { ...pathPlacement, pathId: 'path:missing' },
+      },
+      {
+        source: 'placements/missing-stage.json',
+        data: { ...pathPlacement, stageId: 'stage:missing' },
+      },
+      {
+        source: 'placements/missing-module.json',
+        data: { ...pathPlacement, moduleId: 'module:missing' },
+      },
+      {
+        source: 'placements/missing-point.json',
+        data: { ...pathPlacement, pointId: 'point:missing' },
+      },
+    ],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'OWNER_DANGLING' &&
+        diagnostic.source === 'placements/missing-path.json' &&
+        diagnostic.field === 'pathId' &&
+        diagnostic.relatedId === 'path:missing',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'OWNER_DANGLING' &&
+        diagnostic.source === 'placements/missing-stage.json' &&
+        diagnostic.field === 'stageId' &&
+        diagnostic.relatedId === 'stage:missing',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'OWNER_DANGLING' &&
+        diagnostic.source === 'placements/missing-module.json' &&
+        diagnostic.field === 'moduleId' &&
+        diagnostic.relatedId === 'module:missing',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'REFERENCE_DANGLING' &&
+        diagnostic.source === 'placements/missing-point.json' &&
+        diagnostic.field === 'pointId' &&
+        diagnostic.relatedId === 'point:missing',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'REFERENCE_DANGLING' &&
+        diagnostic.entityId === 'point:broken-relations' &&
+        diagnostic.field === 'prerequisites' &&
+        diagnostic.relatedId === 'point:missing-prerequisite',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'REFERENCE_DANGLING' &&
+        diagnostic.entityId === 'point:broken-relations' &&
+        diagnostic.field === 'related' &&
+        diagnostic.relatedId === 'point:missing-related',
+    ),
+  );
+});
+
+test('reports placement ownership conflicts and duplicate path occurrences', () => {
+  const secondPath = {
+    ...learningPath,
+    id: 'path:data-platform',
+    slug: 'data-platform',
+    kind: 'topic',
+    title: '数据平台',
+  };
+  const secondStage = {
+    ...learningStage,
+    id: 'stage:data-platform-core',
+    slug: 'core',
+    pathId: secondPath.id,
+    title: '数据平台核心',
+  };
+  const secondModule = {
+    ...learningModule,
+    id: 'module:data-platform-core',
+    slug: 'core',
+    pathId: secondPath.id,
+    stageId: secondStage.id,
+    title: '数据平台核心模块',
+  };
+  const javaSecondStage = {
+    ...learningStage,
+    id: 'stage:java-backend-web',
+    slug: 'web',
+    title: 'Java Web 阶段',
+    order: 2,
+  };
+  const javaSecondModule = {
+    ...learningModule,
+    id: 'module:java-web',
+    slug: 'java-web',
+    stageId: javaSecondStage.id,
+    title: 'Java Web 模块',
+    order: 2,
+  };
+
+  const result = validateContent({
+    paths: [
+      { source: 'paths/java-backend.json', data: learningPath },
+      { source: 'paths/data-platform.json', data: secondPath },
+    ],
+    stages: [
+      { source: 'stages/foundations.json', data: learningStage },
+      { source: 'stages/java-web.json', data: javaSecondStage },
+      { source: 'stages/data-platform-core.json', data: secondStage },
+    ],
+    modules: [
+      { source: 'modules/java-programming-basics.json', data: learningModule },
+      { source: 'modules/java-web.json', data: javaSecondModule },
+      { source: 'modules/data-platform-core.json', data: secondModule },
+    ],
+    points: [
+      { source: 'points/java-basics.md', data: knowledgePoint },
+      {
+        source: 'points/sql-basics.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:sql-basics',
+          slug: 'sql-basics',
+          title: 'SQL 查询基础',
+        },
+      },
+      {
+        source: 'points/stage-module-placeholder.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:stage-module-placeholder',
+          slug: 'stage-module-placeholder',
+          title: '省略阶段的模块知识点',
+        },
+      },
+    ],
+    placements: [
+      { source: 'placements/valid.json', data: pathPlacement },
+      {
+        source: 'placements/duplicate.json',
+        data: {
+          ...pathPlacement,
+          stageId: undefined,
+          moduleId: undefined,
+          order: 2,
+          priority: '选学',
+        },
+      },
+      {
+        source: 'placements/foreign-stage.json',
+        data: { ...pathPlacement, pointId: 'point:sql-basics', stageId: secondStage.id, moduleId: undefined },
+      },
+      {
+        source: 'placements/foreign-module.json',
+        data: { ...pathPlacement, stageId: secondStage.id, moduleId: secondModule.id },
+      },
+      {
+        source: 'placements/mismatched-stage-module.json',
+        data: {
+          ...pathPlacement,
+          pointId: 'point:sql-basics',
+          stageId: learningStage.id,
+          moduleId: javaSecondModule.id,
+        },
+      },
+      {
+        source: 'placements/staged-module-without-stage.json',
+        data: {
+          ...pathPlacement,
+          pointId: 'point:stage-module-placeholder',
+          stageId: undefined,
+          order: 3,
+        },
+      },
+    ],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'PLACEMENT_DUPLICATE' &&
+        diagnostic.source === 'placements/duplicate.json' &&
+        diagnostic.entityId === 'point:java-basics',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'OWNERSHIP_CONFLICT' &&
+        diagnostic.source === 'placements/foreign-stage.json' &&
+        diagnostic.field === 'stageId' &&
+        diagnostic.relatedId === secondStage.id,
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'OWNERSHIP_CONFLICT' &&
+        diagnostic.source === 'placements/foreign-module.json' &&
+        diagnostic.field === 'moduleId' &&
+        diagnostic.relatedId === secondModule.id,
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'OWNERSHIP_CONFLICT' &&
+        diagnostic.source === 'placements/mismatched-stage-module.json' &&
+        diagnostic.field === 'moduleId' &&
+        diagnostic.relatedId === javaSecondModule.id,
+    ),
+  );
+  assert.ok(
+    !result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.source === 'placements/staged-module-without-stage.json',
+    ),
+  );
+});
+
+test('rejects prerequisite self-references, duplicates, and cycles', () => {
+  const result = validateContent({
+    paths: [],
+    stages: [],
+    modules: [],
+    points: [
+      {
+        source: 'points/self.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:self',
+          slug: 'self',
+          prerequisites: ['point:self'],
+        },
+      },
+      {
+        source: 'points/duplicate-prerequisite.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:duplicate-prerequisite',
+          slug: 'duplicate-prerequisite',
+          prerequisites: ['point:java-basics', 'point:java-basics'],
+        },
+      },
+      {
+        source: 'points/cycle-a.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:cycle-a',
+          slug: 'cycle-a',
+          prerequisites: ['point:cycle-c'],
+        },
+      },
+      {
+        source: 'points/cycle-b.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:cycle-b',
+          slug: 'cycle-b',
+          prerequisites: ['point:cycle-a'],
+        },
+      },
+      {
+        source: 'points/cycle-c.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:cycle-c',
+          slug: 'cycle-c',
+          prerequisites: ['point:cycle-b'],
+        },
+      },
+      {
+        source: 'points/java-basics.md',
+        data: knowledgePoint,
+      },
+    ],
+    placements: [],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'PREREQUISITE_SELF' &&
+        diagnostic.entityId === 'point:self' &&
+        diagnostic.relatedId === 'point:self',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'PREREQUISITE_DUPLICATE' &&
+        diagnostic.entityId === 'point:duplicate-prerequisite' &&
+        diagnostic.relatedId === 'point:java-basics',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'PREREQUISITE_CYCLE' &&
+        diagnostic.entityId === 'point:cycle-a' &&
+        diagnostic.message.includes('point:cycle-a') &&
+        diagnostic.message.includes('point:cycle-b') &&
+        diagnostic.message.includes('point:cycle-c'),
+    ),
+  );
+});
+
+test('rejects related self-references, duplicates, and non-canonical declarations', () => {
+  const result = validateContent({
+    paths: [],
+    stages: [],
+    modules: [],
+    points: [
+      {
+        source: 'points/self-related.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:self-related',
+          slug: 'self-related',
+          related: ['point:self-related'],
+        },
+      },
+      {
+        source: 'points/duplicate-related.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:duplicate-related',
+          slug: 'duplicate-related',
+          related: ['point:zulu', 'point:zulu'],
+        },
+      },
+      {
+        source: 'points/wrong-direction.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:zulu',
+          slug: 'wrong-direction',
+          related: ['point:duplicate-related'],
+        },
+      },
+      {
+        source: 'points/both-ends-a.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:both-ends-a',
+          slug: 'both-ends-a',
+          related: ['point:both-ends-b'],
+        },
+      },
+      {
+        source: 'points/both-ends-b.md',
+        data: {
+          ...knowledgePoint,
+          id: 'point:both-ends-b',
+          slug: 'both-ends-b',
+          related: ['point:both-ends-a'],
+        },
+      },
+    ],
+    placements: [],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'RELATED_SELF' &&
+        diagnostic.entityId === 'point:self-related' &&
+        diagnostic.relatedId === 'point:self-related',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'RELATED_DUPLICATE' &&
+        diagnostic.entityId === 'point:duplicate-related' &&
+        diagnostic.source === 'points/duplicate-related.md' &&
+        diagnostic.relatedId === 'point:zulu',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'RELATED_DIRECTION' &&
+        diagnostic.entityId === 'point:zulu' &&
+        diagnostic.source === 'points/wrong-direction.md' &&
+        diagnostic.relatedId === 'point:duplicate-related',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'RELATED_DIRECTION' &&
+        diagnostic.entityId === 'point:both-ends-b' &&
+        diagnostic.relatedId === 'point:both-ends-a',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'RELATED_DUPLICATE' &&
+        diagnostic.entityId === 'point:both-ends-b' &&
+        diagnostic.relatedId === 'point:both-ends-a',
     ),
   );
 });

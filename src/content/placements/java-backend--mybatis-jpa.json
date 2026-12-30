@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-web-data",
+  "moduleId": "module:mysql-data-access",
+  "pointId": "point:mybatis-jpa",
+  "order": 4,
+  "priority": "选学"
+}

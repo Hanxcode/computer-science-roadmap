@@ -1,0 +1,8 @@
+{
+  "pathId": "path:java-backend",
+  "stageId": "stage:java-backend-production",
+  "moduleId": "module:build-test-delivery",
+  "pointId": "point:junit-testing",
+  "order": 2,
+  "priority": "必学"
+}

@@ -20,16 +20,23 @@ export class ContentValidationError extends Error {
 }
 
 export async function loadValidatedContent(): Promise<ValidatedContent> {
-  const [paths, stages, modules] = await Promise.all([
+  const [paths, stages, modules, points, placements] = await Promise.all([
     getCollection('paths'),
     getCollection('stages'),
     getCollection('modules'),
+    getCollection('points'),
+    getCollection('placements'),
   ]);
 
   const result = validateContent({
     paths: paths.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
     stages: stages.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
     modules: modules.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
+    points: points.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
+    placements: placements.map((entry) => ({
+      source: entry.filePath ?? entry.id,
+      data: entry.data,
+    })),
   });
 
   if (!result.ok) {
