@@ -2,6 +2,7 @@
 import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import MainLayout from '../../../../../layouts/MainLayout.astro';
 import { loadValidatedContent } from '../../../../../lib/content';
+import { getLearningPathDetails } from '../../../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../../../lib/path-kinds';
 import { routes } from '../../../../../lib/routes';
 
@@ -34,23 +35,19 @@ interface Props {
 }
 
 const { pathId, stageId } = Astro.props;
-const { paths, stages, modules } = await loadValidatedContent();
-const learningPath = paths.find((path) => path.id === pathId);
-const stage = stages.find((candidate) => candidate.id === stageId);
+const content = await loadValidatedContent();
+const details = getLearningPathDetails(content, pathId);
+const stagePosition = details?.stages.findIndex(({ stage }) => stage.id === stageId) ?? -1;
+const stageEntry = stagePosition >= 0 ? details?.stages[stagePosition] : undefined;
 
-if (!learningPath || !stage) {
+if (!details || !stageEntry) {
   throw new Error(`Learning stage "${stageId}" could not be resolved.`);
 }
 
-const byOrder = <T extends { order: number; title: string }>(left: T, right: T) =>
-  left.order - right.order || left.title.localeCompare(right.title, 'zh-CN');
-const pathStages = stages
-  .filter((candidate) => candidate.pathId === learningPath.id)
-  .sort(byOrder);
-const stagePosition = pathStages.findIndex((candidate) => candidate.id === stage.id) + 1;
-const stageModules = modules
-  .filter((module) => module.pathId === learningPath.id && module.stageId === stage.id)
-  .sort(byOrder);
+const learningPath = details.path;
+const stage = stageEntry.stage;
+const stageModules = stageEntry.modules;
+const pathStageCount = details.stages.length;
 const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
 ---
 
@@ -69,7 +66,7 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
 
   <section class="mt-8 max-w-3xl">
     <p class="text-sm font-semibold tracking-wide text-accent">
-      阶段 {stagePosition}，共 {pathStages.length} 个阶段
+      阶段 {stagePosition + 1}，共 {pathStageCount} 个阶段
     </p>
     <h1 class="mt-3 text-4xl font-bold tracking-tight text-ink">{stage.title}</h1>
   </section>

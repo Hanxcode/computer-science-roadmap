@@ -1,0 +1,39 @@
+---
+import type { LearningPathData } from '../content/schemas';
+import { routes } from '../lib/routes';
+
+interface Props {
+  path: LearningPathData;
+  stageCount: number;
+  moduleCount: number;
+  kindLabel: string;
+  headingLevel: 2 | 4;
+  showKindLabel?: boolean;
+}
+
+const { path, stageCount, moduleCount, kindLabel, headingLevel, showKindLabel = false } =
+  Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h4';
+const headingClass =
+  headingLevel === 2
+    ? 'text-2xl font-bold tracking-tight text-ink'
+    : 'text-lg font-semibold text-ink';
+---
+
+<article class="h-full rounded-xl border border-line bg-surface p-6">
+  {showKindLabel && <p class="text-sm font-semibold text-accent">{kindLabel}</p>}
+  <Heading class={`${showKindLabel ? 'mt-2' : ''} ${headingClass}`}>
+    {path.title}
+  </Heading>
+  <p class="mt-2 leading-7 text-muted">{path.summary}</p>
+  <p class="mt-4 text-sm text-muted">
+    {stageCount} 个学习阶段 · {moduleCount} 个知识模块
+  </p>
+  <a
+    class="mt-5 inline-flex font-semibold text-accent hover:text-accent-hover"
+    href={routes.learningPath(path.kind, path.slug)}
+    aria-label={`查看 ${path.title}学习路径`}
+  >
+    查看学习路径
+  </a>
+</article>

@@ -1,16 +1,19 @@
 ---
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LearningPathCard from '../../components/LearningPathCard.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 import { loadValidatedContent } from '../../lib/content';
-import { PATH_KINDS, PATH_KIND_DETAILS, type PathKind } from '../../lib/path-kinds';
+import {
+  getAvailablePathKinds,
+  getLearningPathSummaries,
+} from '../../lib/content-queries';
+import { PATH_KIND_DETAILS, type PathKind } from '../../lib/path-kinds';
 import { routes } from '../../lib/routes';
 
 export async function getStaticPaths() {
-  const { paths } = await loadValidatedContent();
+  const content = await loadValidatedContent();
 
-  return PATH_KINDS.filter((kind) =>
-    paths.some((learningPath) => learningPath.kind === kind),
-  ).map((kind) => ({
+  return getAvailablePathKinds(content).map((kind) => ({
     params: { kind: PATH_KIND_DETAILS[kind].segment },
     props: { kind },
   }));
@@ -21,14 +24,9 @@ interface Props {
 }
 
 const { kind } = Astro.props;
-const { paths, stages, modules } = await loadValidatedContent();
+const content = await loadValidatedContent();
 const kindDetails = PATH_KIND_DETAILS[kind];
-const kindPaths = paths
-  .filter((learningPath) => learningPath.kind === kind)
-  .sort(
-    (left, right) =>
-      left.order - right.order || left.title.localeCompare(right.title, 'zh-CN'),
-  );
+const kindPaths = getLearningPathSummaries(content, kind);
 ---
 
 <MainLayout
@@ -52,34 +50,18 @@ const kindPaths = paths
     <h2 id="path-list-title" class="sr-only">{kindDetails.label}列表</h2>
     <ul aria-label={`${kindDetails.label}列表`} class="grid gap-4 md:grid-cols-2">
       {
-        kindPaths.map((learningPath) => {
-          const stageCount = stages.filter((stage) => stage.pathId === learningPath.id).length;
-          const moduleCount = modules.filter(
-            (module) => module.pathId === learningPath.id,
-          ).length;
-
-          return (
-            <li>
-              <article class="h-full rounded-xl border border-line bg-surface p-6">
-                <p class="text-sm font-semibold text-accent">{kindDetails.label}</p>
-                <h2 class="mt-2 text-2xl font-bold tracking-tight text-ink">
-                  {learningPath.title}
-                </h2>
-                <p class="mt-3 leading-7 text-muted">{learningPath.summary}</p>
-                <p class="mt-5 text-sm text-muted">
-                  {stageCount} 个学习阶段 · {moduleCount} 个知识模块
-                </p>
-                <a
-                  class="mt-5 inline-flex font-semibold text-accent hover:text-accent-hover"
-                  href={routes.learningPath(learningPath.kind, learningPath.slug)}
-                  aria-label={`查看 ${learningPath.title}学习路径`}
-                >
-                  查看学习路径
-                </a>
-              </article>
-            </li>
-          );
-        })
+        kindPaths.map(({ path, stageCount, moduleCount }) => (
+          <li>
+            <LearningPathCard
+              path={path}
+              stageCount={stageCount}
+              moduleCount={moduleCount}
+              kindLabel={kindDetails.label}
+              headingLevel={2}
+              showKindLabel
+            />
+          </li>
+        ))
       }
     </ul>
   </section>

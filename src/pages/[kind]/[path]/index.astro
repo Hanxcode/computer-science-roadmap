@@ -2,6 +2,7 @@
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import { loadValidatedContent } from '../../../lib/content';
+import { getLearningPathDetails } from '../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../lib/path-kinds';
 import { routes } from '../../../lib/routes';
 
@@ -22,28 +23,19 @@ interface Props {
 }
 
 const { pathId } = Astro.props;
-const { paths, stages, modules } = await loadValidatedContent();
-const learningPath = paths.find((path) => path.id === pathId);
+const content = await loadValidatedContent();
+const details = getLearningPathDetails(content, pathId);
 
-if (!learningPath) {
+if (!details) {
   throw new Error(`Learning path "${pathId}" was not found.`);
 }
 
-const byOrder = <T extends { order: number; title: string }>(left: T, right: T) =>
-  left.order - right.order || left.title.localeCompare(right.title, 'zh-CN');
-const pathStages = stages
-  .filter((stage) => stage.pathId === learningPath.id)
-  .sort(byOrder)
-  .map((stage) => ({
-    stage,
-    modules: modules
-      .filter((module) => module.pathId === learningPath.id && module.stageId === stage.id)
-      .sort(byOrder),
-  }));
-const directModules = modules
-  .filter((module) => module.pathId === learningPath.id && !module.stageId)
-  .sort(byOrder);
-const pathModules = modules.filter((module) => module.pathId === learningPath.id);
+const {
+  path: learningPath,
+  stages: pathStages,
+  directModules,
+  allModules,
+} = details;
 const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
 ---
 
@@ -65,7 +57,7 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
         {pathStages.length} 个学习阶段
       </span>
       <span class="rounded-full border border-line px-3 py-1">
-        {pathModules.length} 个知识模块
+        {allModules.length} 个知识模块
       </span>
     </div>
   </section>

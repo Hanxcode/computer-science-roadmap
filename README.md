@@ -2,7 +2,7 @@
 
 面向中文学习者的计算机学习路径与资源导航平台。
 
-当前仓库包含公开站点骨架、首页和关于本站页面。学习路径、搜索和文档导入工具将按 `.scratch/computer-science-roadmap/issues/` 中的任务逐步实现。
+当前仓库包含公开站点、统一学习路径模型和 Java 后端样板学习路径。搜索、学习资源和文档导入工具将按 `.scratch/computer-science-roadmap/issues/` 中的任务逐步实现。
 
 ## 本地开发
 
