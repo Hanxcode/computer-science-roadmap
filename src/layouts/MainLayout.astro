@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { routes } from '../lib/routes';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <header class="border-b border-slate-200 bg-white">
+      <div
+        class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
+      >
+        <a
+          class="w-fit text-lg font-bold tracking-tight text-slate-950"
+          href={routes.home}
+          aria-label="计算机学习路径与资源导航首页"
+        >
+          计算机学习路径
+        </a>
+        <nav aria-label="主导航">
+          <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
+            <li>
+              <a class="text-slate-600 hover:text-blue-700" href={routes.home}>首页</a>
+            </li>
+            <li>
+              <a class="text-slate-600 hover:text-blue-700" href={routes.about}>关于本站</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-6xl px-4 py-12 outline-none sm:px-6 lg:px-8"
+    >
+      <slot />
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-600 sm:px-6 lg:px-8">
+        清晰了解学习方向，自主安排学习路径。
+      </div>
+    </footer>
+  </body>
+</html>
