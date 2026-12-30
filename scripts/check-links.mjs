@@ -81,10 +81,14 @@ try {
 
   const internalLinks = result.links.filter((link) => getOrigin(link.url) === origin);
   const brokenLinks = internalLinks.filter((link) => link.state === 'BROKEN');
+  const outsideBasePath = internalLinks.filter((link) => !link.url.startsWith(baseUrl));
 
-  if (!result.passed || brokenLinks.length > 0) {
+  if (!result.passed || brokenLinks.length > 0 || outsideBasePath.length > 0) {
     for (const link of brokenLinks) {
       console.error(`Broken link: ${link.url} (found on ${link.parent ?? 'unknown page'})`);
+    }
+    for (const link of outsideBasePath) {
+      console.error(`Link outside ${baseUrl}: ${link.url} (found on ${link.parent ?? 'unknown page'})`);
     }
     process.exitCode = 1;
   } else {

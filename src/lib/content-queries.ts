@@ -57,9 +57,23 @@ function sortByOrder<T extends OrderedEntity>(items: readonly T[]): T[] {
   );
 }
 
+export function hasPublishedContent(content: ValidatedContent, pathId: string): boolean {
+  return (
+    content.stages.some((stage) => stage.pathId === pathId) ||
+    content.modules.some((module) => module.pathId === pathId) ||
+    content.placements.some((placement) => placement.pathId === pathId) ||
+    content.resources.some((resource) => resource.targets.includes(pathId))
+  );
+}
+
+export function getPublishedPaths(content: ValidatedContent): LearningPathData[] {
+  return content.paths.filter((path) => hasPublishedContent(content, path.id));
+}
+
 export function getAvailablePathKinds(content: ValidatedContent): PathKind[] {
+  const publishedPaths = getPublishedPaths(content);
   return PATH_KINDS.filter((kind) =>
-    content.paths.some((learningPath) => learningPath.kind === kind),
+    publishedPaths.some((learningPath) => learningPath.kind === kind),
   );
 }
 
@@ -68,7 +82,7 @@ export function getLearningPathSummaries(
   kind?: PathKind,
 ): LearningPathSummary[] {
   return sortByOrder(
-    content.paths.filter((learningPath) => !kind || learningPath.kind === kind),
+    getPublishedPaths(content).filter((learningPath) => !kind || learningPath.kind === kind),
   ).map((path) => ({
     path,
     stageCount: content.stages.filter((stage) => stage.pathId === path.id).length,

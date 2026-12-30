@@ -1,16 +1,16 @@
 ---
 import LearningPathCard from '../components/LearningPathCard.astro';
-import { loadValidatedContent } from '../lib/content';
-import {
-  getAvailablePathKinds,
-  getLearningPathSummaries,
-} from '../lib/content-queries';
+import ResourceList from '../components/ResourceList.astro';
 import MainLayout from '../layouts/MainLayout.astro';
+import { loadValidatedContent } from '../lib/content';
+import { getAvailablePathKinds, getLearningPathSummaries } from '../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../lib/path-kinds';
+import { buildResourceIndex, getRecommendedResources } from '../lib/resource-queries';
 import { routes } from '../lib/routes';
 
 const content = await loadValidatedContent();
 const availableKinds = getAvailablePathKinds(content);
+const recommendedResources = getRecommendedResources(content, buildResourceIndex(content));
 ---
 
 <MainLayout
@@ -85,25 +85,24 @@ const availableKinds = getAvailablePathKinds(content);
     )
   }
 
-  <section aria-labelledby="principles-title" class="mt-16">
-    <h2 id="principles-title" class="text-2xl font-bold tracking-tight text-ink">
-      项目原则
-    </h2>
-    <div class="mt-6 grid gap-4 md:grid-cols-3">
-      <article class="rounded-xl border border-line bg-surface p-6">
-        <h3 class="font-semibold text-ink">清晰的学习结构</h3>
-        <p class="mt-2 leading-7 text-muted">
-          用职业方向、技术专题、计算机基础、阶段、模块和知识点组织学习内容。
-        </p>
-      </article>
-      <article class="rounded-xl border border-line bg-surface p-6">
-        <h3 class="font-semibold text-ink">统一的资源关联</h3>
-        <p class="mt-2 leading-7 text-muted">让可靠的学习资源服务于相关知识，减少重复查找。</p>
-      </article>
-      <article class="rounded-xl border border-line bg-surface p-6">
-        <h3 class="font-semibold text-ink">自主探索</h3>
-        <p class="mt-2 leading-7 text-muted">提供学习路径和线索，把学习节奏留给学习者自己决定。</p>
-      </article>
-    </div>
-  </section>
+  {
+    recommendedResources.length > 0 && (
+      <section aria-labelledby="recommended-resources-title" class="mt-16">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div class="max-w-3xl">
+            <h2 id="recommended-resources-title" class="text-2xl font-bold tracking-tight text-ink">
+              推荐学习资源
+            </h2>
+            <p class="mt-3 leading-7 text-muted">
+              来自已有学习路径、学习阶段、知识模块与知识点的真实关联资源，帮助学习者继续深入阅读。
+            </p>
+          </div>
+          <a class="font-semibold text-accent hover:text-accent-hover" href={routes.resources}>
+            查看全部学习资源
+          </a>
+        </div>
+        <ResourceList resources={recommendedResources} label="推荐学习资源列表" />
+      </section>
+    )
+  }
 </MainLayout>

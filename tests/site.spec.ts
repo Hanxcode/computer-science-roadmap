@@ -1,6 +1,90 @@
 import { expect, test } from '@playwright/test';
 import { BASE_PATH } from '../site.config.mjs';
 
+test('homepage presents published learning paths and recommended resources from content', async ({
+  page,
+}) => {
+  await page.goto('./');
+
+  const main = page.getByRole('main');
+  const primaryNavigation = page.getByRole('navigation', { name: '主导航' });
+
+  await expect(primaryNavigation.getByRole('link', { name: '职业方向' })).toBeVisible();
+  await expect(primaryNavigation.getByRole('link', { name: '技术专题' })).toHaveCount(0);
+  await expect(primaryNavigation.getByRole('link', { name: '计算机基础' })).toHaveCount(0);
+
+  await expect(main.getByRole('link', { name: '查看 Java 后端开发学习路径' })).toHaveAttribute(
+    'href',
+    `${BASE_PATH}/careers/java-backend/`,
+  );
+  await expect(main.getByRole('link', { name: '查看全部职业方向' })).toHaveAttribute(
+    'href',
+    `${BASE_PATH}/careers/`,
+  );
+  await expect(main.getByRole('heading', { name: '技术专题' })).toHaveCount(0);
+  await expect(main.getByRole('heading', { name: '计算机基础' })).toHaveCount(0);
+
+  const recommendations = main.getByRole('region', { name: '推荐学习资源列表' });
+  await expect(recommendations.getByRole('article')).toHaveCount(4);
+  const javaTutorial = recommendations
+    .getByRole('article')
+    .filter({ hasText: 'The Java Tutorials' });
+  await expect(javaTutorial).toBeVisible();
+  await expect(javaTutorial).toContainText('官方文档');
+  await expect(
+    javaTutorial.getByRole('link', { name: '打开外部资源：The Java Tutorials' }),
+  ).toHaveAttribute('href', 'https://docs.oracle.com/javase/tutorial/');
+  await expect(main.getByRole('link', { name: '查看全部学习资源' })).toHaveAttribute(
+    'href',
+    `${BASE_PATH}/resources/`,
+  );
+
+  const cards = main.getByRole('article');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (let index = 0; index < (await cards.count()); index += 1) {
+    await expect(cards.nth(index).getByRole('link').first()).toBeVisible();
+  }
+});
+
+test('visitor completes the core learning journey from the homepage using internal links', async ({
+  page,
+}) => {
+  await page.goto('./');
+
+  await page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径' }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/java-backend/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
+
+  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象' }).click();
+  expect(new URL(page.url()).pathname).toBe(
+    `${BASE_PATH}/careers/java-backend/stages/foundations/`,
+  );
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Java 基础与面向对象' }),
+  ).toBeVisible();
+
+  await page.getByRole('main').getByRole('link', { name: 'Java 语言基础', exact: true }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/knowledge/java-basics/`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Java 语言基础' })).toBeVisible();
+
+  const resources = page.getByRole('region', { name: '学习资源', exact: true });
+  const tutorial = resources.getByRole('article').filter({ hasText: 'The Java Tutorials' });
+  await expect(tutorial).toBeVisible();
+  const externalLink = tutorial.getByRole('link', {
+    name: '打开外部资源：The Java Tutorials',
+  });
+  await expect(externalLink).toHaveAttribute('href', 'https://docs.oracle.com/javase/tutorial/');
+  await expect(externalLink).toHaveAttribute('target', '_blank');
+  await expect(externalLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+  const [resourcePage] = await Promise.all([
+    page.context().waitForEvent('page'),
+    externalLink.click(),
+  ]);
+  await expect.poll(() => resourcePage.url()).toBe('https://docs.oracle.com/javase/tutorial/');
+  await resourcePage.close();
+});
+
 test('visitor navigates from the home page to the about page', async ({ page }) => {
   await page.goto('./');
 

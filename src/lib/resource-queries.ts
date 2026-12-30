@@ -1,5 +1,6 @@
 import type { LearningResourceData } from '../content/schemas.ts';
 import type { ValidatedContent } from './content-integrity.ts';
+import { getPublishedPaths } from './content-queries.ts';
 
 export interface ResourceListing {
   direct: LearningResourceData[];
@@ -49,6 +50,43 @@ export function buildResourceIndex(content: ValidatedContent): ResourceIndex {
 
 export function getAllResources(content: ValidatedContent): LearningResourceData[] {
   return sortResources(content.resources);
+}
+
+export function getRecommendedResources(
+  content: ValidatedContent,
+  index: ResourceIndex,
+): LearningResourceData[] {
+  const limit = 4;
+  const publishedPaths = getPublishedPaths(content);
+  const publishedPathIds = new Set(publishedPaths.map((path) => path.id));
+  const publishedTargets = new Set([
+    ...publishedPathIds,
+    ...content.stages
+      .filter((stage) => publishedPathIds.has(stage.pathId))
+      .map((stage) => stage.id),
+    ...content.modules
+      .filter((module) => publishedPathIds.has(module.pathId))
+      .map((module) => module.id),
+    ...content.placements
+      .filter((placement) => publishedPathIds.has(placement.pathId))
+      .map((placement) => placement.pointId),
+  ]);
+  const pathLevelResourceIds = new Set(
+    publishedPaths.flatMap((path) =>
+      (index.directByTarget.get(path.id) ?? []).map((resource) => resource.id),
+    ),
+  );
+  const candidates = content.resources.filter((resource) =>
+    resource.targets.some((targetId) => publishedTargets.has(targetId)),
+  );
+  const pathLevel = sortResources(
+    candidates.filter((resource) => pathLevelResourceIds.has(resource.id)),
+  );
+  const derived = sortResources(
+    candidates.filter((resource) => !pathLevelResourceIds.has(resource.id)),
+  );
+
+  return [...pathLevel, ...derived].slice(0, limit);
 }
 
 function collectListing(
