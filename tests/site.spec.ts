@@ -38,7 +38,9 @@ test('mobile visitor can navigate without horizontal overflow', async ({ page })
   await expect(page.getByRole('heading', { level: 1, name: '关于本站' })).toBeVisible();
 });
 
-test('tablet visitor sees the navigation directly without horizontal overflow', async ({ page }) => {
+test('tablet visitor can collapse and reopen navigation without horizontal overflow', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto('./');
 
@@ -46,8 +48,40 @@ test('tablet visitor sees the navigation directly without horizontal overflow', 
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(overflows).toBe(false);
-  await expect(page.getByRole('button', { name: '打开导航菜单' })).toBeHidden();
-  await expect(page.getByRole('navigation', { name: '主导航' })).toBeVisible();
+
+  const navigation = page.getByRole('navigation', { name: '主导航' });
+  const menuButton = page.getByRole('button', { name: '关闭导航菜单' });
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(navigation).toBeVisible();
+
+  await menuButton.click();
+  await expect(page.getByRole('button', { name: '打开导航菜单' })).toBeFocused();
+  await expect(navigation).toBeHidden();
+
+  await page.getByRole('button', { name: '打开导航菜单' }).click();
+  await expect(navigation).toBeVisible();
+});
+
+test('desktop visitor can close and reopen navigation with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./');
+
+  const navigation = page.getByRole('navigation', { name: '主导航' });
+  const closeButton = page.getByRole('button', { name: '关闭导航菜单' });
+  await closeButton.focus();
+  await page.keyboard.press('Enter');
+
+  const openButton = page.getByRole('button', { name: '打开导航菜单' });
+  await expect(openButton).toBeFocused();
+  await expect(openButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation).toBeHidden();
+
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: '关闭导航菜单' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  await expect(navigation).toBeVisible();
 });
 
 test('visitor can toggle theme with mouse and keyboard, and the choice survives reload', async ({
@@ -108,6 +142,11 @@ test('mobile visitor can open, close, and navigate with the responsive menu', as
   );
   await expect(navigation).toBeVisible();
 
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: /^切换到.+主题$/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(navigation.getByRole('link', { name: '首页' })).toBeFocused();
+
   await page.keyboard.press('Escape');
   await expect(navigation).toBeHidden();
   await expect(page.getByRole('button', { name: '打开导航菜单' })).toBeFocused();
@@ -118,4 +157,49 @@ test('mobile visitor can open, close, and navigate with the responsive menu', as
   expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/about/`);
   await expect(page.getByRole('heading', { level: 1, name: '关于本站' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: '主导航' })).toBeHidden();
+});
+
+test('interactive controls keep sufficient boundary contrast in both themes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./');
+
+  const getControlBoundaryContrasts = () =>
+    page.locator('header button').evaluateAll((buttons) => {
+      const parseColor = (value: string) => {
+        const channels = value.match(/[\d.]+/g)?.slice(0, 3).map(Number);
+        if (!channels || channels.length !== 3) {
+          throw new Error(`Could not parse color: ${value}`);
+        }
+        return channels;
+      };
+      const luminance = (color: number[]) => {
+        const [red, green, blue] = color.map((channel) => {
+          const normalized = channel / 255;
+          return normalized <= 0.04045
+            ? normalized / 12.92
+            : ((normalized + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      };
+      const header = buttons[0]?.closest('header');
+      if (!header) throw new Error('Expected controls inside the header');
+
+      const headerColor = parseColor(getComputedStyle(header).backgroundColor);
+      return buttons.map((button) => {
+        const borderColor = parseColor(getComputedStyle(button).borderColor);
+        const [lighter, darker] = [luminance(headerColor), luminance(borderColor)].sort(
+          (left, right) => right - left,
+        );
+        return (lighter + 0.05) / (darker + 0.05);
+      });
+    });
+
+  for (const contrast of await getControlBoundaryContrasts()) {
+    expect(contrast).toBeGreaterThanOrEqual(3);
+  }
+
+  await page.getByRole('button', { name: /^切换到.+主题$/ }).click();
+  for (const contrast of await getControlBoundaryContrasts()) {
+    expect(contrast).toBeGreaterThanOrEqual(3);
+  }
 });

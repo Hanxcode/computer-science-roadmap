@@ -42,7 +42,7 @@ const { title, description } = Astro.props;
 
     <header class="border-b border-line bg-surface">
       <div
-        class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-4 px-4 py-4 sm:px-6 lg:px-8"
+        class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-4 px-4 py-4 sm:px-6 md:grid-cols-[auto_auto_auto_minmax(0,1fr)] lg:px-8"
       >
         <a
           class="col-start-1 row-start-1 min-w-0 text-lg font-bold tracking-tight text-ink"
@@ -57,30 +57,15 @@ const { title, description } = Astro.props;
           aria-label="打开导航菜单"
           aria-controls="primary-navigation"
           aria-expanded="false"
-          class="col-start-2 row-start-1 inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent md:hidden"
+          class="col-start-2 row-start-1 inline-flex min-h-10 items-center rounded-lg border border-control bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
         >
           <span data-menu-label aria-hidden="true">菜单</span>
         </button>
-        <nav
-          id="primary-navigation"
-          data-navigation
-          aria-label="主导航"
-          class="col-span-3 hidden w-full md:col-span-1 md:col-start-2 md:row-start-1 md:block md:justify-self-center"
-        >
-          <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
-            <li>
-              <a class="text-muted hover:text-accent" href={routes.home}>首页</a>
-            </li>
-            <li>
-              <a class="text-muted hover:text-accent" href={routes.about}>关于本站</a>
-            </li>
-          </ul>
-        </nav>
         <button
           type="button"
           data-theme-toggle
           aria-label="切换到深色主题"
-          class="col-start-3 row-start-1 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
+          class="col-start-3 row-start-1 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-control bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
         >
           <svg
             class="theme-icon-moon size-4"
@@ -108,6 +93,22 @@ const { title, description } = Astro.props;
             <span class="theme-label-light">浅色</span>
           </span>
         </button>
+        <nav
+          id="primary-navigation"
+          data-navigation
+          data-collapsed="false"
+          aria-label="主导航"
+          class="col-span-3 hidden w-full md:col-span-1 md:col-start-4 md:row-start-1 md:block md:w-auto md:justify-self-end"
+        >
+          <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
+            <li>
+              <a class="text-muted hover:text-accent" href={routes.home}>首页</a>
+            </li>
+            <li>
+              <a class="text-muted hover:text-accent" href={routes.about}>关于本站</a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </header>
 
@@ -126,21 +127,25 @@ const { title, description } = Astro.props;
     </footer>
 
     <script>
+      type Theme = 'light' | 'dark';
+
       const storageKey = 'color-theme';
       const root = document.documentElement;
       const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
       const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const isTheme = (value: string | null): value is Theme =>
+        value === 'light' || value === 'dark';
 
-      const readStoredTheme = () => {
+      const readStoredTheme = (): Theme | null => {
         try {
           const stored = localStorage.getItem(storageKey);
-          return stored === 'light' || stored === 'dark' ? stored : null;
+          return isTheme(stored) ? stored : null;
         } catch {
           return null;
         }
       };
 
-      const updateThemeButton = (theme: string) => {
+      const updateThemeButton = (theme: Theme) => {
         if (!toggle) return;
 
         const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -149,7 +154,7 @@ const { title, description } = Astro.props;
         toggle.title = label;
       };
 
-      const setTheme = (theme: 'light' | 'dark', persist: boolean) => {
+      const setTheme = (theme: Theme, persist: boolean) => {
         root.dataset.theme = theme;
         updateThemeButton(theme);
 
@@ -160,10 +165,12 @@ const { title, description } = Astro.props;
         }
       };
 
-      updateThemeButton(root.dataset.theme ?? 'light');
+      const currentTheme = (): Theme => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+      updateThemeButton(currentTheme());
 
       toggle?.addEventListener('click', () => {
-        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+        setTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
       });
 
       colorScheme.addEventListener('change', (event) => {
@@ -171,7 +178,9 @@ const { title, description } = Astro.props;
           setTheme(event.matches ? 'dark' : 'light', false);
         }
       });
+    </script>
 
+    <script>
       const navigation = document.querySelector<HTMLElement>('[data-navigation]');
       const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
       const menuLabel = document.querySelector<HTMLElement>('[data-menu-label]');
@@ -180,7 +189,8 @@ const { title, description } = Astro.props;
       const setMenuOpen = (isOpen: boolean, restoreFocus = false) => {
         if (!navigation || !menuToggle) return;
 
-        navigation.classList.toggle('hidden', !isOpen);
+        navigation.classList.toggle('hidden', !isOpen && !desktopQuery.matches);
+        navigation.dataset.collapsed = String(!isOpen);
         menuToggle.setAttribute('aria-expanded', String(isOpen));
 
         const label = isOpen ? '关闭导航菜单' : '打开导航菜单';
@@ -208,18 +218,24 @@ const { title, description } = Astro.props;
       });
 
       document.addEventListener('keydown', (event) => {
+        const activeElement = document.activeElement;
+        const isMenuFocus =
+          activeElement === menuToggle || Boolean(navigation?.contains(activeElement));
+
         if (
           event.key === 'Escape' &&
-          !desktopQuery.matches &&
+          isMenuFocus &&
           menuToggle?.getAttribute('aria-expanded') === 'true'
         ) {
           setMenuOpen(false, true);
         }
       });
 
-      desktopQuery.addEventListener('change', () => {
-        setMenuOpen(false);
+      desktopQuery.addEventListener('change', (event) => {
+        setMenuOpen(event.matches);
       });
+
+      setMenuOpen(desktopQuery.matches);
     </script>
   </body>
 </html>

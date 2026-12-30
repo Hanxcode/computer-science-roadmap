@@ -9,6 +9,7 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--accent-contrast);
+  --color-control: var(--control-border);
 }
 
 :root {
@@ -21,6 +22,7 @@
   --accent: #1d4ed8;
   --accent-hover: #1e40af;
   --accent-contrast: #ffffff;
+  --control-border: #64748b;
   --focus-ring: #1d4ed8;
   --skip-bg: #0f172a;
   --skip-ink: #ffffff;
@@ -40,6 +42,7 @@ html[data-theme="dark"] {
   --accent: #93c5fd;
   --accent-hover: #bfdbfe;
   --accent-contrast: #0f172a;
+  --control-border: #64748b;
   --focus-ring: #fbbf24;
   --skip-bg: #f8fafc;
   --skip-ink: #0f172a;
@@ -74,6 +77,10 @@ a:focus-visible,
 button:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
+}
+
+[data-navigation][data-collapsed="true"] {
+  display: none;
 }
 
 .theme-icon-sun,
