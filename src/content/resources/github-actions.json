@@ -1,0 +1,10 @@
+{
+  "id": "resource:github-actions",
+  "title": "GitHub Actions Documentation",
+  "type": "官方文档",
+  "url": "https://docs.github.com/en/actions",
+  "summary": "GitHub Actions 官方文档，用于搭建自动化测试、镜像构建与发布流程。",
+  "tags": ["CI/CD", "GitHub Actions", "自动化"],
+  "language": "英文",
+  "targets": ["path:java-backend", "point:docker-ci-cd"]
+}

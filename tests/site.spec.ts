@@ -347,5 +347,92 @@ test('all Java backend knowledge points are reachable from the path and render s
     await expect(page.getByRole('heading', { level: 2, name: '前置知识点' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: '关联知识点' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: '学习路径上下文' })).toBeVisible();
+    await expect(page.getByRole('region', { name: '学习资源', exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: '学习资源', exact: true })
+        .locator('a[target="_blank"]')
+        .first(),
+    ).toBeVisible();
   }
+});
+
+test('visitor browses the MVP resource library with type, summary, tags, language, and external links', async ({
+  page,
+}) => {
+  await page.goto('./');
+
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '学习资源' }).click();
+  expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/resources/`);
+  await expect(page.getByRole('heading', { level: 1, name: '学习资源' })).toBeVisible();
+
+  const library = page.getByRole('region', { name: '学习资源列表' });
+  expect(await library.getByRole('article').count()).toBeGreaterThanOrEqual(18);
+  await expect(library.getByRole('textbox')).toHaveCount(0);
+  await expect(library.getByRole('combobox')).toHaveCount(0);
+
+  const oracleTutorial = library.getByRole('article').filter({ hasText: 'The Java Tutorials' });
+  await expect(oracleTutorial).toContainText('官方文档');
+  await expect(oracleTutorial).toContainText('Oracle 官方 Java 教程');
+  await expect(oracleTutorial).toContainText('Java');
+  await expect(oracleTutorial).toContainText('英文');
+  const externalLink = oracleTutorial.getByRole('link', {
+    name: '打开外部资源：The Java Tutorials',
+  });
+  await expect(externalLink).toHaveAttribute('href', 'https://docs.oracle.com/javase/tutorial/');
+  await expect(externalLink).toHaveAttribute('target', '_blank');
+  await expect(externalLink).toHaveAttribute('rel', 'noopener noreferrer');
+});
+
+test('visitor reaches a real learning resource from a knowledge point', async ({ page }) => {
+  await page.goto('./knowledge/mysql-indexes/');
+
+  const resources = page.getByRole('region', { name: '学习资源', exact: true });
+  await expect(resources.getByRole('heading', { level: 2, name: '学习资源' })).toBeVisible();
+  const mysqlIndexesResource = resources
+    .getByRole('article')
+    .filter({ hasText: 'MySQL 8.0 Reference Manual :: Indexes' });
+  await expect(mysqlIndexesResource).toBeVisible();
+  await expect(mysqlIndexesResource).toContainText('官方文档');
+  await expect(
+    mysqlIndexesResource.getByRole('link', {
+      name: '打开外部资源：MySQL 8.0 Reference Manual :: Indexes',
+    }),
+  ).toHaveAttribute('href', 'https://dev.mysql.com/doc/refman/8.0/en/mysql-indexes.html');
+});
+
+test('path and stage pages show direct and aggregated learning resources across levels', async ({
+  page,
+}) => {
+  await page.goto('./careers/java-backend/');
+
+  const directPathResources = page.getByRole('region', {
+    name: '学习路径直接关联资源',
+    exact: true,
+  });
+  await expect(directPathResources).toBeVisible();
+  await expect(directPathResources).toContainText('The Java Tutorials');
+
+  const aggregatedPathResources = page.getByRole('region', {
+    name: '学习路径汇总学习资源',
+    exact: true,
+  });
+  await expect(aggregatedPathResources).toContainText('MySQL 8.0 Reference Manual :: Indexes');
+
+  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象' }).click();
+
+  const directStageResources = page.getByRole('region', {
+    name: '阶段直接关联资源',
+    exact: true,
+  });
+  await expect(directStageResources).toContainText('The Java Tutorials');
+
+  const aggregatedStageResources = page.getByRole('region', {
+    name: '阶段汇总学习资源',
+    exact: true,
+  });
+  await expect(aggregatedStageResources).toContainText('廖雪峰 Java 教程');
+
+  const moduleResources = page.getByRole('region', { name: '模块学习资源', exact: true }).first();
+  await expect(moduleResources).toContainText('Java 集合与泛型教程');
 });

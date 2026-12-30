@@ -1,0 +1,10 @@
+{
+  "id": "resource:mysql-indexes",
+  "title": "MySQL 8.0 Reference Manual :: Indexes",
+  "type": "官方文档",
+  "url": "https://dev.mysql.com/doc/refman/8.0/en/mysql-indexes.html",
+  "summary": "官方索引章节，说明 B+ 树索引、联合索引与优化器如何使用索引。",
+  "tags": ["MySQL", "索引", "查询优化"],
+  "language": "英文",
+  "targets": ["point:mysql-indexes"]
+}

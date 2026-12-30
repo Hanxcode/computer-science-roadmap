@@ -1,0 +1,10 @@
+{
+  "id": "resource:java-concurrency-in-practice",
+  "title": "Java Concurrency in Practice",
+  "type": "技术书籍",
+  "url": "https://jcip.net/",
+  "summary": "Brian Goetz 等著，系统讲解线程安全、共享状态与并发设计的经典著作。",
+  "tags": ["Java", "并发", "技术书籍"],
+  "language": "英文",
+  "targets": ["stage:java-backend-foundations", "point:java-concurrency"]
+}

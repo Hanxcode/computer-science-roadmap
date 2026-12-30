@@ -2,6 +2,8 @@
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import PointPlacementList from '../../../components/PointPlacementList.astro';
+import ModuleResources from '../../../components/ModuleResources.astro';
+import ResourceSection from '../../../components/ResourceSection.astro';
 import { loadValidatedContent } from '../../../lib/content';
 import {
   getLearningPathDetails,
@@ -10,6 +12,11 @@ import {
   getPointsPlacedDirectlyOnPath,
 } from '../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../lib/path-kinds';
+import {
+  buildResourceIndex,
+  getModuleResources,
+  getPathResources,
+} from '../../../lib/resource-queries';
 import { routes } from '../../../lib/routes';
 
 export async function getStaticPaths() {
@@ -44,16 +51,20 @@ const {
 } = details;
 const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
 const pointCount = getPathPointCount(content, learningPath.id);
+const resourceIndex = buildResourceIndex(content);
+const pathResources = getPathResources(content, resourceIndex, learningPath.id);
 const stageEntries = pathStages.map(({ stage, modules }) => ({
   stage,
   modules: modules.map((module) => ({
     module,
     points: getPointsForModule(content, learningPath.id, module.id),
+    resources: getModuleResources(content, resourceIndex, learningPath.id, module.id).aggregated,
   })),
 }));
 const directModuleEntries = directModules.map((module) => ({
   module,
   points: getPointsForModule(content, learningPath.id, module.id),
+  resources: getModuleResources(content, resourceIndex, learningPath.id, module.id).aggregated,
 }));
 const directPointEntries = getPointsPlacedDirectlyOnPath(content, learningPath.id);
 ---
@@ -100,13 +111,19 @@ const directPointEntries = getPointsPlacedDirectlyOnPath(content, learningPath.i
 
                 {stageModules.length > 0 && (
                   <ul aria-label={`${stage.title}的知识模块`} class="mt-6 space-y-3">
-                    {stageModules.map(({ module, points }) => (
+                    {stageModules.map(({ module, points, resources }) => (
                       <li class="rounded-lg bg-page p-4">
                         <h4 class="font-semibold text-ink">{module.title}</h4>
                         <p class="mt-1 text-sm leading-6 text-muted">{module.summary}</p>
                         {points.length > 0 && (
                           <PointPlacementList entries={points} pathSlug={learningPath.slug} />
                         )}
+                        <ModuleResources
+                          resources={resources}
+                          moduleSlug={module.slug}
+                          moduleTitle={module.title}
+                          headingLevel={5}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -140,13 +157,19 @@ const directPointEntries = getPointsPlacedDirectlyOnPath(content, learningPath.i
           路径知识模块
         </h2>
         <ul aria-label="路径知识模块" class="mt-6 grid gap-4 md:grid-cols-2">
-          {directModuleEntries.map(({ module, points }) => (
+          {directModuleEntries.map(({ module, points, resources }) => (
             <li id={`module-${module.slug}`} class="rounded-xl border border-line bg-surface p-6">
               <h3 class="text-lg font-semibold text-ink">{module.title}</h3>
               <p class="mt-2 leading-7 text-muted">{module.summary}</p>
               {points.length > 0 && (
                 <PointPlacementList entries={points} pathSlug={learningPath.slug} />
               )}
+              <ModuleResources
+                resources={resources}
+                moduleSlug={module.slug}
+                moduleTitle={module.title}
+                headingLevel={4}
+              />
             </li>
           ))}
         </ul>
@@ -166,4 +189,16 @@ const directPointEntries = getPointsPlacedDirectlyOnPath(content, learningPath.i
       </section>
     )
   }
+
+  <ResourceSection
+    listing={pathResources}
+    copy={{
+      directHeadingId: 'path-direct-resources-title',
+      aggregatedHeadingId: 'path-aggregated-resources-title',
+      directTitle: '学习路径直接关联资源',
+      aggregatedTitle: '学习路径汇总学习资源',
+      aggregatedDescription: '汇总下属学习阶段、知识模块与知识点的学习资源。',
+      scopeLabel: '学习路径',
+    }}
+  />
 </MainLayout>

@@ -50,6 +50,22 @@ const pathPlacement = {
   priority: '必学',
 };
 
+const learningResource = {
+  id: 'resource:oracle-java-tutorial',
+  title: 'The Java Tutorials',
+  type: '官方文档',
+  url: 'https://docs.oracle.com/javase/tutorial/',
+  summary: 'Oracle 官方 Java 教程，覆盖语言基础、集合、泛型与并发。',
+  tags: ['Java', '入门', '官方文档'],
+  language: '英文',
+  targets: [
+    'path:java-backend',
+    'stage:java-backend-foundations',
+    'module:java-programming-basics',
+    'point:java-basics',
+  ],
+};
+
 test('accepts unified paths, stages, and modules with optional ownership levels', () => {
   const result = validateContent({
     paths: [
@@ -994,4 +1010,214 @@ test('rejects related self-references, duplicates, and non-canonical declaration
         diagnostic.relatedId === 'point:both-ends-a',
     ),
   );
+});
+
+test('accepts learning resources targeting any level and reused by multiple entities', () => {
+  const sharedResource = {
+    ...learningResource,
+    id: 'resource:liaoxuefeng-java',
+    title: '廖雪峰 Java 教程',
+    type: '在线教程',
+    url: 'https://www.liaoxuefeng.com/wiki/1252599548343744',
+    summary: '面向中文学习者的 Java 语言与后端基础教程。',
+    tags: ['Java', '中文'],
+    language: '中文',
+    targets: ['point:java-basics', 'module:java-programming-basics'],
+  };
+  const optionalLanguageResource = {
+    ...learningResource,
+    id: 'resource:spring-guides-rest',
+    title: 'Building a RESTful Web Service',
+    type: '在线教程',
+    url: 'https://spring.io/guides/gs/rest-service/',
+    summary: '使用 Spring Boot 构建 REST 接口的官方实操指南。',
+    tags: ['Spring Boot', 'REST'],
+    targets: ['point:java-basics'],
+  };
+
+  const result = validateContent({
+    paths: [{ source: 'paths/java-backend.json', data: learningPath }],
+    stages: [{ source: 'stages/foundations.json', data: learningStage }],
+    modules: [{ source: 'modules/java-programming-basics.json', data: learningModule }],
+    points: [{ source: 'points/java-basics.md', data: knowledgePoint }],
+    placements: [{ source: 'placements/java-basics.json', data: pathPlacement }],
+    resources: [
+      { source: 'resources/oracle-java-tutorial.json', data: learningResource },
+      { source: 'resources/liaoxuefeng-java.json', data: sharedResource },
+      { source: 'resources/spring-guides-rest.json', data: optionalLanguageResource },
+    ],
+  });
+
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.diagnostics, []);
+  assert.equal(result.entities.resources.length, 3);
+  assert.deepEqual(result.entities.resources[0].targets, learningResource.targets);
+});
+
+test('reports invalid learning resource fields, IDs, and duplicate IDs', () => {
+  const result = validateContent({
+    paths: [{ source: 'paths/java-backend.json', data: learningPath }],
+    stages: [],
+    modules: [],
+    points: [],
+    placements: [],
+    resources: [
+      {
+        source: 'resources/invalid-schema.json',
+        data: {
+          ...learningResource,
+          id: 'resource:invalid-schema',
+          type: '音频课程',
+          url: 'javascript:alert(1)',
+        },
+      },
+      {
+        source: 'resources/invalid-id.json',
+        data: { ...learningResource, id: 'resource:Java_Tutorial' },
+      },
+      {
+        source: 'resources/duplicate.json',
+        data: { ...learningResource, id: 'resource:shared-id', title: '重复资源' },
+      },
+      {
+        source: 'resources/duplicate-second.json',
+        data: { ...learningResource, id: 'resource:shared-id', title: '第二份重复资源' },
+      },
+      {
+        source: 'resources/cross-collection-duplicate.json',
+        data: { ...learningResource, id: learningPath.id },
+      },
+    ],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SCHEMA_INVALID' &&
+        diagnostic.source === 'resources/invalid-schema.json' &&
+        diagnostic.field === 'type',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'SCHEMA_INVALID' &&
+        diagnostic.source === 'resources/invalid-schema.json' &&
+        diagnostic.field === 'url',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'ID_INVALID' &&
+        diagnostic.entityId === 'resource:Java_Tutorial' &&
+        diagnostic.source === 'resources/invalid-id.json',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'ID_DUPLICATE' &&
+        diagnostic.entityId === 'resource:shared-id' &&
+        diagnostic.source === 'resources/duplicate-second.json',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'ID_DUPLICATE' &&
+        diagnostic.entityId === learningPath.id &&
+        diagnostic.source === 'resources/cross-collection-duplicate.json',
+    ),
+  );
+});
+
+test('rejects malformed, duplicate, and dangling learning resource targets', () => {
+  const result = validateContent({
+    paths: [{ source: 'paths/java-backend.json', data: learningPath }],
+    stages: [{ source: 'stages/foundations.json', data: learningStage }],
+    modules: [{ source: 'modules/java-programming-basics.json', data: learningModule }],
+    points: [{ source: 'points/java-basics.md', data: knowledgePoint }],
+    placements: [],
+    resources: [
+      {
+        source: 'resources/invalid-target.json',
+        data: {
+          ...learningResource,
+          id: 'resource:invalid-target',
+          targets: ['attachment:diagram', 'path:Java_Backend'],
+        },
+      },
+      {
+        source: 'resources/duplicate-target.json',
+        data: {
+          ...learningResource,
+          id: 'resource:duplicate-target',
+          targets: ['point:java-basics', 'point:java-basics'],
+        },
+      },
+      {
+        source: 'resources/dangling-targets.json',
+        data: {
+          ...learningResource,
+          id: 'resource:dangling-targets',
+          targets: [
+            'path:missing',
+            'stage:missing',
+            'module:missing',
+            'point:missing',
+          ],
+        },
+      },
+    ],
+  });
+
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'REFERENCE_INVALID' &&
+        diagnostic.source === 'resources/invalid-target.json' &&
+        diagnostic.entityId === 'resource:invalid-target' &&
+        diagnostic.field === 'targets' &&
+        diagnostic.relatedId === 'attachment:diagram',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'REFERENCE_INVALID' &&
+        diagnostic.source === 'resources/invalid-target.json' &&
+        diagnostic.relatedId === 'path:Java_Backend',
+    ),
+  );
+  assert.ok(
+    result.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.code === 'REFERENCE_DUPLICATE' &&
+        diagnostic.source === 'resources/duplicate-target.json' &&
+        diagnostic.entityId === 'resource:duplicate-target' &&
+        diagnostic.field === 'targets' &&
+        diagnostic.relatedId === 'point:java-basics',
+    ),
+  );
+  for (const missingTarget of [
+    'path:missing',
+    'stage:missing',
+    'module:missing',
+    'point:missing',
+  ]) {
+    assert.ok(
+      result.diagnostics.some(
+        (diagnostic) =>
+          diagnostic.code === 'REFERENCE_DANGLING' &&
+          diagnostic.source === 'resources/dangling-targets.json' &&
+          diagnostic.entityId === 'resource:dangling-targets' &&
+          diagnostic.field === 'targets' &&
+          diagnostic.relatedId === missingTarget,
+      ),
+      `expected dangling diagnostic for ${missingTarget}`,
+    );
+  }
 });

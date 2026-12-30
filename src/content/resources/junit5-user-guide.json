@@ -1,0 +1,10 @@
+{
+  "id": "resource:junit5-user-guide",
+  "title": "JUnit 5 User Guide",
+  "type": "官方文档",
+  "url": "https://docs.junit.org/current/user-guide/",
+  "summary": "JUnit 5 官方用户指南，覆盖断言、生命周期、参数化测试与扩展模型。",
+  "tags": ["JUnit", "单元测试", "官方文档"],
+  "language": "英文",
+  "targets": ["module:build-test-delivery", "point:junit-testing"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "resource:oracle-exceptions",
+  "title": "Java 异常处理官方教程",
+  "type": "官方文档",
+  "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/index.html",
+  "summary": "系统讲解异常捕获、受检异常、try-with-resources 与自定义异常。",
+  "tags": ["Java", "异常", "官方文档"],
+  "language": "英文",
+  "targets": ["point:exception-handling"]
+}

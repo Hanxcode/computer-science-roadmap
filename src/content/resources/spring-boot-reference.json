@@ -1,0 +1,14 @@
+{
+  "id": "resource:spring-boot-reference",
+  "title": "Spring Boot Reference Documentation",
+  "type": "官方文档",
+  "url": "https://docs.spring.io/spring-boot/reference/index.html",
+  "summary": "Spring Boot 官方参考文档，覆盖自动配置、Web 开发与生产特性。",
+  "tags": ["Spring Boot", "REST", "官方文档"],
+  "language": "英文",
+  "targets": [
+    "stage:java-backend-web-data",
+    "module:spring-boot-rest",
+    "point:spring-boot-rest"
+  ]
+}

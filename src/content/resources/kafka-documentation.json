@@ -1,0 +1,10 @@
+{
+  "id": "resource:kafka-documentation",
+  "title": "Apache Kafka Documentation",
+  "type": "官方文档",
+  "url": "https://kafka.apache.org/documentation/",
+  "summary": "Kafka 官方文档，介绍主题、分区、消费者组与消息可靠性配置。",
+  "tags": ["Kafka", "消息队列", "异步处理"],
+  "language": "英文",
+  "targets": ["point:message-queue"]
+}

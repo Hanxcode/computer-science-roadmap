@@ -5,6 +5,7 @@ import {
   knowledgePointSchema,
   learningModuleSchema,
   learningPathSchema,
+  learningResourceSchema,
   learningStageSchema,
   pathPlacementSchema,
 } from './content/schemas.ts';
@@ -34,4 +35,9 @@ const placements = defineCollection({
   schema: pathPlacementSchema,
 });
 
-export const collections = { paths, stages, modules, points, placements };
+const resources = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/resources' }),
+  schema: learningResourceSchema,
+});
+
+export const collections = { paths, stages, modules, points, placements, resources };

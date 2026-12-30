@@ -4,11 +4,13 @@ import {
   knowledgePointSchema,
   learningModuleSchema,
   learningPathSchema,
+  learningResourceSchema,
   learningStageSchema,
   pathPlacementSchema,
   type KnowledgePointData,
   type LearningModuleData,
   type LearningPathData,
+  type LearningResourceData,
   type LearningStageData,
   type PathPlacementData,
 } from '../content/schemas.ts';
@@ -24,6 +26,7 @@ export interface ContentSnapshot {
   modules: readonly RawContentEntry[];
   points: readonly RawContentEntry[];
   placements: readonly RawContentEntry[];
+  resources?: readonly RawContentEntry[];
 }
 
 export type ContentDiagnosticCode =
@@ -35,6 +38,8 @@ export type ContentDiagnosticCode =
   | 'OWNER_DANGLING'
   | 'OWNERSHIP_CONFLICT'
   | 'REFERENCE_DANGLING'
+  | 'REFERENCE_INVALID'
+  | 'REFERENCE_DUPLICATE'
   | 'PLACEMENT_DUPLICATE'
   | 'PREREQUISITE_SELF'
   | 'PREREQUISITE_DUPLICATE'
@@ -58,6 +63,7 @@ export interface ValidatedContent {
   modules: LearningModuleData[];
   points: KnowledgePointData[];
   placements: PathPlacementData[];
+  resources: LearningResourceData[];
 }
 
 export interface ContentValidationResult {
@@ -71,8 +77,10 @@ interface ParsedEntry<T> {
   data: T;
 }
 
-const ENTITY_ID_PATTERN = /^(path|stage|module|point):[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ENTITY_ID_PATTERN = /^(path|stage|module|point|resource):[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const URL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESOURCE_TARGET_PREFIXES = ['path', 'stage', 'module', 'point'] as const;
+type ResourceTargetKind = (typeof RESOURCE_TARGET_PREFIXES)[number];
 
 function parseEntries<T>(
   collection: string,
@@ -517,6 +525,58 @@ function validateRelations(
   validatePrerequisiteCycles(pointsById, diagnostics);
 }
 
+function validateResourceTargets(
+  resources: readonly ParsedEntry<LearningResourceData>[],
+  targetIdsByKind: Record<ResourceTargetKind, ReadonlySet<string>>,
+  diagnostics: ContentDiagnostic[],
+) {
+  for (const entry of resources) {
+    const resource = entry.data;
+    const seenTargets = new Set<string>();
+
+    for (const targetId of resource.targets) {
+      const [prefix] = targetId.split(':');
+      const kind = RESOURCE_TARGET_PREFIXES.find((candidate) => candidate === prefix);
+
+      if (!kind || !ENTITY_ID_PATTERN.test(targetId)) {
+        diagnostics.push({
+          code: 'REFERENCE_INVALID',
+          message: `learning resource "${resource.id}" declares invalid target "${targetId}"; expected a path:, stage:, module:, or point: ID`,
+          source: entry.source,
+          entityId: resource.id,
+          field: 'targets',
+          relatedId: targetId,
+        });
+        continue;
+      }
+
+      if (seenTargets.has(targetId)) {
+        diagnostics.push({
+          code: 'REFERENCE_DUPLICATE',
+          message: `learning resource "${resource.id}" declares target "${targetId}" more than once`,
+          source: entry.source,
+          entityId: resource.id,
+          field: 'targets',
+          relatedId: targetId,
+        });
+        continue;
+      }
+      seenTargets.add(targetId);
+
+      if (!targetIdsByKind[kind].has(targetId)) {
+        diagnostics.push({
+          code: 'REFERENCE_DANGLING',
+          message: `learning resource "${resource.id}" references missing ${kind} "${targetId}"`,
+          source: entry.source,
+          entityId: resource.id,
+          field: 'targets',
+          relatedId: targetId,
+        });
+      }
+    }
+  }
+}
+
 export function validateContent(snapshot: ContentSnapshot): ContentValidationResult {
   const diagnostics: ContentDiagnostic[] = [];
   const paths = parseEntries('path', snapshot.paths, learningPathSchema, diagnostics);
@@ -529,12 +589,19 @@ export function validateContent(snapshot: ContentSnapshot): ContentValidationRes
     pathPlacementSchema,
     diagnostics,
   );
+  const resources = parseEntries(
+    'resource',
+    snapshot.resources ?? [],
+    learningResourceSchema,
+    diagnostics,
+  );
   const seenIds = new Map<string, string>();
 
   validateEntityIds('path', 'path', paths, seenIds, diagnostics);
   validateEntityIds('stage', 'stage', stages, seenIds, diagnostics);
   validateEntityIds('module', 'module', modules, seenIds, diagnostics);
   validateEntityIds('point', 'point', points, seenIds, diagnostics);
+  validateEntityIds('resource', 'resource', resources, seenIds, diagnostics);
   validateEntitySlugs('path', paths, (path) => path.kind, diagnostics);
   validateEntitySlugs('stage', stages, (stage) => stage.pathId, diagnostics);
   validateEntitySlugs(
@@ -547,6 +614,16 @@ export function validateContent(snapshot: ContentSnapshot): ContentValidationRes
   validateOwnership(paths, stages, modules, diagnostics);
   validatePlacements(paths, stages, modules, points, placements, diagnostics);
   validateRelations(points, diagnostics);
+  validateResourceTargets(
+    resources,
+    {
+      path: new Set(paths.map((entry) => entry.data.id)),
+      stage: new Set(stages.map((entry) => entry.data.id)),
+      module: new Set(modules.map((entry) => entry.data.id)),
+      point: new Set(points.map((entry) => entry.data.id)),
+    },
+    diagnostics,
+  );
 
   const entities: ValidatedContent = {
     paths: paths.map((entry) => entry.data),
@@ -554,6 +631,7 @@ export function validateContent(snapshot: ContentSnapshot): ContentValidationRes
     modules: modules.map((entry) => entry.data),
     points: points.map((entry) => entry.data),
     placements: placements.map((entry) => entry.data),
+    resources: resources.map((entry) => entry.data),
   };
 
   return {

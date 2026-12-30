@@ -1,0 +1,10 @@
+{
+  "id": "resource:oracle-interfaces-inheritance",
+  "title": "Java 接口与继承官方教程",
+  "type": "官方文档",
+  "url": "https://docs.oracle.com/javase/tutorial/java/IandI/index.html",
+  "summary": "解释接口、继承、多态与抽象类的设计取舍和语法规则。",
+  "tags": ["Java", "面向对象", "接口"],
+  "language": "英文",
+  "targets": ["point:oop-design"]
+}

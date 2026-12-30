@@ -1,0 +1,10 @@
+{
+  "id": "resource:mysql-8-reference",
+  "title": "MySQL 8.0 Reference Manual",
+  "type": "官方文档",
+  "url": "https://dev.mysql.com/doc/refman/8.0/en/",
+  "summary": "MySQL 8.0 官方参考手册，是 SQL 语法、数据类型与数据库管理的权威来源。",
+  "tags": ["MySQL", "SQL", "官方文档"],
+  "language": "英文",
+  "targets": ["module:mysql-data-access", "point:sql-basics"]
+}

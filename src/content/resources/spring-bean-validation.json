@@ -1,0 +1,10 @@
+{
+  "id": "resource:spring-bean-validation",
+  "title": "Spring Framework Documentation :: Bean Validation",
+  "type": "官方文档",
+  "url": "https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html",
+  "summary": "讲解 Bean Validation 集成与在 Spring MVC 中校验请求参数的方法。",
+  "tags": ["Spring", "参数校验", "Bean Validation"],
+  "language": "英文",
+  "targets": ["point:spring-mvc-validation"]
+}

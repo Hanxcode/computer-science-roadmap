@@ -7,6 +7,7 @@ const normalizedBase = import.meta.env.BASE_URL.endsWith('/')
 export const routes = {
   home: normalizedBase,
   about: `${normalizedBase}about/`,
+  resources: `${normalizedBase}resources/`,
   pathKind(kind: PathKind) {
     return `${normalizedBase}${PATH_KIND_DETAILS[kind].segment}/`;
   },

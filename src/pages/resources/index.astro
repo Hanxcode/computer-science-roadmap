@@ -1,0 +1,37 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ResourceList from '../../components/ResourceList.astro';
+import MainLayout from '../../layouts/MainLayout.astro';
+import { loadValidatedContent } from '../../lib/content';
+import { getAllResources } from '../../lib/resource-queries';
+import { routes } from '../../lib/routes';
+
+const content = await loadValidatedContent();
+const resources = getAllResources(content);
+---
+
+<MainLayout
+  title="学习资源 - 计算机学习路径与资源导航"
+  description="浏览统一管理的官方文档、课程、书籍、开源项目、博客与在线教程。"
+>
+  <Breadcrumbs
+    items={[
+      { label: '首页', href: routes.home },
+      { label: '学习资源' },
+    ]}
+  />
+
+  <section class="mt-8 max-w-3xl">
+    <p class="text-sm font-semibold tracking-wide text-accent">资源库</p>
+    <h1 class="mt-3 text-4xl font-bold tracking-tight text-ink">学习资源</h1>
+    <p class="mt-4 text-lg leading-8 text-muted">
+      集中浏览官方文档、课程、书籍、开源项目、博客与在线教程。每个资源只维护一份，并可直接关联到学习路径、学习阶段、知识模块或知识点。
+    </p>
+    <p class="mt-5 text-sm font-medium text-muted">共 {resources.length} 个学习资源</p>
+  </section>
+
+  <section aria-labelledby="resource-library-title" class="mt-12">
+    <h2 id="resource-library-title" class="sr-only">学习资源库</h2>
+    <ResourceList resources={resources} label="学习资源列表" />
+  </section>
+</MainLayout>

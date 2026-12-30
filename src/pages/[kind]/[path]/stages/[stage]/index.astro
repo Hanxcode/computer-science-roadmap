@@ -2,6 +2,8 @@
 import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
 import MainLayout from '../../../../../layouts/MainLayout.astro';
 import PointPlacementList from '../../../../../components/PointPlacementList.astro';
+import ModuleResources from '../../../../../components/ModuleResources.astro';
+import ResourceSection from '../../../../../components/ResourceSection.astro';
 import { loadValidatedContent } from '../../../../../lib/content';
 import {
   getLearningPathDetails,
@@ -9,6 +11,11 @@ import {
   getPointsPlacedDirectlyOnStage,
 } from '../../../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../../../lib/path-kinds';
+import {
+  buildResourceIndex,
+  getModuleResources,
+  getStageResources,
+} from '../../../../../lib/resource-queries';
 import { routes } from '../../../../../lib/routes';
 
 export async function getStaticPaths() {
@@ -51,9 +58,12 @@ if (!details || !stageEntry) {
 
 const learningPath = details.path;
 const stage = stageEntry.stage;
+const resourceIndex = buildResourceIndex(content);
+const stageResources = getStageResources(content, resourceIndex, learningPath.id, stage.id);
 const stageModules = stageEntry.modules.map((module) => ({
   module,
   points: getPointsForModule(content, learningPath.id, module.id),
+  resources: getModuleResources(content, resourceIndex, learningPath.id, module.id).aggregated,
 }));
 const stageDirectPoints = getPointsPlacedDirectlyOnStage(content, learningPath.id, stage.id);
 const pathStageCount = details.stages.length;
@@ -90,13 +100,19 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
     {
       stageModules.length > 0 ? (
         <ul aria-label="知识模块" class="mt-6 grid gap-4 md:grid-cols-2">
-          {stageModules.map(({ module, points }) => (
+          {stageModules.map(({ module, points, resources }) => (
             <li id={`module-${module.slug}`} class="rounded-xl border border-line bg-surface p-6">
               <h3 class="text-lg font-semibold text-ink">{module.title}</h3>
               <p class="mt-2 leading-7 text-muted">{module.summary}</p>
               {points.length > 0 && (
                 <PointPlacementList entries={points} pathSlug={learningPath.slug} />
               )}
+              <ModuleResources
+                resources={resources}
+                moduleSlug={module.slug}
+                moduleTitle={module.title}
+                headingLevel={4}
+              />
             </li>
           ))}
         </ul>
@@ -118,6 +134,18 @@ const kindDetails = PATH_KIND_DETAILS[learningPath.kind];
       </section>
     )
   }
+
+  <ResourceSection
+    listing={stageResources}
+    copy={{
+      directHeadingId: 'stage-direct-resources-title',
+      aggregatedHeadingId: 'stage-aggregated-resources-title',
+      directTitle: '阶段直接关联资源',
+      aggregatedTitle: '阶段汇总学习资源',
+      aggregatedDescription: '汇总阶段内知识模块与知识点的学习资源。',
+      scopeLabel: '学习阶段',
+    }}
+  />
 
   <a
     class="mt-12 inline-flex font-semibold text-accent hover:text-accent-hover"

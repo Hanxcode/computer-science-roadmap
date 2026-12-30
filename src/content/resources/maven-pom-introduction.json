@@ -1,0 +1,10 @@
+{
+  "id": "resource:maven-pom-introduction",
+  "title": "Apache Maven POM Introduction",
+  "type": "官方文档",
+  "url": "https://maven.apache.org/guides/introduction/introduction-to-the-pom.html",
+  "summary": "介绍 Maven 项目对象模型、依赖坐标与构建生命周期。",
+  "tags": ["Maven", "构建", "依赖管理"],
+  "language": "英文",
+  "targets": ["point:maven-gradle"]
+}

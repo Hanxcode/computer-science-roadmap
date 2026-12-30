@@ -1,0 +1,14 @@
+{
+  "id": "resource:oracle-java-tutorial",
+  "title": "The Java Tutorials",
+  "type": "官方文档",
+  "url": "https://docs.oracle.com/javase/tutorial/",
+  "summary": "Oracle 官方 Java 教程，覆盖语言基础、集合、泛型、异常与并发。",
+  "tags": ["Java", "入门", "官方文档"],
+  "language": "英文",
+  "targets": [
+    "path:java-backend",
+    "stage:java-backend-foundations",
+    "point:java-basics"
+  ]
+}

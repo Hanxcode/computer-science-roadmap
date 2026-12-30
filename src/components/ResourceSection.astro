@@ -1,0 +1,45 @@
+---
+import ResourceList from './ResourceList.astro';
+import { getDerivedResources, type ResourceListing } from '../lib/resource-queries';
+
+export interface ResourceSectionCopy {
+  directHeadingId: string;
+  aggregatedHeadingId: string;
+  directTitle: string;
+  aggregatedTitle: string;
+  aggregatedDescription: string;
+  scopeLabel: string;
+}
+
+interface Props {
+  listing: ResourceListing;
+  copy: ResourceSectionCopy;
+}
+
+const { listing, copy } = Astro.props;
+const derived = getDerivedResources(listing);
+---
+
+{
+  listing.direct.length > 0 && (
+    <section aria-labelledby={copy.directHeadingId} class="mt-14">
+      <h2 id={copy.directHeadingId} class="text-2xl font-bold tracking-tight text-ink">
+        {copy.directTitle}
+      </h2>
+      <p class="mt-2 text-sm text-muted">直接关联到当前{copy.scopeLabel}的学习资源。</p>
+      <ResourceList resources={listing.direct} label={`${copy.directTitle}列表`} />
+    </section>
+  )
+}
+
+{
+  derived.length > 0 && (
+    <section aria-labelledby={copy.aggregatedHeadingId} class="mt-14">
+      <h2 id={copy.aggregatedHeadingId} class="text-2xl font-bold tracking-tight text-ink">
+        {copy.aggregatedTitle}
+      </h2>
+      <p class="mt-2 text-sm text-muted">{copy.aggregatedDescription}</p>
+      <ResourceList resources={derived} label={`${copy.aggregatedTitle}列表`} />
+    </section>
+  )
+}

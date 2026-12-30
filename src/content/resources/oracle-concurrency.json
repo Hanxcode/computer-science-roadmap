@@ -1,0 +1,10 @@
+{
+  "id": "resource:oracle-concurrency",
+  "title": "Java 并发官方教程",
+  "type": "官方文档",
+  "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html",
+  "summary": "介绍线程、同步、Executors 与并发工具类的官方入门材料。",
+  "tags": ["Java", "并发", "线程池"],
+  "language": "英文",
+  "targets": ["point:java-concurrency"]
+}

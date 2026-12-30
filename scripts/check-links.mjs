@@ -76,9 +76,7 @@ try {
     checkFragments: true,
     checkCss: true,
     timeout: 10_000,
-    linksToSkip: [
-      async (link) => getOrigin(link) !== origin,
-    ],
+    linksToSkip: async (link) => getOrigin(link) !== origin,
   });
 
   const internalLinks = result.links.filter((link) => getOrigin(link.url) === origin);

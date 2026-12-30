@@ -1,0 +1,10 @@
+{
+  "id": "resource:docker-get-started",
+  "title": "Docker Get Started",
+  "type": "官方文档",
+  "url": "https://docs.docker.com/get-started/",
+  "summary": "Docker 官方入门教程，构建并运行容器化应用与镜像。",
+  "tags": ["Docker", "容器", "持续交付"],
+  "language": "英文",
+  "targets": ["stage:java-backend-production", "point:docker-ci-cd"]
+}

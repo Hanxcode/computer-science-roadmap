@@ -1,0 +1,9 @@
+{
+  "id": "resource:spring-rest-guide",
+  "title": "Building a RESTful Web Service",
+  "type": "在线教程",
+  "url": "https://spring.io/guides/gs/rest-service/",
+  "summary": "Spring 官方实操指南，一步一步构建可运行的 RESTful HTTP 服务。",
+  "tags": ["Spring Boot", "REST", "实操"],
+  "targets": ["point:spring-boot-rest"]
+}

@@ -1,0 +1,60 @@
+---
+import type { LearningResourceData } from '../content/schemas';
+
+interface Props {
+  resources: LearningResourceData[];
+  label: string;
+}
+
+const { resources, label } = Astro.props;
+---
+
+{
+  resources.length > 0 ? (
+    <section aria-label={label} class="mt-4 space-y-3">
+      {resources.map((resource) => (
+        <article class="rounded-lg border border-line bg-page p-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <span class="rounded-full border border-line px-2 py-0.5 text-accent">
+              {resource.type}
+            </span>
+            {resource.language && (
+              <span class="rounded-full border border-line px-2 py-0.5 text-muted">
+                {resource.language}
+              </span>
+            )}
+          </div>
+          <h3 class="mt-2 text-base font-semibold text-ink">
+            <a
+              class="hover:text-accent hover:underline"
+              href={resource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {resource.title}
+            </a>
+          </h3>
+          <p class="mt-2 text-sm leading-6 text-muted">{resource.summary}</p>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2 text-xs text-muted">
+              {resource.tags.map((tag) => (
+                <span class="rounded border border-line bg-surface px-2 py-0.5">#{tag}</span>
+              ))}
+            </div>
+            <a
+              class="text-sm font-semibold text-accent hover:text-accent-hover"
+              href={resource.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`打开外部资源：${resource.title}`}
+            >
+              访问外部资源 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </section>
+  ) : (
+    <p class="mt-3 text-sm text-muted">暂无关联学习资源。</p>
+  )
+}

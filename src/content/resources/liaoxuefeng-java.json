@@ -1,0 +1,10 @@
+{
+  "id": "resource:liaoxuefeng-java",
+  "title": "廖雪峰 Java 教程",
+  "type": "在线教程",
+  "url": "https://www.liaoxuefeng.com/wiki/1252599548343744",
+  "summary": "面向中文学习者的 Java 语言、面向对象与常用类库教程。",
+  "tags": ["Java", "中文", "在线教程"],
+  "language": "中文",
+  "targets": ["point:java-basics", "point:oop-design"]
+}

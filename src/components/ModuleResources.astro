@@ -1,0 +1,31 @@
+---
+import type { LearningResourceData } from '../content/schemas';
+import ResourceList from './ResourceList.astro';
+
+interface Props {
+  resources: LearningResourceData[];
+  moduleSlug: string;
+  moduleTitle: string;
+  headingLevel: 4 | 5;
+}
+
+const { resources, moduleSlug, moduleTitle, headingLevel } = Astro.props;
+const headingId = `module-resources-${moduleSlug}`;
+---
+
+{
+  resources.length > 0 && (
+    <section aria-labelledby={headingId} class="mt-4">
+      {headingLevel === 4 ? (
+        <h4 id={headingId} class="text-sm font-semibold text-ink">
+          模块学习资源
+        </h4>
+      ) : (
+        <h5 id={headingId} class="text-sm font-semibold text-ink">
+          模块学习资源
+        </h5>
+      )}
+      <ResourceList resources={resources} label={`${moduleTitle}学习资源列表`} />
+    </section>
+  )
+}

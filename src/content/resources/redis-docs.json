@@ -1,0 +1,10 @@
+{
+  "id": "resource:redis-docs",
+  "title": "Redis Documentation",
+  "type": "官方文档",
+  "url": "https://redis.io/docs/latest/",
+  "summary": "Redis 官方文档，涵盖数据结构、过期策略、持久化和缓存使用模式。",
+  "tags": ["Redis", "缓存", "官方文档"],
+  "language": "英文",
+  "targets": ["module:caching-messaging-observability", "point:redis-cache"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "resource:opentelemetry-docs",
+  "title": "OpenTelemetry Documentation",
+  "type": "官方文档",
+  "url": "https://opentelemetry.io/docs/",
+  "summary": "OpenTelemetry 官方文档，说明日志、指标与分布式链路追踪的统一采集方式。",
+  "tags": ["可观测性", "链路追踪", "OpenTelemetry"],
+  "language": "英文",
+  "targets": ["point:observability"]
+}

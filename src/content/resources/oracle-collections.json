@@ -1,0 +1,10 @@
+{
+  "id": "resource:oracle-collections",
+  "title": "Java 集合与泛型教程",
+  "type": "官方文档",
+  "url": "https://docs.oracle.com/javase/tutorial/collections/index.html",
+  "summary": "Oracle 官方 Collections 教程，讲解 List、Map、Set 与泛型容器。",
+  "tags": ["Java", "集合", "泛型"],
+  "language": "英文",
+  "targets": ["module:java-programming-basics", "point:collections-generics"]
+}

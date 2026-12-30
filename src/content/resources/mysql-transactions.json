@@ -1,0 +1,10 @@
+{
+  "id": "resource:mysql-transactions",
+  "title": "MySQL 8.0 Reference Manual :: InnoDB Transaction Isolation Levels",
+  "type": "官方文档",
+  "url": "https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html",
+  "summary": "官方事务隔离级别章节，解释脏读、不可重复读、幻读与 InnoDB 实现。",
+  "tags": ["MySQL", "事务", "隔离级别"],
+  "language": "英文",
+  "targets": ["point:mysql-transactions"]
+}

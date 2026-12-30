@@ -1,0 +1,10 @@
+{
+  "id": "resource:spring-ioc",
+  "title": "Spring Framework Documentation :: IoC Container",
+  "type": "官方文档",
+  "url": "https://docs.spring.io/spring-framework/reference/core/beans.html",
+  "summary": "Spring 官方 IoC 容器文档，说明 Bean 定义、依赖注入与生命周期。",
+  "tags": ["Spring", "IoC", "依赖注入"],
+  "language": "英文",
+  "targets": ["point:spring-ioc"]
+}

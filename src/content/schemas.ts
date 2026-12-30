@@ -62,8 +62,40 @@ export const pathPlacementSchema = z
   })
   .strict();
 
+export const RESOURCE_TYPES = [
+  '官方文档',
+  '视频课程',
+  '技术书籍',
+  '开源项目',
+  '技术博客',
+  '在线教程',
+] as const;
+
+const externalUrl = z.string().trim().refine((value) => {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}, 'must be an external http(s) URL');
+
+export const learningResourceSchema = z
+  .object({
+    id: entityName,
+    title: entityName,
+    type: z.enum(RESOURCE_TYPES),
+    url: externalUrl,
+    summary: entityName,
+    tags: z.array(entityName).min(1),
+    language: entityName.optional(),
+    targets: z.array(entityName).min(1),
+  })
+  .strict();
+
 export type LearningPathData = z.infer<typeof learningPathSchema>;
 export type LearningStageData = z.infer<typeof learningStageSchema>;
 export type LearningModuleData = z.infer<typeof learningModuleSchema>;
 export type KnowledgePointData = z.infer<typeof knowledgePointSchema>;
 export type PathPlacementData = z.infer<typeof pathPlacementSchema>;
+export type LearningResourceData = z.infer<typeof learningResourceSchema>;

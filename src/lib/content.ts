@@ -20,12 +20,13 @@ export class ContentValidationError extends Error {
 }
 
 export async function loadValidatedContent(): Promise<ValidatedContent> {
-  const [paths, stages, modules, points, placements] = await Promise.all([
+  const [paths, stages, modules, points, placements, resources] = await Promise.all([
     getCollection('paths'),
     getCollection('stages'),
     getCollection('modules'),
     getCollection('points'),
     getCollection('placements'),
+    getCollection('resources'),
   ]);
 
   const result = validateContent({
@@ -37,6 +38,7 @@ export async function loadValidatedContent(): Promise<ValidatedContent> {
       source: entry.filePath ?? entry.id,
       data: entry.data,
     })),
+    resources: resources.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
   });
 
   if (!result.ok) {

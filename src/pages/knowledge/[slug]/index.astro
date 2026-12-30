@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import KnowledgePointLinkList from '../../../components/KnowledgePointLinkList.astro';
+import ResourceList from '../../../components/ResourceList.astro';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import { loadValidatedContent } from '../../../lib/content';
 import {
@@ -10,6 +11,7 @@ import {
   type PointPathContext,
 } from '../../../lib/content-queries';
 import { PATH_KIND_DETAILS } from '../../../lib/path-kinds';
+import { buildResourceIndex, getPointResources } from '../../../lib/resource-queries';
 import { routes } from '../../../lib/routes';
 
 export async function getStaticPaths() {
@@ -47,6 +49,7 @@ if (!pointEntry) {
 }
 
 const { Content } = await render(pointEntry);
+const pointResources = getPointResources(buildResourceIndex(content), point.id).direct;
 
 const moduleHref = (context: PointPathContext, moduleSlug: string) => {
   const { path, stage } = context;
@@ -119,6 +122,16 @@ const buildBreadcrumbs = (context?: PointPathContext): BreadcrumbItem[] => {
       <div class="markdown-body mt-8 max-w-3xl">
         <Content />
       </div>
+
+      {pointResources.length > 0 && (
+        <section aria-labelledby="point-resources-title" class="mt-12 max-w-3xl">
+          <h2 id="point-resources-title" class="text-2xl font-bold tracking-tight text-ink">
+            学习资源
+          </h2>
+          <p class="mt-2 text-sm text-muted">直接关联到该知识点的官方文档、课程、书籍或开源项目。</p>
+          <ResourceList resources={pointResources} label="知识点学习资源列表" />
+        </section>
+      )}
 
       <a
         class="mt-10 inline-flex font-semibold text-accent hover:text-accent-hover"
