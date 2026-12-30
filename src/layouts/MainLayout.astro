@@ -11,38 +11,103 @@ const { title, description } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+
+        try {
+          const storedTheme = localStorage.getItem('color-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.dataset.theme =
+            storedTheme === 'light' || storedTheme === 'dark'
+              ? storedTheme
+              : prefersDark
+                ? 'dark'
+                : 'light';
+        } catch {
+          root.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <title>{title}</title>
   </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <body class="min-h-screen bg-page text-ink antialiased">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
 
-    <header class="border-b border-slate-200 bg-white">
+    <header class="border-b border-line bg-surface">
       <div
-        class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"
+        class="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-4 px-4 py-4 sm:px-6 lg:px-8"
       >
         <a
-          class="w-fit text-lg font-bold tracking-tight text-slate-950"
+          class="col-start-1 row-start-1 min-w-0 text-lg font-bold tracking-tight text-ink"
           href={routes.home}
           aria-label="计算机学习路径与资源导航首页"
         >
           计算机学习路径
         </a>
-        <nav aria-label="主导航">
+        <button
+          type="button"
+          data-menu-toggle
+          aria-label="打开导航菜单"
+          aria-controls="primary-navigation"
+          aria-expanded="false"
+          class="col-start-2 row-start-1 inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent md:hidden"
+        >
+          <span data-menu-label aria-hidden="true">菜单</span>
+        </button>
+        <nav
+          id="primary-navigation"
+          data-navigation
+          aria-label="主导航"
+          class="col-span-3 hidden w-full md:col-span-1 md:col-start-2 md:row-start-1 md:block md:justify-self-center"
+        >
           <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
             <li>
-              <a class="text-slate-600 hover:text-blue-700" href={routes.home}>首页</a>
+              <a class="text-muted hover:text-accent" href={routes.home}>首页</a>
             </li>
             <li>
-              <a class="text-slate-600 hover:text-blue-700" href={routes.about}>关于本站</a>
+              <a class="text-muted hover:text-accent" href={routes.about}>关于本站</a>
             </li>
           </ul>
         </nav>
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="切换到深色主题"
+          class="col-start-3 row-start-1 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
+        >
+          <svg
+            class="theme-icon-moon size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+          </svg>
+          <svg
+            class="theme-icon-sun size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span class="hidden sm:inline" aria-hidden="true">
+            <span class="theme-label-dark">深色</span>
+            <span class="theme-label-light">浅色</span>
+          </span>
+        </button>
       </div>
     </header>
 
@@ -54,10 +119,107 @@ const { title, description } = Astro.props;
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200 bg-white">
-      <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-600 sm:px-6 lg:px-8">
+    <footer class="border-t border-line bg-surface">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-muted sm:px-6 lg:px-8">
         清晰了解学习方向，自主安排学习路径。
       </div>
     </footer>
+
+    <script>
+      const storageKey = 'color-theme';
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+      const readStoredTheme = () => {
+        try {
+          const stored = localStorage.getItem(storageKey);
+          return stored === 'light' || stored === 'dark' ? stored : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const updateThemeButton = (theme: string) => {
+        if (!toggle) return;
+
+        const nextTheme = theme === 'dark' ? 'light' : 'dark';
+        const label = nextTheme === 'dark' ? '切换到深色主题' : '切换到浅色主题';
+        toggle.setAttribute('aria-label', label);
+        toggle.title = label;
+      };
+
+      const setTheme = (theme: 'light' | 'dark', persist: boolean) => {
+        root.dataset.theme = theme;
+        updateThemeButton(theme);
+
+        if (persist) {
+          try {
+            localStorage.setItem(storageKey, theme);
+          } catch {}
+        }
+      };
+
+      updateThemeButton(root.dataset.theme ?? 'light');
+
+      toggle?.addEventListener('click', () => {
+        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+      });
+
+      colorScheme.addEventListener('change', (event) => {
+        if (!readStoredTheme()) {
+          setTheme(event.matches ? 'dark' : 'light', false);
+        }
+      });
+
+      const navigation = document.querySelector<HTMLElement>('[data-navigation]');
+      const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const menuLabel = document.querySelector<HTMLElement>('[data-menu-label]');
+      const desktopQuery = window.matchMedia('(min-width: 768px)');
+
+      const setMenuOpen = (isOpen: boolean, restoreFocus = false) => {
+        if (!navigation || !menuToggle) return;
+
+        navigation.classList.toggle('hidden', !isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+
+        const label = isOpen ? '关闭导航菜单' : '打开导航菜单';
+        menuToggle.setAttribute('aria-label', label);
+        menuToggle.title = label;
+
+        if (menuLabel) {
+          menuLabel.textContent = isOpen ? '关闭' : '菜单';
+        }
+
+        if (!isOpen && restoreFocus) {
+          menuToggle.focus();
+        }
+      };
+
+      menuToggle?.addEventListener('click', () => {
+        const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+        setMenuOpen(!isOpen);
+      });
+
+      navigation?.addEventListener('click', (event) => {
+        if ((event.target as Element).closest('a') && !desktopQuery.matches) {
+          setMenuOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (
+          event.key === 'Escape' &&
+          !desktopQuery.matches &&
+          menuToggle?.getAttribute('aria-expanded') === 'true'
+        ) {
+          setMenuOpen(false, true);
+        }
+      });
+
+      desktopQuery.addEventListener('change', () => {
+        setMenuOpen(false);
+      });
+    </script>
   </body>
 </html>
