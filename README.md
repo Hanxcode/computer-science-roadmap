@@ -13,7 +13,7 @@ npm run dev
 
 全站搜索依赖 `npm run build` 在构建期生成的 Pagefind 索引。本地体验生产搜索时运行 `npm run build` 后执行 `npm run preview`。
 
-## 本地导入预览
+## 本地导入
 
 使用 Node.js 24，在项目根目录运行以下命令。预览只读取原件和内容集合，将完整计划以 JSON 输出到终端。
 
@@ -22,6 +22,24 @@ npm run --silent import -- preview "../笔记/事务隔离.md" --id point:tx --s
 ```
 
 Markdown 使用 UTF-8，相对图片和链接从原文件目录及其子目录解析。TXT 支持 UTF-8、带 BOM 的 UTF-16 LE/BE 和 GB18030。可用 `--title`、`--summary`、`--difficulty` 调整草稿，`--workspace` 指定目标项目。退出码 `0` 表示就绪，`1` 表示有警告，`2` 表示阻断或参数错误。诊断列出文件名和可定位的原文行号。
+
+在 PowerShell 中将计划存到项目外的临时目录，核对正文、目标路径、公开范围和诊断后，单独执行确认命令。
+
+```powershell
+$plan = Join-Path $env:TEMP 'transaction-plan.json'
+node scripts/import-document/cli.ts preview '../笔记/事务隔离.md' --slug transaction-isolation | Set-Content -Encoding utf8 $plan
+Get-Content -Raw -Encoding utf8 $plan
+```
+
+复制刚才审阅的 `integrity` 值，替换下方的占位符。
+
+```powershell
+node scripts/import-document/cli.ts apply $plan --confirm '<integrity>'
+```
+
+跳过时使用 `apply $plan --skip`。计划或目标变动后需要重新预览。新建时用 `--id` 和 `--slug` 选择空闲的 ID 和地址。更新时预览命令加 `--overwrite --id point:tx`，沿用原文件、规范地址、前置和关联关系。
+
+原件默认仅留在本机。预览时指定 `--original repository` 会批准将原件写入公开仓库的 `originals/`。指定 `--original public` 会批准将原件写入 `public/attachments/originals/` 供网站下载。这两种计划中都包含原件字节，请在本机保管计划文件。
 
 ## 验证
 

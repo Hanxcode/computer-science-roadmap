@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -22,13 +22,17 @@ async function preview(t: TestContext, name: string, body: string, ...options: s
   assert.equal(result.stderr, '');
   assert.deepEqual(await readdir(workspace), [name]);
   assert.equal(await readFile(file, 'utf8'), body);
-  return { exitCode: result.status, plan: JSON.parse(result.stdout) as ImportPlan };
+  return { workspace, file, exitCode: result.status, plan: JSON.parse(result.stdout) as ImportPlan };
 }
 
-test('CLI help explains how to preview a file and interpret the exit status', () => {
+test('CLI help explains preview, original visibility, confirmation and exit status', () => {
   const { status, stdout, stderr } = runCli('--help');
   assert.equal(status, 0, stderr);
   assert.match(stdout, /preview <文件>/);
+  assert.match(stdout, /--overwrite.*--id/);
+  assert.match(stdout, /repository.*公开仓库/);
+  assert.match(stdout, /public.*公开附件/);
+  assert.match(stdout, /apply .*--confirm <integrity>.*--skip/);
   assert.match(stdout, /0 .*1 .*2 /);
 });
 
@@ -39,11 +43,20 @@ test('CLI rejects invalid commands and flags without printing a plan', () => {
     ['preview', '甲.md', '乙.txt'],
     ['preview', '原文.md', '--unknown'],
     ['preview', '原文.md', '--difficulty', '普通'],
+    ['preview', '原文.md', '--original', 'private'],
+    ['preview', '原文.md', '--overwrite'],
+    ['preview', '原文.md', '--id', 'point:a', '--id', 'point:b'],
+    ['preview', '原文.md', '--confirm', 'abc'],
+    ['preview', '原文.md', '--skip'],
+    ['apply', '计划.json'],
+    ['apply', '计划.json', '--confirm', 'abc', '--skip'],
+    ['apply', '计划.json', '--skip', '--original', 'public'],
+    ['apply', '计划.json', '另一份.json', '--skip'],
   ]) {
     const result = runCli(...args);
     assert.equal(result.status, 2, args.join(' '));
     assert.equal(result.stdout, '');
-    assert.match(result.stderr, /preview|--unknown|--difficulty/);
+    assert.match(result.stderr, /preview|apply|--[a-z]+/);
   }
 });
 
@@ -79,4 +92,55 @@ test('CLI emits a blocked plan for an unsupported file format', async (t) => {
   assert.equal(plan.status, 'blocked');
   assert.equal(plan.diagnostics[0].code, 'FORMAT_UNSUPPORTED');
   assert.equal(plan.diagnostics[0].source, '笔记.xyz');
+});
+
+test('CLI skips a blocked plan from UTF-8 stdin with or without a BOM', async (t) => {
+  const { workspace, plan } = await preview(t, '笔记.xyz', '二叉树的遍历。');
+  const args = [cli, 'apply', '-', '--workspace', workspace, '--skip'];
+  for (const prefix of ['', '\uFEFF']) {
+    const input = prefix + JSON.stringify(plan);
+    const result = spawnSync(process.execPath, args, { input, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { status: 'skipped', written: [] });
+  }
+  assert.deepEqual(await readdir(workspace), ['笔记.xyz']);
+});
+
+test('CLI applies only the confirmed plan saved by Windows PowerShell', async (t) => {
+  const { workspace, file, plan } = await preview(t, '索引.txt', '索引结构\n\n加快查询。', '--slug', 'index');
+  const saved = join(workspace, '导入计划.json');
+  await writeFile(saved, '\uFEFF' + JSON.stringify(plan) + '\r\n', 'utf16le');
+  await rm(file);
+  const args = ['apply', saved, '--workspace', workspace, '--confirm'];
+  const rejected = runCli(...args, '0'.repeat(64));
+  assert.equal(rejected.status, 2);
+  assert.equal(rejected.stdout, '');
+  assert.deepEqual(await readdir(workspace), ['导入计划.json']);
+
+  const result = runCli(...args, plan.integrity);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { status: 'applied', written: ['src/content/points/index.md'] });
+  assert.match(await readFile(join(workspace, plan.target), 'utf8'), /# 索引结构\n\n加快查询。/);
+});
+
+test('CLI previews an explicit overwrite and publishes the original only after confirmation', async (t) => {
+  const workspace = await mkdtemp(join(tmpdir(), 'roadmap-cli-'));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const source = join(workspace, '事务.txt');
+  const point = join(workspace, 'src/content/points/tx.md');
+  const body = '事务隔离\n\n避免脏读。';
+  await mkdir(join(workspace, 'src/content/points'), { recursive: true });
+  await writeFile(source, body);
+  await writeFile(point, '---\nid: point:tx\nslug: tx\ntitle: 事务\nsummary: 旧简介\ndifficulty: 进阶\n---\n旧正文');
+
+  const result = runCli('preview', source, '--workspace', workspace,
+    '--overwrite', '--id', 'point:tx', '--original', 'public');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await readFile(point, 'utf8'), /旧正文/);
+  assert.ok(!(await readdir(workspace)).includes('public'));
+  const args = [cli, 'apply', '-', '--workspace', workspace, '--confirm', JSON.parse(result.stdout).integrity];
+  const applied = spawnSync(process.execPath, args, { input: result.stdout, encoding: 'utf8' });
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.match(await readFile(point, 'utf8'), /# 事务隔离\n\n避免脏读。/);
+  assert.equal(await readFile(join(workspace, 'public/attachments/originals/tx.txt'), 'utf8'), body);
 });

@@ -1,14 +1,48 @@
-import { readFile, stat } from 'node:fs/promises';
+import { lstat, readFile, realpath, stat } from 'node:fs/promises';
 import { glob } from 'tinyglobby';
 import { join, posix } from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { collectionSources } from '../../../src/content/sources.ts';
-import type { ContentSnapshot, RawContentEntry } from '../../../src/lib/content-integrity.ts';
-import { digest, type Baseline } from './plan.ts';
+import { validateContent, type ContentSnapshot, type RawContentEntry } from '../../../src/lib/content-integrity.ts';
+import { digest, type Baseline, type PlanData } from './plan.ts';
+
+export function checkPoints(snapshot: ContentSnapshot, plans: Pick<PlanData, 'draft' | 'target' | 'overwrite'>[]) {
+  const replaced = new Set(plans.filter((plan) => plan.overwrite).map((plan) => plan.target));
+  return validateContent({
+    ...snapshot,
+    points: [
+      ...snapshot.points.filter((entry) => !replaced.has(entry.source)),
+      ...plans.map((plan) => ({ source: plan.target, data: plan.draft })),
+    ],
+  });
+}
+
+export async function workspaceId(workspace: string): Promise<string> {
+  return digest(await realpath(workspace));
+}
+
+export async function resolveTarget(workspace: string, path: string): Promise<string> {
+  const parts = path.split('/');
+  const reserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+  if (parts.some((part) => !part || /[. ]$|[<>"|?*\\:\0]/.test(part) || reserved.test(part))) {
+    throw new Error('无效的目标路径，请重新预览。');
+  }
+  let current = await realpath(workspace);
+  for (const part of parts) {
+    current = join(current, part);
+    const info = await lstat(current).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (info?.isSymbolicLink()) throw new Error(`目标路径包含符号链接 ${path}，请重新预览。`);
+  }
+  return current;
+}
 
 export async function baselineFor(workspace: string, path: string): Promise<Baseline> {
+  const target = await resolveTarget(workspace, path);
   try {
-    return { path, digest: digest(await readFile(join(workspace, path))) };
+    if (!(await lstat(target)).isFile()) throw new Error('目标需要是普通文件。');
+    return { path, digest: digest(await readFile(target)) };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { path, digest: null };
     throw new Error(`无法读取目标文件 ${path}`, { cause: error });
@@ -21,11 +55,11 @@ export async function readWorkspace(workspace: string): Promise<ContentSnapshot>
 
   async function readCollection(key: keyof typeof collectionSources): Promise<RawContentEntry[]> {
     const { base, pattern } = collectionSources[key];
-    const files = await glob(pattern, { cwd: join(workspace, base), expandDirectories: false });
+    const files = await glob(pattern, { cwd: await resolveTarget(workspace, base), expandDirectories: false });
     return Promise.all(files.sort().map(async (file) => {
       const source = posix.join(base, file);
       try {
-        const text = await readFile(join(workspace, source), 'utf8');
+        const text = await readFile(await resolveTarget(workspace, source), 'utf8');
         const data = key === 'points' ? parseFrontmatter(text).frontmatter : JSON.parse(text);
         return { source, data };
       } catch (error) {

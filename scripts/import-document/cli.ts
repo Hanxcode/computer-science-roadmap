@@ -1,16 +1,32 @@
+import { readFile } from 'node:fs/promises';
+import { buffer } from 'node:stream/consumers';
 import { parseArgs } from 'node:util';
 import { DIFFICULTIES } from '../../src/lib/point-taxonomy.ts';
-import { previewImport, type PreviewOptions } from './core/preview.ts';
 
-const help = `用法：node scripts/import-document/cli.ts preview <文件> [选项]
-只读预览单个 Markdown 或 TXT 文件，将导入计划以 JSON 输出到标准输出。
-选项：--workspace <目录> --id <point:slug> --slug <slug> --title <标题>
-      --summary <简介> --difficulty <${DIFFICULTIES.join('|')}> --help
-退出码：0 就绪，1 有警告，2 已阻断或参数错误。`;
+const help = `node scripts/import-document/cli.ts preview <文件> [预览选项] [--workspace <目录>]
+node scripts/import-document/cli.ts apply <计划.json|-> (--confirm <integrity> | --skip) [--workspace <目录>]
+
+preview 只读预览单个 Markdown 或 TXT 文件，将导入计划以 JSON 输出到标准输出。
+  --title <标题> --summary <简介> --difficulty <${DIFFICULTIES.join('|')}>
+  --id <point:slug> --slug <slug>  指定新知识点的 ID 和地址，避开冲突。
+  --overwrite --id <已有知识点 ID>  预览覆盖已有知识点。
+  --original local  仅在本机留存原始文件（默认）。
+  --original repository  批准将原始文件存入公开仓库。
+  --original public  批准将原始文件作为网站公开附件。
+
+apply 从文件或标准输入（-）读取计划。核对计划后用其 integrity 值确认写入，或用 --skip 跳过。
+退出码：0 就绪、已写入或已跳过，1 预览有警告，2 已阻断、参数错误或应用失败。`;
+
+async function readPlan(file: string) {
+  const bytes = file === '-' ? await buffer(process.stdin) : await readFile(file);
+  const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8';
+  return JSON.parse(new TextDecoder(encoding, { fatal: true }).decode(bytes));
+}
 
 try {
-  const { positionals, values } = parseArgs({
+  const { positionals, values, tokens } = parseArgs({
     allowPositionals: true,
+    tokens: true,
     options: {
       help: { type: 'boolean' },
       workspace: { type: 'string' },
@@ -19,21 +35,48 @@ try {
       title: { type: 'string' },
       summary: { type: 'string' },
       difficulty: { type: 'string' },
+      overwrite: { type: 'boolean' },
+      original: { type: 'string' },
+      confirm: { type: 'string' },
+      skip: { type: 'boolean' },
     },
   });
+  const seen = new Set<string>();
+  for (const token of tokens) {
+    if (token.kind !== 'option') continue;
+    if (seen.has(token.name)) throw new Error(`--${token.name} 只能指定一次。`);
+    seen.add(token.name);
+  }
   const [command, file] = positionals;
-  const { help: showHelp, difficulty, ...options } = values;
+  const { help: showHelp, workspace, confirm, skip, ...options } = values;
   if (showHelp) {
     console.log(help);
-  } else if (command !== 'preview' || !file || positionals.length !== 2) {
+  } else if (!file || positionals.length !== 2) {
+    throw new Error(help);
+  } else if (command === 'apply') {
+    if (Object.keys(options).length || (skip ? confirm !== undefined : !confirm?.trim())) {
+      throw new Error('apply 只接受 --confirm <integrity> 或 --skip 其中一项，以及可选的 --workspace。');
+    }
+    const plan = await readPlan(file);
+    const { applyImport } = await import('./core/apply.ts');
+    const result = await applyImport(plan, { workspace, confirm, skip });
+    console.log(JSON.stringify(result, null, 2));
+  } else if (command !== 'preview' || confirm !== undefined || skip) {
     throw new Error(help);
   } else {
+    const { difficulty, original } = options;
     const level = DIFFICULTIES.find((value) => value === difficulty);
     if (difficulty !== undefined && !level) {
       throw new Error(`--difficulty 请选择${DIFFICULTIES.join('、')}。`);
     }
-    const previewOptions: PreviewOptions = { ...options, difficulty: level };
-    const plan = await previewImport(file, previewOptions);
+    if (original !== undefined && original !== 'local' && original !== 'repository' && original !== 'public') {
+      throw new Error('--original 请选择 local、repository 或 public。');
+    }
+    if (options.overwrite && !options.id?.trim()) {
+      throw new Error('--overwrite 需要用 --id 指定已有知识点。');
+    }
+    const { previewImport } = await import('./core/preview.ts');
+    const plan = await previewImport(file, { ...options, workspace, difficulty: level, original });
     console.log(JSON.stringify(plan, null, 2));
     process.exitCode = { ready: 0, warning: 1, blocked: 2 }[plan.status];
   }

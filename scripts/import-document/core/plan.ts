@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { extname } from 'node:path';
 import type { KnowledgePointData } from '../../../src/content/schemas.ts';
 
 export interface Diagnostic {
@@ -47,8 +48,26 @@ export function binaryDiagnostic(text: string, source: string, title: string): C
   };
 }
 
+export type Original = { visibility: 'local' } | {
+  visibility: 'repository' | 'public';
+  path: string;
+  base64: string;
+};
+
+export function originalPath(visibility: 'repository' | 'public', id: string, source: string) {
+  const directory = visibility === 'repository' ? 'originals' : 'public/attachments/originals';
+  const extension = extname(source).toLowerCase();
+  if (!['repository', 'public'].includes(visibility) || !['.md', '.markdown', '.txt'].includes(extension)) {
+    throw new Error('原件留存选项无效，请重新预览。');
+  }
+  return `${directory}/${id.slice('point:'.length)}${extension}`;
+}
+
 export interface PlanData {
   version: 1;
+  workspaceId: string;
+  overwrite: boolean;
+  original: Original;
   source: string;
   format: string;
   encoding: string;

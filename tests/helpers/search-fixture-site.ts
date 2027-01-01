@@ -120,8 +120,16 @@ export async function createSearchFixtureSite(
   content: ValidatedContent,
   pointBodies: ReadonlyMap<string, string>,
 ): Promise<FixtureSite> {
+  return createFixtureSite((workspace) =>
+    writeContent(join(workspace, 'src', 'content'), content, pointBodies),
+  );
+}
+
+export async function createFixtureSite(
+  prepareWorkspace: (workspace: string) => Promise<void>,
+): Promise<FixtureSite> {
   await mkdir(FIXTURE_PARENT, { recursive: true });
-  const fixtureRoot = await mkdtemp(join(FIXTURE_PARENT, 'search-site-'));
+  const fixtureRoot = await mkdtemp(join(FIXTURE_PARENT, 'fixture-site-'));
   assertInsideFixtureParent(fixtureRoot);
 
   let closeServer: (() => Promise<void>) | null = null;
@@ -136,7 +144,7 @@ export async function createSearchFixtureSite(
     ]) {
       await cp(join(PROJECT_ROOT, entry), join(fixtureRoot, entry), { recursive: true });
     }
-    await writeContent(join(fixtureRoot, 'src', 'content'), content, pointBodies);
+    await prepareWorkspace(fixtureRoot);
 
     const environment = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
     const commandOptions = {

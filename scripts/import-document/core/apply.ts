@@ -1,0 +1,84 @@
+import { knowledgePointSchema } from '../../../src/content/schemas.ts';
+import { collectionSources } from '../../../src/content/sources.ts';
+import type { ContentSnapshot } from '../../../src/lib/content-integrity.ts';
+import { digest, originalPath, type ImportPlan } from './plan.ts';
+import { withWorkspaceLock, writeTransaction, type FileChange } from './transaction.ts';
+import { baselineFor, checkPoints, readWorkspace, workspaceId } from './workspace.ts';
+
+export interface ApplyOptions {
+  workspace?: string;
+  confirm?: string;
+  skip?: boolean;
+  beforeWrite?: (path: string, index: number) => void | Promise<void>;
+}
+
+function renderPoint({ draft, markdown }: ImportPlan): Buffer {
+  const fields = Object.entries(draft).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+  return Buffer.from(`---\n${fields.join('\n')}\n---\n\n${markdown}`);
+}
+
+function confirmed(input: ImportPlan, options: ApplyOptions): ImportPlan {
+  if (!input || input.version !== 1 || !input.integrity) throw new Error('请确认有效的预览计划。');
+  const plan = structuredClone(input);
+  const { integrity, ...body } = plan;
+  if ((!options.skip && options.confirm !== integrity) || digest(JSON.stringify(body)) !== integrity) {
+    throw new Error('确认标识不匹配或计划已改变，请重新预览。');
+  }
+  if (options.skip) return plan;
+  if (!['ready', 'warning'].includes(plan.status) ||
+      !Array.isArray(plan.diagnostics) || plan.diagnostics.some((d) => d.severity === 'error')) {
+    throw new Error('计划已阻断，请修正后重新预览。');
+  }
+  if (plan.references.length) throw new Error('请先处理相对文件引用，再重新预览。');
+  return plan;
+}
+
+function pointChange(plan: ImportPlan, snapshot: ContentSnapshot): FileChange {
+  const { draft, target, overwrite, baseline } = plan;
+  const previous = baseline[0];
+  if (previous?.path !== target || overwrite !== (previous.digest !== null)) {
+    throw new Error('知识点预览基线无效，请重新预览。');
+  }
+  if (overwrite) {
+    const existing = snapshot.points.find((entry) => entry.source === target);
+    const current = knowledgePointSchema.safeParse(existing?.data);
+    if (!current.success || current.data.id !== draft.id || current.data.slug !== draft.slug) {
+      throw new Error('覆盖目标已改变，请重新预览。');
+    }
+  } else if (target !== `${collectionSources.points.base}/${draft.slug}.md`) {
+    throw new Error('知识点目标无效，请重新预览。');
+  }
+  return { ...previous, content: renderPoint(plan) };
+}
+
+function retainedOriginal(plan: ImportPlan): FileChange[] {
+  const { original, draft, source, baseline, overwrite } = plan;
+  if (original.visibility === 'local') return [];
+  const path = originalPath(original.visibility, draft.id, source);
+  const previous = baseline[1];
+  if (original.path !== path || previous?.path !== path || (!overwrite && previous.digest !== null)) {
+    throw new Error('原件目标偏离预览基线，请重新预览。');
+  }
+  return [{ ...previous, content: Buffer.from(original.base64, 'base64') }];
+}
+
+export async function applyImport(input: ImportPlan, options: ApplyOptions) {
+  if (options.skip && options.confirm !== undefined) throw new Error('请只选择确认或跳过。');
+  const plan = confirmed(input, options);
+  if (options.skip) return { status: 'skipped', written: [] } as const;
+  const workspace = options.workspace ?? process.cwd();
+  if (await workspaceId(workspace) !== plan.workspaceId) throw new Error('工作区已改变，请重新预览。');
+  return withWorkspaceLock(workspace, async () => {
+    const snapshot = await readWorkspace(workspace);
+    const result = checkPoints(snapshot, [plan]);
+    if (!result.ok) throw new Error(`${result.diagnostics[0].message}，请重新预览。`);
+    const changes = [pointChange(plan, snapshot), ...retainedOriginal(plan)];
+    if (changes.length !== plan.baseline.length) throw new Error('预览基线无效，请重新预览。');
+    for (const change of changes) {
+      const current = await baselineFor(workspace, change.path);
+      if (current.digest !== change.digest) throw new Error(`${change.path} 已改变，请重新预览。`);
+    }
+    await writeTransaction(workspace, changes, options.beforeWrite);
+    return { status: 'applied', written: changes.map((change) => change.path) } as const;
+  });
+}
