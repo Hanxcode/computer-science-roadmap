@@ -61,8 +61,8 @@ test('relative references retain source lines and missing images warn alongside 
     { kind: 'image', reference: 'missing image.png', line: 4 },
   ]);
   assert.deepEqual(plan.diagnostics.map(({ source, line, code }) => ({ source, line, code })), [
-    { source: '图文.md', line: 4, code: 'REFERENCE_MISSING' },
     { source: '图文.md', line: 3, code: 'ATTACHMENT_PRIVATE' },
+    { source: '图文.md', line: 4, code: 'REFERENCE_MISSING' },
   ]);
   assert.ok(!JSON.stringify(plan).includes(workspace));
 });

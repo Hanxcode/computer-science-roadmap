@@ -39,10 +39,13 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
       bytes = files.get(path) ?? await readFile(path);
       files.set(path, bytes);
       filename = basename(path);
-    } catch {
-      if (conversion.diagnostics.some((item) => item.line === line && item.code.startsWith('REFERENCE_'))) continue;
-      diagnostics.push({ severity: 'error', code: 'ATTACHMENT_UNREADABLE', source, line,
-        message: '无法读取附件，请检查引用后重新预览。' });
+    } catch (error) {
+      if (error instanceof RangeError) {
+        diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });
+      } else {
+        diagnostics.push({ severity: 'warning', code: 'REFERENCE_MISSING', source, line,
+          message: `无法找到或读取引用文件 ${reference}` });
+      }
       continue;
     }
     const extension = extname(filename).toLowerCase();

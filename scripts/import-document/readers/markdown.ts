@@ -40,12 +40,20 @@ export async function localReference(file: string, reference: string): Promise<s
 function parseMarkdown(markdown: string) {
   // mdast decodes escapes and entities in URLs. Keep the source spans for lossless edits.
   const destinations = new WeakMap<object, Token>();
+  const imageLabels = new WeakMap<object, { end: number; nested: boolean }>();
   const tree = fromMarkdown(markdown, {
     extensions: [gfm()],
     mdastExtensions: [gfmFromMarkdown(), {
       beforeEnter(token) {
         if (token.type === 'resourceDestinationString' || token.type === 'definitionDestinationString') {
           destinations.set(this.stack.at(-1)!, token);
+        }
+        // Image descriptions flatten to alt text in mdast, hiding nested link destinations.
+        if (token.type === 'label' || token.type === 'autolink') {
+          const image = this.stack.find((node) => node.type === 'image');
+          if (!image) return;
+          if (image === this.stack.at(-1)) imageLabels.set(image, { end: token.end.offset, nested: false });
+          else imageLabels.get(image)!.nested = true;
         }
       },
     }],
@@ -56,20 +64,28 @@ function parseMarkdown(markdown: string) {
     if (node.type === 'definition' && !definitions.has(node.identifier)) definitions.set(node.identifier, node);
     if (node.type === 'imageReference' || node.type === 'linkReference') used.add(node.identifier);
   });
-  return { tree, destinations, definitions, used };
+  return { tree, destinations, definitions, used, imageLabels };
+}
+
+function literalLabel(text: string) {
+  return text.replace(/[\\`*_{}[\]()#+.!>=<~|:&@-]/g, '\\$&');
 }
 
 export function rewriteReferences(markdown: string, replacements: ReadonlyMap<string, string | null>): string {
-  const { tree, destinations, definitions, used } = parseMarkdown(markdown);
+  const { tree, destinations, definitions, used, imageLabels } = parseMarkdown(markdown);
   const edits: { start: number; end: number; text: string }[] = [];
   visit(tree, (node) => {
     if (node.type !== 'definition' && node.type !== 'image' && node.type !== 'imageReference' &&
         node.type !== 'link' && node.type !== 'linkReference') return;
     const url = 'url' in node ? node.url : definitions.get(node.identifier)?.url;
-    if (!url) return;
-    const replacement = replacements.get(url);
+    const replacement = url && replacements.get(url);
     const start = node.position!.start.offset!;
     const end = node.position!.end.offset!;
+    const label = imageLabels.get(node);
+    if (label?.nested && replacement !== null) {
+      edits.push({ start: start + 2, end: label.end - 1, text: literalLabel(toString(node)) });
+    }
+    if (!url) return;
     if (node.type === 'definition' && isLocal(url) &&
         (!used.has(node.identifier) || definitions.get(node.identifier) !== node)) {
       edits.push({ start, end, text: '' });
@@ -84,11 +100,11 @@ export function rewriteReferences(markdown: string, replacements: ReadonlyMap<st
           return;
         }
       }
-      const text = toString(node).replace(/[\\`*_{}[\]()#+.!>=<~|:&@-]/g, '\\$&');
-      edits.push({ start, end, text });
+      edits.push({ start, end, text: literalLabel(toString(node)) });
     } else if (replacement !== undefined && 'url' in node) {
       const span = destinations.get(node)!;
-      edits.push({ start: span.start.offset, end: span.end.offset, text: replacement });
+      const text = replacement.replace(/[\\()<>|]|&(?=#?\w+;)/g, '\\$&').replaceAll(' ', '%20');
+      edits.push({ start: span.start.offset, end: span.end.offset, text });
     }
   });
   let cursor = 0;
@@ -139,18 +155,6 @@ export async function readMarkdown(bytes: Uint8Array, file: string): Promise<Con
     const kind = node.type === 'image' || node.type === 'imageReference' ? 'image' : 'link';
     references.push({ reference, kind, line });
   });
-  for (const { reference, line } of references) {
-    try {
-      await localReference(file, reference);
-    } catch (error) {
-      if (error instanceof RangeError) {
-        diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });
-      } else {
-        diagnostics.push({ severity: 'warning', code: 'REFERENCE_MISSING', source, line,
-          message: `无法找到引用文件 ${reference}` });
-      }
-    }
-  }
   if (diagnostics.some((item) => item.code === 'REFERENCE_UNSUPPORTED')) {
     const fallback = basename(source, extname(source));
     return { title: fallback, summary: fallback, markdown: '', encoding: 'utf-8', references, diagnostics };

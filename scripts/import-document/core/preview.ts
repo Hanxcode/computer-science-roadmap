@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
-import { knowledgePointSchema, type KnowledgePointData } from '../../../src/content/schemas.ts';
+import { attachmentSchema, knowledgePointSchema, type KnowledgePointData } from '../../../src/content/schemas.ts';
+import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import { URL_SLUG_PATTERN } from '../../../src/lib/content-integrity.ts';
 import type { Difficulty } from '../../../src/lib/point-taxonomy.ts';
 import { readMarkdown } from '../readers/markdown.ts';
@@ -106,7 +107,14 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
     for (const point of points) {
       if (point.data.id === draft.id || point.data.slug === draft.slug) conflicts.push(point.source);
     }
-    const checked = checkPoints(snapshot, [{ draft, target, overwrite, attachments }]);
+    const linked = attachmentPaths(markdown);
+    for (const entry of snapshot.attachments) {
+      const existing = attachmentSchema.safeParse(entry.data);
+      if (existing.success && linked.has(existing.data.path) && !draft.attachmentIds?.includes(existing.data.id)) {
+        (draft.attachmentIds ??= []).push(existing.data.id);
+      }
+    }
+    const checked = await checkPoints(workspace, snapshot, [{ draft, target, overwrite, attachments, markdown }]);
     for (const { code, message, source } of checked.diagnostics) {
       diagnostics.push({ severity: 'error', code, message, source });
     }

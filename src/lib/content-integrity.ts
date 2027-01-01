@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { attachmentPaths } from './attachments.ts';
 
 import {
   attachmentSchema,
@@ -20,6 +21,7 @@ import {
 export interface RawContentEntry {
   source: string;
   data: unknown;
+  body?: string;
 }
 
 export interface ContentSnapshot {
@@ -665,6 +667,15 @@ export function validateContent(snapshot: ContentSnapshot): ContentValidationRes
   validatePlacements(paths, stages, modules, points, placements, diagnostics);
   validateRelations(points, diagnostics);
   validateAttachmentReferences(points, attachments, diagnostics);
+  const knownPaths = new Set(attachments.map(({ data }) => data.path));
+  for (const entry of snapshot.points) {
+    for (const path of attachmentPaths(entry.body ?? '')) {
+      if (!knownPaths.has(path)) {
+        diagnostics.push({ code: 'REFERENCE_DANGLING', source: entry.source, field: 'body',
+          message: `知识点正文引用了未登记的附件 ${path}。` });
+      }
+    }
+  }
   validateResourceTargets(
     resources,
     {

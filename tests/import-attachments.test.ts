@@ -108,3 +108,25 @@ test('approval is per file, covers reference definitions, and is invalidated if 
   await applyImport(plan, { workspace, confirm: plan.integrity });
   assert.equal(await readFile(join(workspace, plan.attachments[1].path), 'utf8'), '本地资料');
 });
+
+test('re-imported site URLs refer to existing attachments and broken public files block new writes', async (t) => {
+  const { workspace, file, slug } = await example(t);
+  const draft = await previewImport(file, { workspace, slug });
+  const { id, path } = draft.attachments[0];
+  const plan = await previewImport(file, { workspace, slug, publishAttachments: [id] });
+  await applyImport(plan, { workspace, confirm: plan.integrity });
+  await writeFile(file, plan.markdown);
+  const second = await previewImport(file, { workspace, slug: 'copy' });
+  assert.equal(second.status, 'ready');
+  assert.deepEqual(second.draft.attachmentIds, [id]);
+  await writeFile(file, '# 资料\n\n![缺图](/computer-science-roadmap/attachments/missing.png)');
+  const missing = await previewImport(file, { workspace, slug: 'broken' });
+  assert.equal(missing.status, 'blocked');
+  assert.ok(missing.diagnostics.some((item) => item.code === 'REFERENCE_DANGLING'));
+  await writeFile(file, '普通文档');
+  await writeFile(join(workspace, path), '变更');
+  await assert.rejects(applyImport(second, { workspace, confirm: second.integrity }), /重新预览/);
+  await rm(join(workspace, path));
+  const broken = await previewImport(file, { workspace, slug: 'other' });
+  assert.ok(broken.diagnostics.some((item) => item.code === 'ATTACHMENT_FILE_INVALID'));
+});

@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs';
-import { lstat } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { checkAttachmentFiles } from './attachments.ts';
 import { getCollection } from 'astro:content';
 
 import { collectionSources } from '../content/sources.ts';
@@ -38,7 +37,7 @@ export async function loadValidatedContent(): Promise<ValidatedContent> {
     paths: paths.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
     stages: stages.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
     modules: modules.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
-    points: points.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data })),
+    points: points.map((entry) => ({ source: entry.filePath ?? entry.id, data: entry.data, body: entry.body })),
     placements: placements.map((entry) => ({
       source: entry.filePath ?? entry.id,
       data: entry.data,
@@ -51,32 +50,7 @@ export async function loadValidatedContent(): Promise<ValidatedContent> {
     throw new ContentValidationError(result.diagnostics);
   }
 
-  if (attachments.length > 0) {
-    const root = process.cwd();
-    for (const directory of ['public', 'public/attachments']) {
-      const status = await lstat(resolve(root, directory)).catch(() => null);
-      if (!status?.isDirectory()) {
-        throw new ContentValidationError([{
-          code: 'ATTACHMENT_FILE_INVALID',
-          source: directory,
-          message: 'Expected a public attachment directory without symbolic links',
-        }]);
-      }
-    }
-    for (const { data, filePath } of attachments) {
-      const file = await lstat(resolve(root, data.path)).catch(() => null);
-      if (!file?.isFile() || file.size !== data.size) {
-        result.diagnostics.push({
-          code: 'ATTACHMENT_FILE_INVALID',
-          source: filePath ?? data.path,
-          entityId: data.id,
-          field: file?.isFile() ? 'size' : 'path',
-          message: `Expected a regular file at ${data.path} with ${data.size} bytes`,
-        });
-      }
-    }
-    if (result.diagnostics.length) throw new ContentValidationError(result.diagnostics);
-  }
-
+  const issues = await checkAttachmentFiles(process.cwd(), result.entities.attachments ?? []);
+  if (issues.length) throw new ContentValidationError(issues);
   return result.entities;
 }

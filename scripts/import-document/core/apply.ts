@@ -78,7 +78,7 @@ export async function applyImport(input: ImportPlan, options: ApplyOptions): Pro
   const warnings: string[] = [];
   const written = await withWorkspaceLock(workspace, async () => {
     const snapshot = await readWorkspace(workspace);
-    const result = checkPoints(snapshot, [plan]);
+    const result = await checkPoints(workspace, snapshot, [plan]);
     if (!result.ok) throw new Error(`${result.diagnostics[0].message}，请重新预览。`);
     const changes = [pointChange(plan, snapshot), ...retainedOriginal(plan)];
     for (const file of attachmentFiles(plan.attachments)) {

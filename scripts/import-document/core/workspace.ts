@@ -3,6 +3,7 @@ import { glob } from 'tinyglobby';
 import { join, posix } from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { collectionSources } from '../../../src/content/sources.ts';
+import { checkAttachmentFiles } from '../../../src/lib/attachments.ts';
 import { validateContent, type ContentSnapshot, type RawContentEntry } from '../../../src/lib/content-integrity.ts';
 import { digest, type Baseline, type PlanData, type PlannedAttachment } from './plan.ts';
 
@@ -15,26 +16,31 @@ export function attachmentEntry({ id, path, filename, mimeType, size }: PlannedA
   return { source, data: { id, path, filename, mimeType, size } };
 }
 
-export function checkPoints(
+export async function checkPoints(
+  workspace: string,
   snapshot: ContentSnapshot,
-  plans: Pick<PlanData, 'draft' | 'target' | 'overwrite' | 'attachments'>[],
+  plans: Pick<PlanData, 'draft' | 'target' | 'overwrite' | 'attachments' | 'markdown'>[],
 ) {
   const replaced = new Set(plans.filter((plan) => plan.overwrite).map((plan) => plan.target));
   const attachments = [...(snapshot.attachments ?? [])];
+  const pending = new Set<string>();
   for (const plan of plans) {
     for (const file of plan.attachments.filter((item) => item.approved)) {
       const entry = attachmentEntry(file);
+      pending.add(file.path);
       if (!attachments.some((existing) => existing.source === entry.source)) attachments.push(entry);
     }
   }
-  return validateContent({
+  const result = validateContent({
     ...snapshot,
     attachments,
     points: [
       ...snapshot.points.filter((entry) => !replaced.has(entry.source)),
-      ...plans.map((plan) => ({ source: plan.target, data: plan.draft })),
+      ...plans.map((plan) => ({ source: plan.target, data: plan.draft, body: plan.markdown })),
     ],
   });
+  const issues = await checkAttachmentFiles(workspace, result.entities.attachments ?? [], pending);
+  return { ...result, ok: result.ok && !issues.length, diagnostics: [...result.diagnostics, ...issues] };
 }
 
 export async function workspaceId(workspace: string): Promise<string> {
@@ -81,8 +87,9 @@ export async function readWorkspace(workspace: string) {
       try {
         const bytes = await readFile(await resolveTarget(workspace, source));
         const text = bytes.toString('utf8');
-        const data = key === 'points' ? parseFrontmatter(text).frontmatter : JSON.parse(text);
-        return { source, data, digest: digest(bytes) };
+        const point = key === 'points' ? parseFrontmatter(text) : null;
+        const data = point ? point.frontmatter : JSON.parse(text);
+        return { source, data, body: point?.content, digest: digest(bytes) };
       } catch (error) {
         throw new Error(`无法读取内容集合文件 ${source}`, { cause: error });
       }
