@@ -2,12 +2,35 @@
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ResourceList from '../../components/ResourceList.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
+import { RESOURCE_TYPES } from '../../content/schemas.ts';
 import { loadValidatedContent } from '../../lib/content';
-import { getAllResources } from '../../lib/resource-queries';
+import { getLearningPathSummaries } from '../../lib/content-queries';
+import { getAllResources, getResourceFilterMetadata } from '../../lib/resource-queries';
 import { routes } from '../../lib/routes';
 
 const content = await loadValidatedContent();
 const resources = getAllResources(content);
+const filterMetadataById = getResourceFilterMetadata(content);
+const filterMetadata = [...filterMetadataById.values()];
+const typeOptions = RESOURCE_TYPES.filter((type) =>
+  filterMetadata.some((metadata) => metadata.type === type),
+).map((value) => ({ value, label: value }));
+const linkedPaths = new Set(filterMetadata.flatMap((metadata) => metadata.pathIds));
+const directionOptions = getLearningPathSummaries(content)
+  .filter(({ path }) => linkedPaths.has(path.id))
+  .map(({ path }) => ({ value: path.id, label: path.title }));
+const languageOptions = [...new Set(filterMetadata.map((metadata) => metadata.language))]
+  .sort((left, right) => left.localeCompare(right, 'zh-CN'))
+  .map((value) => ({ value, label: value }));
+const tagOptions = [...new Set(filterMetadata.flatMap((metadata) => metadata.tags))]
+  .sort((left, right) => left.localeCompare(right, 'zh-CN'))
+  .map((value) => ({ value, label: '#' + value }));
+const filterGroups = [
+  { key: 'type', label: '资源类型', options: typeOptions },
+  { key: 'direction', label: '关联方向', options: directionOptions },
+  { key: 'language', label: '语言', options: languageOptions },
+  { key: 'tags', label: '标签', options: tagOptions },
+].filter((group) => group.options.length > 0);
 ---
 
 <MainLayout
@@ -21,17 +44,113 @@ const resources = getAllResources(content);
     ]}
   />
 
-  <section class="mt-8 max-w-3xl">
-    <p class="text-sm font-semibold tracking-wide text-accent">资源库</p>
-    <h1 class="mt-3 text-4xl font-bold tracking-tight text-ink">学习资源</h1>
-    <p class="mt-4 text-lg leading-8 text-muted">
-      集中浏览官方文档、课程、书籍、开源项目、博客与在线教程。每个资源只维护一份，并可直接关联到学习路径、学习阶段、知识模块或知识点。
-    </p>
-    <p class="mt-5 text-sm font-medium text-muted">共 {resources.length} 个学习资源</p>
-  </section>
+  <h1 class="mt-8 text-4xl font-bold tracking-tight text-ink">学习资源</h1>
+  <form
+    id="library-filters"
+    aria-label="筛选学习资源"
+    class="mt-8 rounded-xl border border-line bg-surface p-4 sm:p-6"
+    hidden={resources.length === 0}
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-bold tracking-tight text-ink">筛选学习资源</h2>
+      <button
+        type="button"
+        disabled
+        class="min-h-10 rounded-lg border border-control bg-page px-4 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        清除筛选
+      </button>
+    </div>
+    <p class="mt-2 text-sm leading-6 text-muted">同一组内匹配任一选项，不同组的条件需同时满足。</p>
+    <div class="mt-5 grid gap-5 md:grid-cols-3">
+      {
+        filterGroups.map(({ key, label, options }) => (
+          <fieldset class:list={['min-w-0', { 'md:col-span-3': key === 'tags' }]}>
+            <legend class="text-sm font-semibold text-ink">{label}</legend>
+            {key === 'tags' && (
+              <a class="sr-only text-accent focus:not-sr-only" href="#library-results">
+                跳到筛选结果
+              </a>
+            )}
+            <div class:list={[
+              'mt-2 flex flex-wrap gap-2',
+              { 'max-h-44 overflow-y-auto rounded-lg border border-line p-2': key === 'tags' },
+            ]}>
+              {options.map((option) => (
+                <label class="flex min-h-9 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-page px-3 py-1.5 text-sm text-muted hover:border-control has-checked:border-accent has-checked:bg-accent/5 has-checked:text-accent">
+                  <input
+                    type="checkbox"
+                    name={key}
+                    value={option.value}
+                    class="size-4 shrink-0 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  />
+                  <span class="min-w-0 wrap-anywhere">{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+    </div>
+  </form>
 
-  <section aria-labelledby="resource-library-title" class="mt-12">
-    <h2 id="resource-library-title" class="sr-only">学习资源库</h2>
-    <ResourceList resources={resources} label="学习资源列表" anchorIds={true} />
+  <section id="library-results" aria-labelledby="library-title" class="mt-6 scroll-mt-4" tabindex="-1">
+    <h2 id="library-title" class="sr-only">学习资源库</h2>
+    <p role="status" class="text-sm font-medium text-muted" hidden={resources.length === 0}>
+      显示全部 {resources.length} 个学习资源
+    </p>
+    <ResourceList
+      resources={resources}
+      label="学习资源列表"
+      anchorIds={true}
+      filterMetadataById={filterMetadataById}
+    />
   </section>
 </MainLayout>
+
+<script>
+  import { matchesResourceFilters, type ResourceFilterMetadata } from '../../lib/resource-filters';
+
+  const form = document.querySelector<HTMLFormElement>('#library-filters')!;
+  const clearButton = form.querySelector('button')!;
+  const status = document.querySelector<HTMLElement>('#library-results [role="status"]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-resource-filters]')].map(
+    (element) => ({
+      element,
+      metadata: JSON.parse(element.dataset.resourceFilters!) as ResourceFilterMetadata,
+    }),
+  );
+
+  function renderResources(): void {
+    const data = new FormData(form);
+    const selection = {
+      type: data.getAll('type').map(String),
+      direction: data.getAll('direction').map(String),
+      language: data.getAll('language').map(String),
+      tags: data.getAll('tags').map(String),
+    };
+    let visibleCount = 0;
+    for (const { element, metadata } of cards) {
+      element.hidden = !matchesResourceFilters(metadata, selection);
+      if (!element.hidden) visibleCount++;
+    }
+
+    clearButton.disabled = !form.querySelector(':checked');
+    if (clearButton.disabled) {
+      status.textContent = `显示全部 ${cards.length} 个学习资源`;
+    } else if (visibleCount === 0) {
+      status.textContent = '没有找到匹配的学习资源，请调整或清除筛选。';
+    } else {
+      status.textContent = `显示 ${visibleCount} / ${cards.length} 个学习资源`;
+    }
+  }
+
+  form.addEventListener('change', renderResources);
+  clearButton.addEventListener('click', () => {
+    form.reset();
+    renderResources();
+    form.querySelector('input')?.focus();
+  });
+  window.addEventListener('pageshow', renderResources);
+  renderResources();
+</script>

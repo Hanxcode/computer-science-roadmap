@@ -10,7 +10,7 @@ export interface SearchRecordFilters {
   readonly difficulty?: readonly string[];
 }
 
-function matchesDimension(
+export function matchesDimension(
   values: readonly string[] | undefined,
   selected: readonly string[],
 ): boolean {

@@ -1,13 +1,15 @@
 ---
 import type { LearningResourceData } from '../content/schemas';
+import type { ResourceFilterMetadata } from '../lib/resource-filters';
 
 interface Props {
   resources: LearningResourceData[];
   label: string;
   anchorIds?: boolean;
+  filterMetadataById?: ReadonlyMap<string, ResourceFilterMetadata>;
 }
 
-const { resources, label, anchorIds = false } = Astro.props;
+const { resources, label, anchorIds = false, filterMetadataById } = Astro.props;
 ---
 
 {
@@ -16,7 +18,8 @@ const { resources, label, anchorIds = false } = Astro.props;
       {resources.map((resource) => (
         <article
           id={anchorIds ? `resource-${resource.id.slice('resource:'.length)}` : undefined}
-          class="rounded-lg border border-line bg-page p-4"
+          class="wrap-anywhere rounded-lg border border-line bg-page p-4"
+          data-resource-filters={JSON.stringify(filterMetadataById?.get(resource.id))}
         >
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span class="rounded-full border border-line px-2 py-0.5 text-accent">

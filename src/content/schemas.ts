@@ -71,6 +71,8 @@ export const RESOURCE_TYPES = [
   '在线教程',
 ] as const;
 
+export type ResourceType = (typeof RESOURCE_TYPES)[number];
+
 const externalUrl = z.string().trim().refine((value) => {
   try {
     const url = new URL(value);

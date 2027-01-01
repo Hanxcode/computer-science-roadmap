@@ -1,6 +1,9 @@
 import type { LearningResourceData } from '../content/schemas.ts';
 import type { ValidatedContent } from './content-integrity.ts';
 import { getPublishedPaths } from './content-queries.ts';
+import type { ResourceFilterMetadata } from './resource-filters.ts';
+
+const UNLISTED_RESOURCE_LANGUAGE = '未标注';
 
 export interface ResourceListing {
   direct: LearningResourceData[];
@@ -50,6 +53,37 @@ export function buildResourceIndex(content: ValidatedContent): ResourceIndex {
 
 export function getAllResources(content: ValidatedContent): LearningResourceData[] {
   return sortResources(content.resources);
+}
+
+export function getResourcePathIds(content: ValidatedContent): Map<string, string[]> {
+  const index = buildResourceIndex(content);
+  const pathIdsByResource = new Map<string, string[]>();
+  for (const path of content.paths) {
+    const { aggregated } = getPathResources(content, index, path.id);
+    for (const resource of aggregated) {
+      const pathIds = pathIdsByResource.get(resource.id) ?? [];
+      pathIds.push(path.id);
+      pathIdsByResource.set(resource.id, pathIds);
+    }
+  }
+  return pathIdsByResource;
+}
+
+export function getResourceFilterMetadata(
+  content: ValidatedContent,
+): Map<string, ResourceFilterMetadata> {
+  const pathIdsByResource = getResourcePathIds(content);
+  return new Map(
+    content.resources.map((resource) => [
+      resource.id,
+      {
+        type: resource.type,
+        pathIds: pathIdsByResource.get(resource.id) ?? [],
+        language: resource.language ?? UNLISTED_RESOURCE_LANGUAGE,
+        tags: resource.tags,
+      },
+    ]),
+  );
 }
 
 export function getRecommendedResources(

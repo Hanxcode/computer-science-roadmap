@@ -1,5 +1,6 @@
 import type { ValidatedContent } from './content-integrity.ts';
 import { PATH_KIND_DETAILS, type PathKind } from './path-kinds.ts';
+import { getResourcePathIds } from './resource-queries.ts';
 
 export type SearchEntityType = '学习路径' | '学习阶段' | '知识模块' | '知识点' | '学习资源';
 
@@ -34,7 +35,7 @@ export function buildSearchCorpus(
   const pathById = new Map(content.paths.map((path) => [path.id, path]));
   const stageById = new Map(content.stages.map((stage) => [stage.id, stage]));
   const moduleById = new Map(content.modules.map((module) => [module.id, module]));
-  const pointById = new Map(content.points.map((point) => [point.id, point]));
+  const resourcePathIds = getResourcePathIds(content);
 
   const pathUrl = (pathId: string): string => {
     const path = pathById.get(pathId);
@@ -131,21 +132,7 @@ export function buildSearchCorpus(
   }
 
   for (const resource of content.resources) {
-    const kinds: PathKind[] = [];
-    for (const targetId of resource.targets) {
-      if (pathById.has(targetId)) {
-        const kind = pathById.get(targetId)?.kind;
-        if (kind) kinds.push(kind);
-      } else if (stageById.has(targetId)) {
-        const kind = kindOfStage(targetId);
-        if (kind) kinds.push(kind);
-      } else if (moduleById.has(targetId)) {
-        const kind = kindOfModule(targetId);
-        if (kind) kinds.push(kind);
-      } else if (pointById.has(targetId)) {
-        kinds.push(...kindOfPoint(targetId));
-      }
-    }
+    const pathIds = resourcePathIds.get(resource.id) ?? [];
     records.push({
       id: resource.id,
       type: '学习资源',
@@ -153,7 +140,7 @@ export function buildSearchCorpus(
       summary: resource.summary,
       tags: [...resource.tags],
       resourceType: resource.type,
-      pathKinds: distinctKindLabels(kinds),
+      pathKinds: distinctKindLabels(pathIds.map((id) => pathById.get(id)?.kind)),
       difficulty: '',
       body: '',
       url: `${normalizedBase}resources/#resource-${resource.id.slice('resource:'.length)}`,
