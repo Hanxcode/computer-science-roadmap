@@ -10,33 +10,35 @@ import {
   pathPlacementSchema,
 } from './content/schemas.ts';
 
+import { collectionSources } from './content/sources.ts';
+
 const paths = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/paths' }),
+  loader: glob(collectionSources.paths),
   schema: learningPathSchema,
 });
 
 const stages = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/stages' }),
+  loader: glob(collectionSources.stages),
   schema: learningStageSchema,
 });
 
 const modules = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/modules' }),
+  loader: glob(collectionSources.modules),
   schema: learningModuleSchema,
 });
 
 const points = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/points' }),
+  loader: glob(collectionSources.points),
   schema: knowledgePointSchema,
 });
 
 const placements = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/placements' }),
+  loader: glob(collectionSources.placements),
   schema: pathPlacementSchema,
 });
 
 const resources = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/resources' }),
+  loader: glob(collectionSources.resources),
   schema: learningResourceSchema,
 });
 

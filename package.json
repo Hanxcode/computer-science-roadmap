@@ -8,10 +8,12 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:content": "node --test tests/content-integrity.test.ts",
+    "import": "node scripts/import-document/cli.ts",
+    "test:import": "node --test \"tests/import-*.test.ts\"",
     "test:e2e": "playwright test",
     "test:links": "node scripts/check-links.mjs",
     "proof:search": "npm --prefix docs/search-proof/prototype install --no-audit --no-fund && node docs/search-proof/prototype/verify.mjs",
-    "verify": "npm run test:content && npm run check && npm run build && npm run test:links && npm run test:e2e"
+    "verify": "npm run test:content && npm run test:import && npm run check && npm run build && npm run test:links && npm run test:e2e"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -24,7 +26,10 @@
     "@types/node": "^26.6.12",
     "linkinator": "^8.1.0",
     "marked": "^17.0.6",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-to-string": "^4.0.0",
     "pagefind": "^1.6.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "unist-util-visit": "^5.2.0"
   }
 }

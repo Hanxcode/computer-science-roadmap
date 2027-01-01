@@ -78,7 +78,7 @@ interface ParsedEntry<T> {
 }
 
 const ENTITY_ID_PATTERN = /^(path|stage|module|point|resource):[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const URL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const URL_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESOURCE_TARGET_PREFIXES = ['path', 'stage', 'module', 'point'] as const;
 type ResourceTargetKind = (typeof RESOURCE_TARGET_PREFIXES)[number];
 
