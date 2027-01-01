@@ -1,11 +1,15 @@
-import { link, mkdir, mkdtemp, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises';
-import { join, posix } from 'node:path';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { link, mkdir, mkdtemp, readFile, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { digest, type Baseline } from './plan.ts';
 import { baselineFor, resolveTarget } from './workspace.ts';
 
 export interface FileChange extends Baseline {
   content: Uint8Array;
 }
+
+// Scope injected disk failures to the transaction under test, including concurrent callers.
+export const duringWrites = new AsyncLocalStorage<(path: string, index: number) => void | Promise<void>>();
 
 async function removeIfEmpty(root: string, path: string): Promise<void> {
   const directory = await resolveTarget(root, path);
@@ -17,7 +21,9 @@ async function removeIfEmpty(root: string, path: string): Promise<void> {
   }
 }
 
-export async function withWorkspaceLock<T>(workspace: string, operation: () => Promise<T>): Promise<T> {
+export async function withWorkspaceLock<T>(
+  workspace: string, operation: () => Promise<T>, warnings: string[],
+): Promise<T> {
   const lock = join(workspace, '.import-document.lock');
   try {
     await mkdir(lock);
@@ -30,14 +36,14 @@ export async function withWorkspaceLock<T>(workspace: string, operation: () => P
   try {
     return await operation();
   } finally {
-    await rmdir(lock);
+    await rmdir(lock).catch(() => warnings.push('无法清理 .import-document.lock，请在下次导入前检查锁目录。'));
   }
 }
 
 export async function writeTransaction(
   workspace: string,
   changes: readonly FileChange[],
-  beforeWrite?: (path: string, index: number) => void | Promise<void>,
+  warnings: string[],
 ): Promise<void> {
   const root = await realpath(workspace);
   const staging = await mkdtemp(join(root, '.import-'));
@@ -49,29 +55,35 @@ export async function writeTransaction(
       const backup = join(staging, `${index}.bak`);
       await writeFile(staged, content, { flag: 'wx' });
       const target = await resolveTarget(root, path);
-      let parent = '';
-      for (const part of path.split('/').slice(0, -1)) {
-        parent = posix.join(parent, part);
-        const directory = parent;
+      const parts = path.split('/');
+      for (let depth = 1; depth < parts.length; depth++) {
+        const directory = parts.slice(0, depth).join('/');
         const created = await mkdir(join(root, directory), { recursive: true });
         if (created) undo.push(() => removeIfEmpty(root, directory));
       }
-      await beforeWrite?.(path, index);
+      await duringWrites.getStore()?.(path, index);
       const current = await baselineFor(root, path);
-      if (current.digest !== change.digest) throw new Error(`目标 ${path} 已变化，请重新预览。`);
-      if (change.digest === null) {
-        // link 发布完整文件，目标已存在时由文件系统拒绝覆盖。
+      const conflict = `目标 ${path} 已变化，请重新预览。`;
+      if (current.digest !== change.digest) throw new Error(conflict);
+      try {
+        if (change.digest !== null) {
+          // Validate the version we actually moved, including edits since the baseline check.
+          await rename(target, backup);
+          undo.push(async () => link(backup, await resolveTarget(root, path)));
+          if (digest(await readFile(backup)) !== change.digest) throw new Error(conflict);
+        }
+        // Exclusive publication also protects a file created while its predecessor was moved.
         await link(staged, target);
-      } else {
-        await link(target, backup);
-        await rename(staged, target);
+      } catch (error) {
+        const { code } = error as NodeJS.ErrnoException;
+        if (code === 'EEXIST' || code === 'ENOENT') throw new Error(conflict, { cause: error });
+        throw error;
       }
       undo.push(async () => {
         if ((await baselineFor(root, path)).digest !== digest(content)) {
           throw new Error(`目标 ${path} 已再次变化，无法回滚。`);
         }
-        if (change.digest === null) await unlink(target);
-        else await rename(backup, target);
+        await unlink(target);
       });
     }
   } catch (error) {
@@ -85,5 +97,7 @@ export async function writeTransaction(
     await rm(staging, { recursive: true, force: true });
     throw error;
   }
-  await rm(staging, { recursive: true, force: true });
+  await rm(staging, { recursive: true, force: true, maxRetries: 2 }).catch(() => {
+    warnings.push(`已完成写入，无法清理临时目录 ${staging}。`);
+  });
 }

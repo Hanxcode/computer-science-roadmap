@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { knowledgePointSchema, type KnowledgePointData } from '../../../src/content/schemas.ts';
-import { collectionSources } from '../../../src/content/sources.ts';
 import { URL_SLUG_PATTERN } from '../../../src/lib/content-integrity.ts';
 import type { Difficulty } from '../../../src/lib/point-taxonomy.ts';
 import { readMarkdown } from '../readers/markdown.ts';
@@ -9,7 +8,7 @@ import { readText } from '../readers/text.ts';
 import {
   digest, originalPath, seal, type Baseline, type Conversion, type Diagnostic, type ImportPlan, type Original,
 } from './plan.ts';
-import { baselineFor, checkPoints, readWorkspace, workspaceId } from './workspace.ts';
+import { baselineFor, checkPoints, newPointPath, readWorkspace, workspaceId } from './workspace.ts';
 
 export interface PreviewOptions {
   workspace?: string;
@@ -69,7 +68,7 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
     prerequisites: [],
     related: [],
   };
-  let target = `${collectionSources.points.base}/${slug}.md`;
+  let target = newPointPath(slug);
   const baseline: Baseline[] = [];
   const conflicts: string[] = [];
   let identity = '';
@@ -80,7 +79,7 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
     identity = await workspaceId(workspace);
     const points = snapshot.points.flatMap((entry) => {
       const parsed = knowledgePointSchema.safeParse(entry.data);
-      return parsed.success ? [{ source: entry.source, data: parsed.data }] : [];
+      return parsed.success ? [{ ...entry, data: parsed.data }] : [];
     });
     const currentPoint = points.find(({ data }) => data.id === draft.id);
     if (currentPoint) target = currentPoint.source;
@@ -104,7 +103,7 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
       diagnostics.push({ severity: 'error', code, message, source });
     }
     if (URL_SLUG_PATTERN.test(draft.slug)) {
-      const current = await baselineFor(workspace, target);
+      const current = currentPoint ? { path: target, digest: currentPoint.digest } : await baselineFor(workspace, target);
       baseline.push(current);
       if (current.digest && !conflicts.includes(target)) conflicts.push(target);
       if (conflicts.length && !overwrite) {

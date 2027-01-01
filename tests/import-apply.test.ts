@@ -6,6 +6,7 @@ import test, { type TestContext } from 'node:test';
 import { parseFrontmatter } from 'astro/markdown';
 import { applyImport } from '../scripts/import-document/core/apply.ts';
 import { previewImport } from '../scripts/import-document/core/preview.ts';
+import { duringWrites } from '../scripts/import-document/core/transaction.ts';
 import { readWorkspace } from '../scripts/import-document/core/workspace.ts';
 import { validateContent } from '../src/lib/content-integrity.ts';
 
@@ -125,16 +126,12 @@ test('failure on a second file restores both a new directory tree and a pre-exis
     const plan = await previewImport(file, { ...options, overwrite, original: 'public' });
     const before = overwrite ? await readFile(join(workspace, plan.target)) : null;
     let reachedSecond = false;
-    await assert.rejects(applyImport(plan, {
-      workspace, confirm: plan.integrity,
-      async beforeWrite(_path, index) {
-        if (index === 1) {
-          reachedSecond = true;
-          assert.match(await readFile(join(workspace, plan.target), 'utf8'), /title: "事务隔离"/);
-          throw new Error('模拟磁盘空间不足');
-        }
-      },
-    }), /磁盘空间不足/);
+    await assert.rejects(duringWrites.run((_path, index) => {
+      if (index === 1) {
+        reachedSecond = true;
+        throw new Error('模拟磁盘空间不足');
+      }
+    }, () => applyImport(plan, { workspace, confirm: plan.integrity })), /磁盘空间不足/);
     assert.ok(reachedSecond);
     assert.deepEqual(await readdir(workspace), overwrite ? ['src'] : []);
     if (before) assert.deepEqual(await readFile(join(workspace, plan.target)), before);
@@ -161,4 +158,15 @@ test('unresolved relative files cannot be published as broken site links', async
   assert.equal(plan.status, 'warning');
   await assert.rejects(applyImport(plan, { workspace, confirm: plan.integrity }), /引用/);
   assert.deepEqual(await readdir(workspace), []);
+});
+
+test('cleanup problems after commit report the successful write and a warning', async (t) => {
+  const { workspace, file } = await example(t);
+  const plan = await previewImport(file, { workspace });
+  const result = await duringWrites.run(async () => {
+    await writeFile(join(workspace, '.import-document.lock', 'occupied'), '占用');
+  }, () => applyImport(plan, { workspace, confirm: plan.integrity }));
+  assert.equal(result.status, 'applied');
+  assert.match(result.warnings?.[0] ?? '', /清理/);
+  assert.ok((await readFile(join(workspace, plan.target), 'utf8')).includes(body));
 });

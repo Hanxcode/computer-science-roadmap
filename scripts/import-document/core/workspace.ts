@@ -6,6 +6,10 @@ import { collectionSources } from '../../../src/content/sources.ts';
 import { validateContent, type ContentSnapshot, type RawContentEntry } from '../../../src/lib/content-integrity.ts';
 import { digest, type Baseline, type PlanData } from './plan.ts';
 
+export function newPointPath(slug: string) {
+  return `${collectionSources.points.base}/${slug}.md`;
+}
+
 export function checkPoints(snapshot: ContentSnapshot, plans: Pick<PlanData, 'draft' | 'target' | 'overwrite'>[]) {
   const replaced = new Set(plans.filter((plan) => plan.overwrite).map((plan) => plan.target));
   return validateContent({
@@ -49,19 +53,20 @@ export async function baselineFor(workspace: string, path: string): Promise<Base
   }
 }
 
-export async function readWorkspace(workspace: string): Promise<ContentSnapshot> {
+export async function readWorkspace(workspace: string) {
   const root = await stat(workspace).catch(() => null);
   if (!root?.isDirectory()) throw new Error('请指定可读取的工作区目录。');
 
-  async function readCollection(key: keyof typeof collectionSources): Promise<RawContentEntry[]> {
+  async function readCollection(key: keyof typeof collectionSources): Promise<(RawContentEntry & { digest: string })[]> {
     const { base, pattern } = collectionSources[key];
     const files = await glob(pattern, { cwd: await resolveTarget(workspace, base), expandDirectories: false });
     return Promise.all(files.sort().map(async (file) => {
       const source = posix.join(base, file);
       try {
-        const text = await readFile(await resolveTarget(workspace, source), 'utf8');
+        const bytes = await readFile(await resolveTarget(workspace, source));
+        const text = bytes.toString('utf8');
         const data = key === 'points' ? parseFrontmatter(text).frontmatter : JSON.parse(text);
-        return { source, data };
+        return { source, data, digest: digest(bytes) };
       } catch (error) {
         throw new Error(`无法读取内容集合文件 ${source}`, { cause: error });
       }

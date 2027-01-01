@@ -1,15 +1,13 @@
 import { knowledgePointSchema } from '../../../src/content/schemas.ts';
-import { collectionSources } from '../../../src/content/sources.ts';
 import type { ContentSnapshot } from '../../../src/lib/content-integrity.ts';
 import { digest, originalPath, type ImportPlan } from './plan.ts';
 import { withWorkspaceLock, writeTransaction, type FileChange } from './transaction.ts';
-import { baselineFor, checkPoints, readWorkspace, workspaceId } from './workspace.ts';
+import { baselineFor, checkPoints, newPointPath, readWorkspace, workspaceId } from './workspace.ts';
 
 export interface ApplyOptions {
   workspace?: string;
   confirm?: string;
   skip?: boolean;
-  beforeWrite?: (path: string, index: number) => void | Promise<void>;
 }
 
 function renderPoint({ draft, markdown }: ImportPlan): Buffer {
@@ -45,7 +43,7 @@ function pointChange(plan: ImportPlan, snapshot: ContentSnapshot): FileChange {
     if (!current.success || current.data.id !== draft.id || current.data.slug !== draft.slug) {
       throw new Error('覆盖目标已改变，请重新预览。');
     }
-  } else if (target !== `${collectionSources.points.base}/${draft.slug}.md`) {
+  } else if (target !== newPointPath(draft.slug)) {
     throw new Error('知识点目标无效，请重新预览。');
   }
   return { ...previous, content: renderPoint(plan) };
@@ -62,13 +60,20 @@ function retainedOriginal(plan: ImportPlan): FileChange[] {
   return [{ ...previous, content: Buffer.from(original.base64, 'base64') }];
 }
 
-export async function applyImport(input: ImportPlan, options: ApplyOptions) {
+export interface ApplyResult {
+  status: 'applied' | 'skipped';
+  written: string[];
+  warnings?: string[];
+}
+
+export async function applyImport(input: ImportPlan, options: ApplyOptions): Promise<ApplyResult> {
   if (options.skip && options.confirm !== undefined) throw new Error('请只选择确认或跳过。');
   const plan = confirmed(input, options);
-  if (options.skip) return { status: 'skipped', written: [] } as const;
+  if (options.skip) return { status: 'skipped', written: [] };
   const workspace = options.workspace ?? process.cwd();
   if (await workspaceId(workspace) !== plan.workspaceId) throw new Error('工作区已改变，请重新预览。');
-  return withWorkspaceLock(workspace, async () => {
+  const warnings: string[] = [];
+  const written = await withWorkspaceLock(workspace, async () => {
     const snapshot = await readWorkspace(workspace);
     const result = checkPoints(snapshot, [plan]);
     if (!result.ok) throw new Error(`${result.diagnostics[0].message}，请重新预览。`);
@@ -78,7 +83,8 @@ export async function applyImport(input: ImportPlan, options: ApplyOptions) {
       const current = await baselineFor(workspace, change.path);
       if (current.digest !== change.digest) throw new Error(`${change.path} 已改变，请重新预览。`);
     }
-    await writeTransaction(workspace, changes, options.beforeWrite);
-    return { status: 'applied', written: changes.map((change) => change.path) } as const;
-  });
+    await writeTransaction(workspace, changes, warnings);
+    return changes.map((change) => change.path);
+  }, warnings);
+  return { status: 'applied', written, ...(warnings.length ? { warnings } : {}) };
 }
