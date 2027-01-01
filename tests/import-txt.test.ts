@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { marked } from 'marked';
+import { DomUtils, parseDocument } from 'htmlparser2';
 import { previewImport } from '../scripts/import-document/core/preview.ts';
 
 async function previewText(t: TestContext, bytes: Uint8Array) {
@@ -70,12 +71,10 @@ test('TXT 中的 Markdown 标记、图片及 HTML 渲染为字面文本', async 
   assert.equal(plan.draft.title, '读书笔记');
   assert.equal(plan.draft.summary, '# 仅作示例');
   assert.deepEqual(plan.references, []);
-  assert.equal(marked.parse(plan.markdown), [
-    '<p># 仅作示例</p>',
-    '<p>- **原样** [链接](文档.md) ![图](图.png)</p>',
-    '<p>1. 示例 &lt;b&gt;标签&lt;/b&gt; &amp;amp; \\路径</p>',
-    '<p>&#32;&#32;&#32;&#32;缩进</p>', '',
-  ].join('\n'));
+  const document = parseDocument(await marked.parse(plan.markdown));
+  const tags = DomUtils.findAll(() => true, document.children);
+  assert.ok(tags.every((tag) => tag.name === 'p'));
+  assert.deepEqual(tags.map((tag) => DomUtils.textContent(tag)), text.split('\n\n'));
 });
 
 test('TXT 阻止包含二进制数据的文件，标出控制字符所在的原始行', async (t) => {

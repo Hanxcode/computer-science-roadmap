@@ -121,3 +121,29 @@ test('Markdown reports unsafe references, binary content, and empty files before
   }
   assert.deepEqual(await readdir(workspace), ['示例.md']);
 });
+
+test('both readers preserve whole Unicode characters and ignore directories named like entries', async (t) => {
+  const workspace = await tempDirectory(t);
+  await mkdir(join(workspace, 'src/content/points/archive.md'), { recursive: true });
+  const excerpt = '中'.repeat(149) + '𠀀';
+  for (const extension of ['md', 'txt']) {
+    const file = join(workspace, '摘要.' + extension);
+    await writeFile(file, excerpt + '继续阅读');
+    const plan = await previewImport(file, { workspace });
+    assert.equal(plan.status, 'ready');
+    assert.equal(plan.draft.summary, excerpt);
+  }
+});
+
+test('GFM footnote images retain source locations and site links keep the configured base', async (t) => {
+  const workspace = await tempDirectory(t);
+  const file = join(workspace, '脚注.md');
+  await writeFile(file, '[教程](/computer-science-roadmap/knowledge/mysql-index/)[^图]\n\n[^图]: ![示意](图.png)');
+  const plan = await previewImport(file, { workspace });
+  assert.equal(plan.status, 'warning');
+  assert.deepEqual(plan.references, [{ kind: 'image', reference: '图.png', line: 3 }]);
+  assert.equal(plan.diagnostics[0].line, 3);
+  const missing = await previewImport(file, { workspace: join(workspace, 'missing') });
+  assert.equal(missing.status, 'blocked');
+  assert.ok(missing.diagnostics.some((item) => item.code === 'WORKSPACE_UNREADABLE'));
+});

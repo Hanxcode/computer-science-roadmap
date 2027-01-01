@@ -1,4 +1,5 @@
-import { glob, readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
+import { glob } from 'tinyglobby';
 import { join, posix } from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { collectionSources } from '../../../src/content/sources.ts';
@@ -15,9 +16,12 @@ export async function baselineFor(workspace: string, path: string): Promise<Base
 }
 
 export async function readWorkspace(workspace: string): Promise<ContentSnapshot> {
+  const root = await stat(workspace).catch(() => null);
+  if (!root?.isDirectory()) throw new Error('请指定可读取的工作区目录。');
+
   async function readCollection(key: keyof typeof collectionSources): Promise<RawContentEntry[]> {
     const { base, pattern } = collectionSources[key];
-    const files = await Array.fromAsync(glob(pattern, { cwd: join(workspace, base) }));
+    const files = await glob(pattern, { cwd: join(workspace, base), expandDirectories: false });
     return Promise.all(files.sort().map(async (file) => {
       const source = posix.join(base, file);
       try {

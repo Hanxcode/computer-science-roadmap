@@ -1,9 +1,12 @@
 import { realpath, stat } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmFromMarkdown } from 'mdast-util-gfm';
+import { gfm } from 'micromark-extension-gfm';
 import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
-import type { Conversion, Diagnostic, Reference } from '../core/plan.ts';
+import { BASE_PATH } from '../../../site.config.mjs';
+import { binaryDiagnostic, summarize, type Conversion, type Diagnostic, type Reference } from '../core/plan.ts';
 
 function inside(directory: string, path: string): boolean {
   const local = relative(directory, path);
@@ -13,21 +16,13 @@ function inside(directory: string, path: string): boolean {
 export async function readMarkdown(bytes: Uint8Array, file: string): Promise<Conversion> {
   const source = basename(file);
   const markdown = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  const control = markdown.search(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/);
-  if (control !== -1) {
-    const title = basename(source, extname(source));
-    return {
-      markdown: '', title, summary: title, encoding: 'unknown', references: [],
-      diagnostics: [{ severity: 'error', code: 'BINARY_CONTENT', source,
-        line: markdown.slice(0, control).split(/\r\n?|\n/).length,
-        message: 'Markdown 包含二进制控制字符，请提供 UTF-8 文本。' }],
-    };
-  }
-  const tree = fromMarkdown(markdown);
+  const binary = binaryDiagnostic(markdown, source, basename(source, extname(source)));
+  if (binary) return binary;
+  const tree = fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
   const heading = tree.children.find((node) => node.type === 'heading');
   const paragraph = tree.children.find((node) => node.type === 'paragraph');
   const title = (heading && toString(heading).trim()) || basename(source, extname(source));
-  const summary = (paragraph && toString(paragraph).trim().replace(/\s+/g, ' ').slice(0, 150)) || title;
+  const summary = summarize(paragraph ? toString(paragraph) : '', title);
   const references: Reference[] = [];
   const diagnostics: Diagnostic[] = [];
   const definitions = new Map<string, string>();
@@ -47,6 +42,7 @@ export async function readMarkdown(bytes: Uint8Array, file: string): Promise<Con
         node.type !== 'link' && node.type !== 'linkReference') return;
     const reference = 'url' in node ? node.url : definitions.get(node.identifier);
     if (!reference || /^(?:https?:|mailto:|#)/i.test(reference)) return;
+    if (reference.startsWith(BASE_PATH + '/')) return;
     if (/^(?:[a-z][\w+.-]*:|[/\\])/i.test(reference)) {
       diagnostics.push({
         severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line,

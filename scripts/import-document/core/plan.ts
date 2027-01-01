@@ -29,6 +29,24 @@ export interface Conversion {
   diagnostics: Diagnostic[];
 }
 
+export function summarize(paragraph: string, title: string): string {
+  const text = paragraph.trim().replace(/\s+/g, ' ');
+  return text.match(/^.{1,150}/u)?.[0] || title;
+}
+
+export function binaryDiagnostic(text: string, source: string, title: string): Conversion | undefined {
+  const control = text.search(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/);
+  if (control === -1) return;
+  return {
+    markdown: '', title, summary: title, encoding: 'unknown', references: [],
+    diagnostics: [{
+      severity: 'error', code: 'BINARY_CONTENT', source,
+      line: text.slice(0, control).split(/\r\n?|\n/).length,
+      message: '文件包含二进制控制字符，请提供纯文本。',
+    }],
+  };
+}
+
 export interface PlanData {
   version: 1;
   source: string;
