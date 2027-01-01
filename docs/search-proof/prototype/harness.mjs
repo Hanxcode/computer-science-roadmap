@@ -1,11 +1,16 @@
 // 一次性验证原型的浏览器端查询适配层（非生产代码）。
 // 四个候选方案共用同一结果形状，便于并排比较。
-export const BASE = '/computer-science-roadmap/';
-export const PROOF = `${BASE}__search-proof/`;
+import { BASE, PROOF } from './config.js';
+import { createMiniSearchOptions } from './minisearch-options.mjs';
+import { stripMarkup } from './strip-markup.mjs';
+import { checkLink } from './link-check.mjs';
+
+export { checkLink };
 
 export const QUERIES = [
   'MySQL 索引',
   'Java 并发',
+  '并发',
   '缓存',
   '事务隔离级别',
   '廖雪峰',
@@ -17,18 +22,6 @@ export const QUERIES = [
   'Spring Boot',
   'Java 后端开发',
 ];
-
-function stripMarkup(html) {
-  return String(html ?? '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 export function normalizeLink(rawUrl) {
   let url = String(rawUrl ?? '').replace(/\/+/g, '/');
@@ -94,9 +87,8 @@ async function createPagefindAdapter(bundleDir, annotated) {
           type: annotated ? data.meta?.type ?? inferTypeFromUrl(url) : inferTypeFromUrl(url),
           title: data.meta?.title ?? stripMarkup(data.excerpt).slice(0, 40),
           url,
-          snippet: stripMarkup(data.excerpt),
+          snippet: data.plain_excerpt ?? stripMarkup(data.excerpt),
           score: Number(results[index].score ?? 0).toFixed(3),
-          metaFilters: Object.keys(data.filters ?? {}),
         };
       });
     },
@@ -108,30 +100,7 @@ async function createMiniSearchAdapter() {
     import(`${PROOF}minisearch/minisearch.js`),
     fetch(`${PROOF}minisearch/index.json`).then((res) => res.json()),
   ]);
-  const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' });
-  const options = {
-    fields: ['title', 'summary', 'tags', 'resourceType', 'body'],
-    storeFields: [
-      'id',
-      'typeKey',
-      'type',
-      'title',
-      'summary',
-      'tags',
-      'resourceType',
-      'difficulty',
-      'body',
-      'url',
-    ],
-    tokenize: (text) =>
-      [...segmenter.segment(String(text ?? ''))]
-        .filter((part) => part.isWordLike)
-        .map((part) => part.segment.toLowerCase()),
-    processTerm: (term) => term.toLowerCase(),
-    boost: { title: 8, summary: 4, tags: 3, resourceType: 3, body: 1 },
-    combineWith: 'AND',
-  };
-  const index = MiniSearch.loadJSON(JSON.stringify(response), options);
+  const index = MiniSearch.loadJSON(JSON.stringify(response), createMiniSearchOptions());
 
   return {
     async search(query) {

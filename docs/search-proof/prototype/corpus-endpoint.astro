@@ -1,0 +1,25 @@
+---
+// 一次性原型构建期端点：只通过 Astro Content Collections 读取已发布内容并导出语料。
+// 由 astro.corpus.config.mjs 注入，输出到 .cache/，不进入生产站点。
+import { writeFile, mkdir } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { getCollection } from 'astro:content';
+import { marked } from 'marked';
+
+import { loadValidatedContent } from '../../../src/lib/content.ts';
+import { buildCorpusFromContent } from './corpus-builder.mjs';
+import { stripMarkup } from './strip-markup.mjs';
+
+const entities = await loadValidatedContent();
+const points = await getCollection('points');
+const bodies = points.map((entry) => [
+  entry.data.id,
+  stripMarkup(marked.parse(entry.body ?? '', { async: false })),
+]);
+const corpus = buildCorpusFromContent(entities, bodies, import.meta.env.BASE_URL);
+
+const output = join(dirname(fileURLToPath(import.meta.url)), '.cache', 'corpus.json');
+await mkdir(dirname(output), { recursive: true });
+await writeFile(output, `${JSON.stringify(corpus, null, 2)}\n`, 'utf8');
+---

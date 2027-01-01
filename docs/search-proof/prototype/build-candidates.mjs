@@ -1,4 +1,5 @@
 // 一次性验证原型：在构建期为四个候选方案生成静态索引。
+// 语料来自 Astro Content Collections 构建的 .cache/corpus.json；
 // 生成物只写入 .cache/site/__search-proof/，绝不进入生产 dist/。
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -6,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import * as pagefind from 'pagefind';
 import MiniSearch from 'minisearch';
 
-import { buildCorpus } from './corpus.mjs';
+import { createMiniSearchOptions } from './minisearch-options.mjs';
 
 const PROTOTYPE_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -14,12 +15,22 @@ const CACHE = join(PROTOTYPE_DIR, '.cache');
 const SITE = join(CACHE, 'site');
 const PROOF = join(SITE, '__search-proof');
 
+function escapeHtml(value) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 // 原型中演示生产接入所需的资源稳定锚点：资源库当前没有逐条锚点，
 // 多个资源共用 /resources/ URL 会让按 URL 去重的静态索引无法分别命中。
 async function annotateResourceAnchors(corpus) {
   const page = join(SITE, 'resources', 'index.html');
   const original = await readFile(page, 'utf8');
-  const titles = new Map(corpus.filter((r) => r.typeKey === 'resource').map((r) => [escapeHtml(r.title), r.id]));
+  const titles = new Map(
+    corpus.filter((record) => record.typeKey === 'resource').map((record) => [escapeHtml(record.title), record.id]),
+  );
   const annotated = original.replace(/<article\b[^>]*>[\s\S]*?<\/article>/g, (block) => {
     for (const [title, id] of titles) {
       if (block.includes(`>${title}</a>`)) {
@@ -31,23 +42,17 @@ async function annotateResourceAnchors(corpus) {
   await writeFile(page, annotated, 'utf8');
 }
 
-function escapeHtml(value) {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function recordHtml(record) {
   const parts = [
     `<html lang="zh-CN"><head><title>${escapeHtml(record.title)}</title></head><body>`,
-    `<main data-pagefind-body data-pagefind-filter="type:${escapeHtml(record.type)}"`,
-    record.difficulty ? ` data-pagefind-filter="difficulty:${escapeHtml(record.difficulty)}"` : '',
-    '>',
+    `<main data-pagefind-body data-pagefind-filter="type:${escapeHtml(record.type)}">`,
     `<h1 data-pagefind-weight="8" data-pagefind-meta="title, id:${escapeHtml(record.id)}">${escapeHtml(record.title)}</h1>`,
     `<p data-pagefind-weight="4">${escapeHtml(record.summary)}</p>`,
   ];
+  if (record.difficulty) {
+    // 每个元素只能有一个 data-pagefind-filter，难度过滤必须放在独立元素上。
+    parts.push(`<span data-pagefind-filter="difficulty:${escapeHtml(record.difficulty)}"></span>`);
+  }
   if (record.tags.length > 0) {
     parts.push(`<p data-pagefind-weight="3">${escapeHtml(record.tags.join(' '))}</p>`);
   }
@@ -61,17 +66,15 @@ function recordHtml(record) {
   return parts.join('');
 }
 
-function relativeUrl(url) {
-  return url.replace(/^\/computer-science-roadmap\//, '');
-}
-
 async function writeBundle(index, outputPath) {
   await index.writeFiles({ outputPath });
   await pagefind.close();
 }
 
-export async function buildCandidates() {
-  const corpus = await buildCorpus();
+export async function buildCandidates(basePath) {
+  const base = `${basePath}/`;
+  const corpus = JSON.parse(await readFile(join(CACHE, 'corpus.json'), 'utf8'));
+  const relativeUrl = (url) => url.replace(base, '');
 
   await rm(SITE, { recursive: true, force: true });
   await mkdir(PROOF, { recursive: true });
@@ -90,9 +93,10 @@ export async function buildCandidates() {
     includeCharacters: '+._',
   });
   for (const record of corpus) {
-    const url = record.typeKey === 'resource'
-      ? `resources/#resource-${record.id.slice('resource:'.length)}`
-      : relativeUrl(record.url);
+    const url =
+      record.typeKey === 'resource'
+        ? `resources/#resource-${record.id.slice('resource:'.length)}`
+        : relativeUrl(record.url);
     const { errors } = await entityIndex.index.addHTMLFile({
       url,
       content: recordHtml(record),
@@ -102,31 +106,7 @@ export async function buildCandidates() {
   await writeBundle(entityIndex.index, join(PROOF, 'pagefind-entities'));
 
   // 方案 C：MiniSearch + Intl.Segmenter 中文分词，构建期序列化索引。
-  const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' });
-  const tokenize = (text) =>
-    [...segmenter.segment(String(text ?? ''))]
-      .filter((part) => part.isWordLike)
-      .map((part) => part.segment.toLowerCase());
-
-  const miniSearch = new MiniSearch({
-    fields: ['title', 'summary', 'tags', 'resourceType', 'body'],
-    storeFields: [
-      'id',
-      'typeKey',
-      'type',
-      'title',
-      'summary',
-      'tags',
-      'resourceType',
-      'difficulty',
-      'body',
-      'url',
-    ],
-    tokenize,
-    processTerm: (term) => term.toLowerCase(),
-    boost: { title: 8, summary: 4, tags: 3, resourceType: 3, body: 1 },
-    combineWith: 'AND',
-  });
+  const miniSearch = new MiniSearch(createMiniSearchOptions());
   miniSearch.addAll(
     corpus.map((record) => ({
       id: record.id,
@@ -134,7 +114,6 @@ export async function buildCandidates() {
       typeKey: record.typeKey,
       type: record.type,
       difficulty: record.difficulty,
-      tagsArray: record.tags,
       url: record.url,
     })),
   );
@@ -174,15 +153,22 @@ export async function buildCandidates() {
     join(PROOF, 'fuse', 'fuse.mjs'),
   );
 
-  // 一次性交互原型页面与脚本，随站点副本只在本地验证时提供。
-  await cp(join(PROTOTYPE_DIR, 'harness.html'), join(PROOF, 'index.html'));
-  await cp(join(PROTOTYPE_DIR, 'harness.mjs'), join(PROOF, 'harness.mjs'));
+  // 一次性交互原型页面、配置与共享脚本，随站点副本只在本地验证时提供。
+  await writeFile(
+    join(PROOF, 'config.js'),
+    `export const BASE = ${JSON.stringify(base)};\nexport const PROOF = BASE + '__search-proof/';\n`,
+    'utf8',
+  );
+  for (const file of [
+    'harness.html',
+    'harness.mjs',
+    'minisearch-options.mjs',
+    'strip-markup.mjs',
+    'link-check.mjs',
+  ]) {
+    await cp(join(PROTOTYPE_DIR, file), join(PROOF, file === 'harness.html' ? 'index.html' : file));
+  }
   await writeFile(join(PROOF, 'corpus.json'), JSON.stringify(corpus), 'utf8');
 
   return { corpus, site: SITE, proof: PROOF };
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { corpus, proof } = await buildCandidates();
-  process.stdout.write(`Built prototype indexes for ${corpus.length} entities in ${proof}\n`);
 }

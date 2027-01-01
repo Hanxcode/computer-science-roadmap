@@ -1,5 +1,6 @@
 // 一次性验证原型的重复执行入口：构建生产站点、生成候选索引、在子路径浏览器中查询并留存证据。
 // 仅使用本地临时副本，不修改生产 dist/，不向生产站点引入搜索库。
+import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -9,12 +10,14 @@ import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
 
 import { buildCandidates } from './build-candidates.mjs';
+import { checkLink } from './link-check.mjs';
 import { BASE_PATH } from '../../../site.config.mjs';
 
 const PROTOTYPE_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const EVIDENCE = join(PROTOTYPE_DIR, 'evidence');
 const CANDIDATES = ['pagefind-plain', 'pagefind-entities', 'minisearch', 'fuse'];
+const ASSERTED_CANDIDATES = ['pagefind-entities', 'minisearch', 'fuse'];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -105,8 +108,6 @@ function rankOf(hits, entityId) {
   return index < 0 ? null : index + 1;
 }
 
-const COMPARABLE_CANDIDATES = ['pagefind-entities', 'minisearch', 'fuse'];
-
 function assertEvidence(runs, candidate) {
   const failures = [];
   const byQuery = new Map(runs.map((run) => [run.query, run.hits]));
@@ -120,20 +121,19 @@ function assertEvidence(runs, candidate) {
   if (!mysqlHits[0]?.title.includes('MySQL') || !mysqlHits[0]?.title.includes('索引')) {
     failures.push(`${candidate}: "MySQL 索引" should rank a title match first`);
   }
-  const sqlBasicsRank = rankOf(mysqlHits, 'point:sql-basics');
-  const mysqlPointRank = rankOf(mysqlHits, 'point:mysql-indexes');
-  if (sqlBasicsRank !== null && mysqlPointRank !== null && sqlBasicsRank <= mysqlPointRank) {
-    failures.push(`${candidate}: body-only point:sql-basics should rank below title match`);
-  }
 
-  const concurrencyHits = byQuery.get('Java 并发') ?? [];
-  if (!concurrencyHits[0]?.title.includes('Java') || !concurrencyHits[0]?.title.includes('并发')) {
-    failures.push(`${candidate}: "Java 并发" should rank a title match first`);
-  }
-  const collectionsRank = rankOf(concurrencyHits, 'point:collections-generics');
-  const javaConcurrencyRank = rankOf(concurrencyHits, 'point:java-concurrency');
-  if (collectionsRank !== null && javaConcurrencyRank !== null && collectionsRank <= javaConcurrencyRank) {
+  // 「并发」查询下，point:collections-generics 仅在正文中提到并发（标题为「集合与泛型」），
+  // 必须出现在结果中且排在标题命中的知识点之后，避免标题优先断言空转。
+  const concurrencyHits = byQuery.get('并发') ?? [];
+  const bodyOnlyRank = rankOf(concurrencyHits, 'point:collections-generics');
+  const titleRank = rankOf(concurrencyHits, 'point:java-concurrency');
+  if (bodyOnlyRank === null) {
+    failures.push(`${candidate}: body-only control point:collections-generics should appear for "并发"`);
+  } else if (titleRank !== null && bodyOnlyRank <= titleRank) {
     failures.push(`${candidate}: body-only point:collections-generics should rank below title match`);
+  }
+  if (!concurrencyHits[0]?.title.includes('并发')) {
+    failures.push(`${candidate}: "并发" should rank a title match first`);
   }
 
   const bodySnippet = (byQuery.get('联合索引') ?? []).find((hit) => hit.id === 'point:mysql-indexes');
@@ -154,14 +154,26 @@ async function main() {
     throw new Error('Production dist/ is missing; run npm run build first.');
   }
 
-  const { corpus, proof } = await buildCandidates();
+  // 通过 Astro Content Collections 生成语料（ADR-0002），输出仅写入原型 .cache/。
+  execFileSync(
+    process.execPath,
+    [
+      join(ROOT, 'node_modules/astro/bin/astro.mjs'),
+      'build',
+      '--config',
+      relative(ROOT, join(PROTOTYPE_DIR, 'astro.corpus.config.mjs')).replace(/\\/g, '/'),
+    ],
+    { cwd: ROOT, stdio: 'pipe' },
+  );
+
+  const { corpus, proof } = await buildCandidates(BASE_PATH);
   const sizes = {};
   for (const key of CANDIDATES) {
     sizes[key] = await measureCandidate(proof, key);
   }
   await writeFile(
     join(proof, 'manifest.json'),
-    JSON.stringify({ base: `${BASE_PATH}/`, queries: [], candidates: sizes }, null, 2),
+    JSON.stringify({ base: `${BASE_PATH}/`, candidates: sizes }, null, 2),
     'utf8',
   );
 
@@ -192,27 +204,15 @@ async function main() {
       }
     }
 
+    const filters = await page.evaluate(async ({ base }) => {
+      const Pagefind = await import(`${base}__search-proof/pagefind-entities/pagefind.js`);
+      Pagefind.options({ baseUrl: base });
+      await Pagefind.init();
+      return Pagefind.filters();
+    }, { base: `${BASE_PATH}/` });
+
     // 通过浏览器在 /computer-science-roadmap/ 子路径下校验所有结果链接和模块锚点。
-    const linkChecks = await page.evaluate(async (urls) => {
-      return Promise.all(
-        urls.map(async (url) => {
-          const [path, fragment] = url.split('#');
-          try {
-            const response = await fetch(path);
-            if (!response.ok) return { url, ok: false, reason: `HTTP ${response.status}` };
-            if (fragment) {
-              const html = await response.text();
-              if (!html.includes(`id="${fragment}"`)) {
-                return { url, ok: false, reason: `missing #${fragment}` };
-              }
-            }
-            return { url, ok: true, reason: '' };
-          } catch (error) {
-            return { url, ok: false, reason: String(error) };
-          }
-        }),
-      );
-    }, [...linkMap.keys()]);
+    const linkChecks = await Promise.all([...linkMap.keys()].map((url) => checkLink(url, origin)));
 
     const counts = {};
     for (const record of corpus) counts[record.typeKey] = (counts[record.typeKey] ?? 0) + 1;
@@ -224,7 +224,15 @@ async function main() {
         failures.push(`Result link outside base path: ${check.url}`);
       }
     }
-    for (const candidate of COMPARABLE_CANDIDATES) {
+    for (const requiredType of ['学习路径', '学习阶段', '知识模块', '知识点', '学习资源']) {
+      if (!filters.type?.[requiredType]) failures.push(`Pagefind type filter missing: ${requiredType}`);
+    }
+    for (const requiredDifficulty of ['入门', '进阶', '高级']) {
+      if (!filters.difficulty?.[requiredDifficulty]) {
+        failures.push(`Pagefind difficulty filter missing: ${requiredDifficulty}`);
+      }
+    }
+    for (const candidate of ASSERTED_CANDIDATES) {
       failures.push(
         ...assertEvidence(
           runs.filter((run) => run.candidate === candidate),
@@ -239,6 +247,7 @@ async function main() {
       corpusCounts: counts,
       queries,
       sizes,
+      filters,
       runs,
       linkChecks,
       failures,
@@ -253,6 +262,7 @@ async function main() {
 
   console.log(`Corpus: ${evidence.corpusCount} entities (${JSON.stringify(evidence.corpusCounts)})`);
   console.log(`Verified ${evidence.linkChecks.length} distinct result links under ${BASE_PATH}/`);
+  console.log(`Pagefind filters: ${Object.keys(evidence.filters).join(', ')}`);
   for (const [key, size] of Object.entries(evidence.sizes)) {
     console.log(
       `${key}: total=${size.totalBytes}B browser=${size.browserBytes}B gzip=${size.browserGzipBytes}B`,

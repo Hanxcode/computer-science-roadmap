@@ -4,15 +4,15 @@
   "type": "module",
   "description": "一次性静态中文搜索验证原型（非生产站点依赖）",
   "scripts": {
-    "proof": "node run.mjs"
+    "proof": "node verify.mjs"
+  },
+  "dependencies": {
+    "computer-science-roadmap": "file:../../.."
   },
   "devDependencies": {
     "fuse.js": "^7.5.0",
     "marked": "^17.0.0",
     "minisearch": "^7.3.0",
     "pagefind": "^1.6.0"
-  },
-  "dependencies": {
-    "computer-science-roadmap": "file:../../.."
   }
 }

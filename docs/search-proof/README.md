@@ -2,15 +2,15 @@
 
 **验证问题：** 在真实中文已发布内容和 GitHub Pages `/computer-science-roadmap/` 子路径下，哪一种静态搜索方案能同时满足构建期生成索引、浏览器内查询、五类可搜索实体、中文匹配、标题优先排序、结果摘要、合理索引体积与静态部署约束？
 
-**结论：选定 Pagefind（构建期通过 Node API 按实体生成虚拟 HTML 记录并按字段加权，浏览器端调用 Pagefind core API 查询）。** MiniSearch + `Intl.Segmenter` 作为备选；Fuse.js 与未标注的 Pagefind 原样 HTML 索引不满足验收要求。
+**结论：选定 Pagefind（构建期通过 Node API 按实体生成虚拟 HTML 记录并按字段加权，浏览器端调用 Pagefind core API 查询）。** MiniSearch + `Intl.Segmenter` 作为备选；Fuse.js 与未标注的 Pagefind 原样 HTML 索引不满足验收要求。决定同时记录在 [ADR-0006](../adr/0006-static-chinese-search-approach.md)。
 
-本目录是 Ticket 07 的一次性验证原型与证据：原型依赖只在 `prototype/package.json` 中声明，不进入根 `package.json`、生产构建或 `dist/`；原型页面只在本地 `.cache/site/__search-proof/` 副本中提供。
+本目录是 Ticket 07 的一次性验证原型与证据：原型依赖只在 `prototype/package.json` 中声明（含指向根目录的本地依赖，仅用于复用 Content Collections），不进入生产站点依赖、`src/` 或 `dist/`；原型页面只在本地 `.cache/site/__search-proof/` 副本中提供。
 
 ## 语料与查询
 
-构建期原型从权威 Content Collections 读取并通过共享 `validateContent` 校验，使用 `GLOSSARY.md` 的五类实体术语，共 **50** 条真实中文已发布内容（学习路径 1、学习阶段 3、知识模块 6、知识点 18、学习资源 22）。内部 ID 与外部 URL 不参与全文匹配，符合规格的搜索字段决定。
+原型通过一次性 Astro 构建端点（`prototype/astro.corpus.config.mjs` + `prototype/corpus-endpoint.astro`）调用共享 `loadValidatedContent()` 与 `getCollection('points')`，遵循 ADR-0002「以 Content Collections 作为权威内容入口」，不直接解析内容文件，构建产物只写入 `.cache/`。语料覆盖 `GLOSSARY.md` 中 **50** 条真实中文已发布内容（学习路径 1、学习阶段 3、知识模块 6、知识点 18、学习资源 22）；内部 ID 与外部 URL 不参与全文匹配，符合规格的搜索字段决定。
 
-12 条代表性中文查询：`MySQL 索引`、`Java 并发`、`缓存`、`事务隔离级别`、`廖雪峰`、`面向对象`、`持续交付`、`异常处理`、`联合索引`、`接口设计`、`Spring Boot`、`Java 后端开发`。
+13 条代表性中文查询：`MySQL 索引`、`Java 并发`、`并发`、`缓存`、`事务隔离级别`、`廖雪峰`、`面向对象`、`持续交付`、`异常处理`、`联合索引`、`接口设计`、`Spring Boot`、`Java 后端开发`。
 
 ## 候选方案与实测对比
 
@@ -18,10 +18,10 @@
 | --- | --- | --- | --- | --- |
 | 构建时索引生成 | CLI/Node 直接索引 `dist/` 的 26 个页面，零标注 | Node API `addHTMLFile` 按 50 条实体生成虚拟 HTML，标题权重 8、简介 4、标签/资源类型 3、正文 1，并带 `type`/`difficulty` 过滤元数据 | Node 端 `Intl.Segmenter('zh-CN')` 分词后序列化倒排索引 `index.json` | Node 端导出 50 条文档清单 `documents.json` |
 | 浏览器查询 | 加载 wasm 索引与 worker，core API | 同左，core API + filters | 纯 JS 加载 `index.json`，自行维护排序与过滤 | 纯 JS 全量扫描文档做模糊匹配 |
-| 中文匹配 | 中文分词可用，但导入页正文形成噪声；`廖雪峰` 首位是阶段页而非资源 | 中文专有名词与中英混排均命中：`廖雪峰` → `resource:liaoxuefeng-java`，`联合索引` → 知识点与资源摘要 | 分词可控，中文/中英混排均命中；`Java 并发` 阶段目标排在知识点前 | 子串模糊匹配，缺少中文词边界；`Java 后端开发` 时低分噪声条目仍入选 |
-| 标题优先与摘要 | 无字段权重；摘要混杂导航与资源汇总，标题优先仅偶然成立 | 标题加权生效：`MySQL 索引` 首位 `point:mysql-indexes`，正文偶现 `point:sql-basics` 排在之后；自带高亮摘要 | 字段加权生效，需自写摘要截取；`MySQL 索引` 标题首位，正文偶现条目排后 | 权重可配，但需自写摘要；`MySQL 索引` 标题首位成立 |
+| 中文匹配 | 中文分词可用，但导入页正文形成噪声；`廖雪峰` 首位是阶段页而非资源 | 中文专有名词与中英混排均命中：`廖雪峰` → `resource:liaoxuefeng-java`，`联合索引` → 知识点与资源摘要 | 分词可控，中文/中英混排均命中 | 子串模糊匹配，缺少中文词边界；`Java 后端开发` 时低分噪声条目仍入选 |
+| 标题优先与摘要 | 无字段权重；摘要混杂导航与资源汇总，标题优先仅偶然成立 | 标题加权生效：`MySQL 索引` 首位 `point:mysql-indexes`；`并发` 查询中仅在正文提到并发的 `point:collections-generics` 排在标题命中之后；自带高亮摘要 | 字段加权生效，需自写摘要截取；标题优先断言通过 | 权重可配，但需自写摘要；标题优先断言通过 |
 | 五类实体覆盖 | 缺独立知识模块结果，资源汇总到 `/resources/` 单页 | 五类全部覆盖，知识模块进入 `#module-*` 稳定锚点，资源进入 `#resource-*` 锚点 | 五类全部覆盖（独立文档 + 字段） | 五类全部覆盖（独立文档 + 字段） |
-| 索引体积（当前语料） | 总 674,056 B；浏览器必需 238,729 B（gzip 175,095 B） | 总 643,596 B；浏览器必需 208,269 B（gzip 145,183 B） | 168,159 B（gzip 42,987 B） | 86,411 B（gzip 25,417 B） |
+| 索引体积（当前语料） | 总 674,056 B；浏览器必需 238,729 B（gzip 175,095 B） | 总 644,053 B；浏览器必需 208,726 B（gzip 145,658 B） | 168,159 B（gzip 42,987 B） | 86,411 B（gzip 25,417 B） |
 | 静态部署约束 | 需 wasm/worker；bundle 放在 `__search-proof/` 时必须显式 `baseUrl` | 同左；按 URL 去重，要求每个资源有独立锚点；可分块索引随内容增长 | 单文件 JSON 随语料线性增长；无 wasm；无内置 filters | 全量文档常驻浏览器；无中文分词与结构化筛选 |
 
 体积口径：`浏览器必需` 排除 Pagefind 自带的 UI 组件包（`pagefind-ui*`、`pagefind-component-ui*`、`pagefind-modular-ui*`、`pagefind-highlight.js`），只计 core JS、worker、wasm、meta、index 与 fragment；gzip 为逐文件压缩之和，反映静态托管传输量级。
@@ -31,13 +31,13 @@
 完整逐查询、逐候选结果保存在 [`evidence/results.json`](evidence/results.json)，由 `npm run proof:search` 自动生成。核心可重复断言：
 
 - **五类实体与子路径链接：** B/C/D 均覆盖五类实体；共验证 **43** 个去重结果链接（含 18 个带 `#module-*` / `#resource-*` 锚点的链接）全部以 `/computer-science-roadmap/` 开头、HTTP 200 且锚点 `id` 存在。
-- **标题优先：** `MySQL 索引` 在 B/C/D 中首位都是 `point:mysql-indexes`（`MySQL 索引与查询优化`），仅在正文提到索引的 `point:sql-basics` 排在之后；`Java 并发` 首位为标题命中的 `Java 并发官方教程` / `Java 并发与线程池`，正文偶现的 `point:collections-generics` 排在之后。
+- **标题优先：** `MySQL 索引` 在 B/C/D 中首位都是 `point:mysql-indexes`（`MySQL 索引与查询优化`）；`并发` 查询中标题为「集合与泛型」、仅在正文提到并发的 `point:collections-generics` 明确出现在结果中，并排在标题命中的 `point:java-concurrency` 之后（B/C/D 均通过）。
 - **中文匹配与摘要：** `廖雪峰` 命中 `resource:liaoxuefeng-java`，`联合索引` 命中 `point:mysql-indexes` 与 `resource:mysql-indexes` 并返回包含关键词的摘要；例如 `MySQL 索引` 在 B 中的摘要为「MySQL 索引与查询优化. 理解 B+ 树索引、联合索引最左前缀与执行计划，定位并优化慢查询。」
-- **过滤元数据：** B 的 `data.filters` 已返回 `type`（如 `学习资源`）及知识点 `difficulty`，可直接支撑 Ticket 09 的内容类型、路径类型与难度筛选（路径类型需在构建期补充派生字段）。
+- **过滤元数据：** B 的 `Pagefind.filters()` 实测返回 `type`（学习路径 1、学习阶段 3、知识模块 6、知识点 18、学习资源 22）与 `difficulty`（入门 7、进阶 10、高级 1），可支撑 Ticket 09 的内容类型与难度筛选；路径类型需在构建期补充派生字段。
 
 ## 选定理由与取舍
 
-选择 **B（Pagefind 实体记录）**：它是唯一在静态站点语境下同时提供成熟中文分词、加权标题排序、高亮摘要、结构化 filters 与分块索引的方案，浏览器查询无需在线 API；当前语料 gzip 传输约 145 KB，分块结构比单文件 JSON 更适合后续内容扩充。A 证明「零标注直接索引 HTML」不能覆盖五类实体且噪声明显；C 体积最小、控制力最强，但要自行维护分词、摘要与筛选逻辑，作为 wasm/部署受限时的备选；D 缺少中文词边界与索引结构，不适合作为首版。
+选择 **B（Pagefind 实体记录）**：它是唯一在静态站点语境下同时提供成熟中文分词、加权标题排序、高亮摘要、结构化 filters 与分块索引的方案，浏览器查询无需在线 API；当前语料 gzip 传输约 146 KB，分块结构比单文件 JSON 更适合后续内容扩充。A 证明「零标注直接索引 HTML」不能覆盖五类实体且噪声明显；C 体积最小、控制力最强，但要自行维护分词、摘要与筛选逻辑，作为 wasm/部署受限时的备选；D 缺少中文词边界与索引结构，不适合作为首版。
 
 Ticket 08 接入时需要承担的具体约束（原型已逐项验证）：
 
@@ -52,4 +52,4 @@ Ticket 08 接入时需要承担的具体约束（原型已逐项验证）：
 npm run proof:search
 ```
 
-该命令会先安装原型隔离目录中的依赖，再构建候选索引，在 `http://127.0.0.1:<port>/computer-science-roadmap/` 上用 Playwright 驱动真实浏览器查询四个候选方案、验证链接并覆盖 `evidence/results.json`。`prototype/harness.html` 也可作为一次性交互页面手动点击查询并查看状态；运行产生的 `.cache/` 与 `node_modules/` 不纳入版本控制。
+该命令会先安装原型隔离目录中的依赖，再通过 Astro Content Collections 导出语料、生成四个候选索引，在 `http://127.0.0.1:<port>/computer-science-roadmap/` 上用 Playwright 驱动真实浏览器查询、验证链接与过滤元数据并覆盖 `evidence/results.json`。`prototype/harness.html` 也可作为一次性交互页面手动点击查询并查看状态；运行产生的 `.cache/` 与 `node_modules/` 不纳入版本控制。

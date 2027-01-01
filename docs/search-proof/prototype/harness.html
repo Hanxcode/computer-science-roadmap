@@ -64,7 +64,7 @@
     </main>
 
     <script type="module">
-      import { QUERIES, createAdapters, normalizeLink } from './harness.mjs';
+      import { QUERIES, createAdapters, normalizeLink, checkLink } from './harness.mjs';
 
       const { adapters, manifest } = await createAdapters();
       window.__searchProof = { adapters, manifest, QUERIES };
@@ -125,20 +125,9 @@
       document.getElementById('verify-links').addEventListener('click', async () => {
         const nodes = stateResults.querySelectorAll('[data-link]');
         for (const node of nodes) {
-          const url = normalizeLink(node.dataset.link);
-          const [path, fragment] = url.split('#');
           const status = node.querySelector('.link-state');
-          try {
-            const response = await fetch(path);
-            let ok = response.ok;
-            if (ok && fragment) {
-              const html = await response.text();
-              ok = html.includes(`id="${fragment}"`);
-            }
-            status.textContent = ok ? '✓ 子路径链接有效' : '✗ 链接无效';
-          } catch {
-            status.textContent = '✗ 请求失败';
-          }
+          const result = await checkLink(normalizeLink(node.dataset.link));
+          status.textContent = result.ok ? '✓ 子路径链接有效' : `✗ ${result.reason}`;
         }
       });
 
