@@ -41,7 +41,7 @@ test('a serializable frozen plan previews Chinese Markdown without changing the 
   assert.equal(await readFile(file, 'utf8'), markdown);
 });
 
-test('relative references have source lines and missing images warn without rewriting Markdown', async (t) => {
+test('relative references retain source lines and missing images warn alongside private images', async (t) => {
   const workspace = await tempDirectory(t);
   const file = join(workspace, '图文.md');
   const body = [
@@ -50,9 +50,10 @@ test('relative references have source lines and missing images warn without rewr
     '![远程图](https://example.org/logo.png)',
   ].join('\n');
   await writeFile(file, body);
-  await writeFile(join(workspace, '图.png'), '本地图片样例');
+  await writeFile(join(workspace, '图.png'), Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
   const plan = await previewImport(file, { workspace });
-  assert.equal(plan.markdown, body);
+  assert.ok(plan.markdown.includes('示例') && !plan.markdown.includes('./图.png'));
   assert.equal(plan.status, 'warning');
   assert.equal(plan.fidelity, 'degraded');
   assert.deepEqual(plan.references, [
@@ -61,6 +62,7 @@ test('relative references have source lines and missing images warn without rewr
   ]);
   assert.deepEqual(plan.diagnostics.map(({ source, line, code }) => ({ source, line, code })), [
     { source: '图文.md', line: 4, code: 'REFERENCE_MISSING' },
+    { source: '图文.md', line: 3, code: 'ATTACHMENT_PRIVATE' },
   ]);
   assert.ok(!JSON.stringify(plan).includes(workspace));
 });

@@ -5,4 +5,5 @@ export const collectionSources = {
   points: { pattern: '*.md', base: 'src/content/points' },
   placements: { pattern: '*.json', base: 'src/content/placements' },
   resources: { pattern: '*.json', base: 'src/content/resources' },
+  attachments: { pattern: '*.json', base: 'src/content/attachments' },
 } as const;

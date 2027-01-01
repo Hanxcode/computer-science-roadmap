@@ -4,16 +4,32 @@ import { join, posix } from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { collectionSources } from '../../../src/content/sources.ts';
 import { validateContent, type ContentSnapshot, type RawContentEntry } from '../../../src/lib/content-integrity.ts';
-import { digest, type Baseline, type PlanData } from './plan.ts';
+import { digest, type Baseline, type PlanData, type PlannedAttachment } from './plan.ts';
 
 export function newPointPath(slug: string) {
   return `${collectionSources.points.base}/${slug}.md`;
 }
 
-export function checkPoints(snapshot: ContentSnapshot, plans: Pick<PlanData, 'draft' | 'target' | 'overwrite'>[]) {
+export function attachmentEntry({ id, path, filename, mimeType, size }: PlannedAttachment) {
+  const source = `${collectionSources.attachments.base}/${id.slice('attachment:'.length)}.json`;
+  return { source, data: { id, path, filename, mimeType, size } };
+}
+
+export function checkPoints(
+  snapshot: ContentSnapshot,
+  plans: Pick<PlanData, 'draft' | 'target' | 'overwrite' | 'attachments'>[],
+) {
   const replaced = new Set(plans.filter((plan) => plan.overwrite).map((plan) => plan.target));
+  const attachments = [...(snapshot.attachments ?? [])];
+  for (const plan of plans) {
+    for (const file of plan.attachments.filter((item) => item.approved)) {
+      const entry = attachmentEntry(file);
+      if (!attachments.some((existing) => existing.source === entry.source)) attachments.push(entry);
+    }
+  }
   return validateContent({
     ...snapshot,
+    attachments,
     points: [
       ...snapshot.points.filter((entry) => !replaced.has(entry.source)),
       ...plans.map((plan) => ({ source: plan.target, data: plan.draft })),
@@ -72,9 +88,10 @@ export async function readWorkspace(workspace: string) {
       }
     }));
   }
-  const [paths, stages, modules, points, placements, resources] = await Promise.all([
+  const [paths, stages, modules, points, placements, resources, attachments] = await Promise.all([
     readCollection('paths'), readCollection('stages'), readCollection('modules'),
     readCollection('points'), readCollection('placements'), readCollection('resources'),
+    readCollection('attachments'),
   ]);
-  return { paths, stages, modules, points, placements, resources };
+  return { paths, stages, modules, points, placements, resources, attachments };
 }

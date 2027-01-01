@@ -144,3 +144,24 @@ test('CLI previews an explicit overwrite and publishes the original only after c
   assert.match(await readFile(point, 'utf8'), /# 事务隔离\n\n避免脏读。/);
   assert.equal(await readFile(join(workspace, 'public/attachments/originals/tx.txt'), 'utf8'), body);
 });
+
+test('CLI keeps publication separate from original retention and accepts individual attachment IDs', async (t) => {
+  const workspace = await mkdtemp(join(tmpdir(), 'roadmap-cli-'));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const file = join(workspace, '笔记.md');
+  await writeFile(file, '# 查询\n\n[第一份](a.txt) 和 [第二份](b.txt)');
+  await writeFile(join(workspace, 'a.txt'), '第一份内容');
+  await writeFile(join(workspace, 'b.txt'), '第二份内容');
+  const args = ['preview', file, '--workspace', workspace];
+  const privateResult = runCli(...args);
+  assert.equal(privateResult.status, 1, privateResult.stderr);
+  const draft: ImportPlan = JSON.parse(privateResult.stdout);
+  const flags = draft.attachments.flatMap(({ id }) => ['--publish-attachment', id]);
+  const published = runCli(...args, ...flags);
+  assert.equal(published.status, 0, published.stderr);
+  const approved: ImportPlan = JSON.parse(published.stdout);
+  assert.deepEqual(approved.draft.attachmentIds, draft.attachments.map(({ id }) => id));
+  assert.equal(approved.original.visibility, 'local');
+  assert.equal(approved.baseline.length, 5);
+  assert.deepEqual((await readdir(workspace)).sort(), ['a.txt', 'b.txt', '笔记.md']);
+});

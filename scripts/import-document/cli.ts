@@ -13,6 +13,7 @@ preview 只读预览单个 Markdown 或 TXT 文件，将导入计划以 JSON 输
   --original local  仅在本机留存原始文件（默认）。
   --original repository  批准将原始文件存入公开仓库。
   --original public  批准将原始文件作为网站公开附件。
+  --publish-attachment <attachment:ID>  批准公开指定附件，可多次使用。
 
 apply 从文件或标准输入（-）读取计划。核对计划后用其 integrity 值确认写入，或用 --skip 跳过。
 退出码：0 就绪、已写入或已跳过，1 预览有警告，2 已阻断、参数错误或应用失败。`;
@@ -37,6 +38,7 @@ try {
       difficulty: { type: 'string' },
       overwrite: { type: 'boolean' },
       original: { type: 'string' },
+      'publish-attachment': { type: 'string', multiple: true },
       confirm: { type: 'string' },
       skip: { type: 'boolean' },
     },
@@ -44,7 +46,7 @@ try {
   const seen = new Set<string>();
   for (const token of tokens) {
     if (token.kind !== 'option') continue;
-    if (seen.has(token.name)) throw new Error(`--${token.name} 只能指定一次。`);
+    if (token.name !== 'publish-attachment' && seen.has(token.name)) throw new Error(`--${token.name} 只能指定一次。`);
     seen.add(token.name);
   }
   const [command, file] = positionals;
@@ -64,7 +66,7 @@ try {
   } else if (command !== 'preview' || confirm !== undefined || skip) {
     throw new Error(help);
   } else {
-    const { difficulty, original } = options;
+    const { difficulty, original, 'publish-attachment': publishAttachments, ...metadata } = options;
     const level = DIFFICULTIES.find((value) => value === difficulty);
     if (difficulty !== undefined && !level) {
       throw new Error(`--difficulty 请选择${DIFFICULTIES.join('、')}。`);
@@ -76,7 +78,7 @@ try {
       throw new Error('--overwrite 需要用 --id 指定已有知识点。');
     }
     const { previewImport } = await import('./core/preview.ts');
-    const plan = await previewImport(file, { ...options, workspace, difficulty: level, original });
+    const plan = await previewImport(file, { ...metadata, workspace, difficulty: level, original, publishAttachments });
     console.log(JSON.stringify(plan, null, 2));
     process.exitCode = { ready: 0, warning: 1, blocked: 2 }[plan.status];
   }

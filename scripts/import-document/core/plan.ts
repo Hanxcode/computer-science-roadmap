@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
-import type { KnowledgePointData } from '../../../src/content/schemas.ts';
+import type { AttachmentData, KnowledgePointData } from '../../../src/content/schemas.ts';
 
 export interface Diagnostic {
   severity: 'warning' | 'error';
@@ -19,6 +19,11 @@ export interface Reference {
   reference: string;
   line: number;
   kind: 'image' | 'link';
+}
+
+export interface PlannedAttachment extends AttachmentData {
+  approved: boolean;
+  base64?: string;
 }
 
 export interface Conversion {
@@ -67,6 +72,7 @@ export interface PlanData {
   version: 1;
   workspaceId: string;
   overwrite: boolean;
+  attachments: PlannedAttachment[];
   original: Original;
   source: string;
   format: string;

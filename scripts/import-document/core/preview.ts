@@ -5,6 +5,7 @@ import { URL_SLUG_PATTERN } from '../../../src/lib/content-integrity.ts';
 import type { Difficulty } from '../../../src/lib/point-taxonomy.ts';
 import { readMarkdown } from '../readers/markdown.ts';
 import { readText } from '../readers/text.ts';
+import { attachmentFiles, prepareAttachments } from './attachments.ts';
 import {
   digest, originalPath, seal, type Baseline, type Conversion, type Diagnostic, type ImportPlan, type Original,
 } from './plan.ts';
@@ -14,6 +15,7 @@ export interface PreviewOptions {
   workspace?: string;
   overwrite?: boolean;
   original?: Original['visibility'];
+  publishAttachments?: readonly string[];
   id?: string;
   slug?: string;
   title?: string;
@@ -53,8 +55,12 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
   const extension = extname(source).slice(1).toLowerCase();
   const format = extension === 'md' ? 'markdown' : extension;
   const conversion = await convert(file, format);
-  const { markdown, encoding, references } = conversion;
-  const diagnostics: Diagnostic[] = [...conversion.diagnostics];
+  const { encoding, references } = conversion;
+  const prepared = format === 'markdown' || options.publishAttachments?.length
+    ? await prepareAttachments(file, conversion, options.publishAttachments ?? [])
+    : { markdown: conversion.markdown, diagnostics: [], attachments: [] };
+  const { markdown, attachments } = prepared;
+  const diagnostics: Diagnostic[] = [...conversion.diagnostics, ...prepared.diagnostics];
   const unsupported = diagnostics.some((diagnostic) => diagnostic.severity === 'error');
   const fidelity = unsupported ? 'unsupported' : diagnostics.length ? 'degraded' : 'preserved';
   const stem = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -69,6 +75,8 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
     related: [],
   };
   let target = newPointPath(slug);
+  const approved = attachments.filter((item) => item.approved);
+  if (approved.length) draft.attachmentIds = approved.map((item) => item.id);
   const baseline: Baseline[] = [];
   const conflicts: string[] = [];
   let identity = '';
@@ -98,7 +106,7 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
     for (const point of points) {
       if (point.data.id === draft.id || point.data.slug === draft.slug) conflicts.push(point.source);
     }
-    const checked = checkPoints(snapshot, [{ draft, target, overwrite }]);
+    const checked = checkPoints(snapshot, [{ draft, target, overwrite, attachments }]);
     for (const { code, message, source } of checked.diagnostics) {
       diagnostics.push({ severity: 'error', code, message, source });
     }
@@ -122,6 +130,15 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
           message: '原始文件目标已存在，请更换知识点 ID。' });
       }
     }
+    for (const { path, content } of attachmentFiles(approved)) {
+      const current = await baselineFor(workspace, path);
+      baseline.push(current);
+      if (current.digest && current.digest !== digest(content)) {
+        conflicts.push(path);
+        diagnostics.push({ severity: 'error', code: 'ATTACHMENT_CONFLICT', source: path,
+          message: '该附件或元数据的目标已存在且内容不同。' });
+      }
+    }
   } catch (error) {
     diagnostics.push({ severity: 'error', code: 'WORKSPACE_UNREADABLE', source,
       message: error instanceof Error ? error.message : '无法读取工作区。' });
@@ -129,6 +146,6 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
   return seal({
     version: 1, workspaceId: identity, overwrite, original,
     source, format, encoding, fidelity, draft, target, markdown,
-    baseline, references, conflicts, diagnostics,
+    baseline, references, attachments, conflicts, diagnostics,
   });
 }

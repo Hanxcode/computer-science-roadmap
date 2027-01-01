@@ -41,6 +41,16 @@ node scripts/import-document/cli.ts apply $plan --confirm '<integrity>'
 
 原件默认仅留在本机。预览时指定 `--original repository` 会批准将原件写入公开仓库的 `originals/`。指定 `--original public` 会批准将原件写入 `public/attachments/originals/` 供网站下载。这两种计划中都包含原件字节，请在本机保管计划文件。
 
+### Markdown 附件
+
+预览列出每个相对引用的原文行号和附件信息。默认仅保留图片说明和链接文字，文件留在原处。需要发布时，从 `attachments` 中复制对应的 `id`，为每项增加一次 `--publish-attachment` 后重新预览。核对改写后的链接，再用新计划的 `integrity` 确认。原件留存与附件公开分别选择。
+
+```sh
+npm run --silent import -- preview "../笔记/事务隔离.md" --slug transaction-isolation --publish-attachment "<附件 ID>"
+```
+
+支持 PNG、JPEG、GIF、WebP、PDF 和 UTF-8 编码的 TXT、CSV。已批准文件写入 `public/attachments/`，元数据写入 `src/content/attachments/`。缺失的相对引用需要先修正再应用。
+
 ## 验证
 
 ```sh

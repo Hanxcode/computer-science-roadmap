@@ -41,6 +41,14 @@ const knowledgePoint = {
   related: [],
 };
 
+const attachment = {
+  id: 'attachment:java-diagram',
+  filename: '运行 模型.png',
+  path: 'public/attachments/java-diagram.png',
+  mimeType: 'image/png',
+  size: 68,
+};
+
 const pathPlacement = {
   pathId: 'path:java-backend',
   stageId: 'stage:java-backend-foundations',
@@ -1010,6 +1018,129 @@ test('rejects related self-references, duplicates, and non-canonical declaration
         diagnostic.relatedId === 'point:both-ends-a',
     ),
   );
+});
+
+test('resolves attachment IDs to public metadata with the original filename', () => {
+  const result = validateContent({
+    paths: [],
+    stages: [],
+    modules: [],
+    points: [{
+      source: 'points/java-basics.md',
+      data: { ...knowledgePoint, attachmentIds: ['attachment:java-diagram'] },
+    }],
+    placements: [],
+    attachments: [{ source: 'attachments/java-diagram.json', data: attachment }],
+  });
+
+  assert.deepEqual(result.diagnostics, []);
+  assert.deepEqual(result.entities.attachments, [attachment]);
+  assert.deepEqual(result.entities.points[0].attachmentIds, ['attachment:java-diagram']);
+});
+
+test('reports invalid and duplicate attachment IDs across content collections', () => {
+  const result = validateContent({
+    paths: [],
+    stages: [],
+    modules: [],
+    points: [{ source: 'points/java-basics.md', data: knowledgePoint }],
+    placements: [],
+    attachments: [
+      { source: 'attachments/diagram.json', data: attachment },
+      { source: 'attachments/copy.json', data: { ...attachment, filename: '副本.png' } },
+      { source: 'attachments/cross.json', data: { ...attachment, id: knowledgePoint.id } },
+      { source: 'attachments/invalid.json', data: { ...attachment, id: 'attachment:Java_Basics' } },
+    ],
+  });
+
+  assert.equal(result.ok, false);
+  for (const [code, source, entityId] of [
+    ['ID_DUPLICATE', 'attachments/copy.json', attachment.id],
+    ['ID_DUPLICATE', 'attachments/cross.json', knowledgePoint.id],
+    ['ID_INVALID', 'attachments/cross.json', knowledgePoint.id],
+    ['ID_INVALID', 'attachments/invalid.json', 'attachment:Java_Basics'],
+  ]) {
+    assert.ok(
+      result.diagnostics.some((diagnostic) =>
+        diagnostic.code === code && diagnostic.source === source && diagnostic.entityId === entityId,
+      ),
+      `${code} at ${source}`,
+    );
+  }
+});
+
+test('rejects unsafe or inconsistent public attachment metadata', () => {
+  for (const [field, value] of [
+    ['filename', '私有/结构图.png'],
+    ['filename', 'C:\\资料\\结构图.png'],
+    ['filename', '结构图.html'],
+    ['filename', '示例\n图.png'],
+    ['path', 'public/attachments/../java-diagram.png'],
+    ['path', 'public/attachments/another-file.png'],
+    ['path', 'public/attachments/java-diagram.txt'],
+    ['path', '/private/java-diagram.png'],
+    ['mimeType', 'text/plain'],
+    ['size', 0],
+    ['size', 1.5],
+  ] as const) {
+    const result = validateContent({
+      paths: [],
+      stages: [],
+      modules: [],
+      points: [],
+      placements: [],
+      attachments: [{
+        source: 'attachments/broken.json',
+        data: { ...attachment, [field]: value },
+      }],
+    });
+    assert.ok(
+      result.diagnostics.some((diagnostic) =>
+        diagnostic.code === 'SCHEMA_INVALID' &&
+        diagnostic.source === 'attachments/broken.json' &&
+        diagnostic.field === field,
+      ),
+      `expected invalid attachment ${field} for ${value}`,
+    );
+  }
+});
+
+test('reports malformed, duplicate and dangling attachment references on the knowledge point', () => {
+  const result = validateContent({
+    paths: [],
+    stages: [],
+    modules: [],
+    points: [{
+      source: 'points/java-basics.md',
+      data: {
+        ...knowledgePoint,
+        attachmentIds: [
+          'point:java-basics', 'attachment:Bad_Id', 'attachment:missing', attachment.id, attachment.id,
+        ],
+      },
+    }],
+    placements: [],
+    attachments: [{ source: 'attachments/java-diagram.json', data: attachment }],
+  });
+
+  assert.equal(result.ok, false);
+  for (const [code, relatedId] of [
+    ['REFERENCE_INVALID', 'point:java-basics'],
+    ['REFERENCE_INVALID', 'attachment:Bad_Id'],
+    ['REFERENCE_DANGLING', 'attachment:missing'],
+    ['REFERENCE_DUPLICATE', attachment.id],
+  ]) {
+    assert.ok(
+      result.diagnostics.some((diagnostic) =>
+        diagnostic.code === code &&
+        diagnostic.source === 'points/java-basics.md' &&
+        diagnostic.entityId === knowledgePoint.id &&
+        diagnostic.field === 'attachmentIds' &&
+        diagnostic.relatedId === relatedId,
+      ),
+      `expected ${code} for ${relatedId}`,
+    );
+  }
 });
 
 test('accepts learning resources targeting any level and reused by multiple entities', () => {

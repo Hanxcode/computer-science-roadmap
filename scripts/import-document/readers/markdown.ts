@@ -1,6 +1,7 @@
 import { realpath, stat } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
-import { fromMarkdown } from 'mdast-util-from-markdown';
+import type { Definition } from 'mdast';
+import { fromMarkdown, type Token } from 'mdast-util-from-markdown';
 import { gfmFromMarkdown } from 'mdast-util-gfm';
 import { gfm } from 'micromark-extension-gfm';
 import { toString } from 'mdast-util-to-string';
@@ -13,22 +14,104 @@ function inside(directory: string, path: string): boolean {
   return local !== '..' && !local.startsWith('..' + sep) && !isAbsolute(local);
 }
 
+function isLocal(url: string) {
+  return !!url && !/^(?:https?:|mailto:|#)/i.test(url) && !url.startsWith(BASE_PATH + '/');
+}
+
+function relativeFile(reference: string) {
+  const path = decodeURIComponent(reference.split(/[?#]/)[0]);
+  if (!path || /^[/\\]|[\\:\x00-\x1f]/.test(path)) {
+    throw new RangeError('请使用相对文件引用或完整的网页链接。');
+  }
+  return path;
+}
+
+export async function localReference(file: string, reference: string): Promise<string> {
+  const path = relativeFile(reference);
+  const directory = await realpath(dirname(file));
+  const target = resolve(directory, path);
+  const invalid = '请引用原始文件所在目录或子目录中的文件。';
+  if (!inside(directory, target)) throw new RangeError(invalid);
+  const resolved = await realpath(target);
+  if (!inside(directory, resolved) || !(await stat(resolved)).isFile()) throw new RangeError(invalid);
+  return resolved;
+}
+
+function parseMarkdown(markdown: string) {
+  // mdast decodes escapes and entities in URLs. Keep the source spans for lossless edits.
+  const destinations = new WeakMap<object, Token>();
+  const tree = fromMarkdown(markdown, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown(), {
+      beforeEnter(token) {
+        if (token.type === 'resourceDestinationString' || token.type === 'definitionDestinationString') {
+          destinations.set(this.stack.at(-1)!, token);
+        }
+      },
+    }],
+  });
+  const definitions = new Map<string, Definition>();
+  const used = new Set<string>();
+  visit(tree, (node) => {
+    if (node.type === 'definition' && !definitions.has(node.identifier)) definitions.set(node.identifier, node);
+    if (node.type === 'imageReference' || node.type === 'linkReference') used.add(node.identifier);
+  });
+  return { tree, destinations, definitions, used };
+}
+
+export function rewriteReferences(markdown: string, replacements: ReadonlyMap<string, string | null>): string {
+  const { tree, destinations, definitions, used } = parseMarkdown(markdown);
+  const edits: { start: number; end: number; text: string }[] = [];
+  visit(tree, (node) => {
+    if (node.type !== 'definition' && node.type !== 'image' && node.type !== 'imageReference' &&
+        node.type !== 'link' && node.type !== 'linkReference') return;
+    const url = 'url' in node ? node.url : definitions.get(node.identifier)?.url;
+    if (!url) return;
+    const replacement = replacements.get(url);
+    const start = node.position!.start.offset!;
+    const end = node.position!.end.offset!;
+    if (node.type === 'definition' && isLocal(url) &&
+        (!used.has(node.identifier) || definitions.get(node.identifier) !== node)) {
+      edits.push({ start, end, text: '' });
+    } else if (replacement === null) {
+      // Unwrap a private link around an image so the image keeps its own visibility decision.
+      if (node.type === 'link' || node.type === 'linkReference') {
+        let hasImage = false;
+        visit(node, ['image', 'imageReference'], () => { hasImage = true; });
+        if (hasImage) {
+          edits.push({ start, end: start + 1, text: '' });
+          edits.push({ start: node.children.at(-1)!.position!.end.offset!, end, text: '' });
+          return;
+        }
+      }
+      const text = toString(node).replace(/[\\`*_{}[\]()#+.!>=<~|:&@-]/g, '\\$&');
+      edits.push({ start, end, text });
+    } else if (replacement !== undefined && 'url' in node) {
+      const span = destinations.get(node)!;
+      edits.push({ start: span.start.offset, end: span.end.offset, text: replacement });
+    }
+  });
+  let cursor = 0;
+  let result = '';
+  for (const { start, end, text } of edits.sort((a, b) => a.start - b.start)) {
+    result += markdown.slice(cursor, start) + text;
+    cursor = end;
+  }
+  return result + markdown.slice(cursor);
+}
+
 export async function readMarkdown(bytes: Uint8Array, file: string): Promise<Conversion> {
   const source = basename(file);
   const markdown = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   const binary = binaryDiagnostic(markdown, source, basename(source, extname(source)));
   if (binary) return binary;
-  const tree = fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  const { tree, definitions, used } = parseMarkdown(markdown);
   const heading = tree.children.find((node) => node.type === 'heading');
   const paragraph = tree.children.find((node) => node.type === 'paragraph');
   const title = (heading && toString(heading).trim()) || basename(source, extname(source));
   const summary = summarize(paragraph ? toString(paragraph) : '', title);
   const references: Reference[] = [];
   const diagnostics: Diagnostic[] = [];
-  const definitions = new Map<string, string>();
-  visit(tree, 'definition', (node) => {
-    if (!definitions.has(node.identifier)) definitions.set(node.identifier, node.url);
-  });
   visit(tree, (node) => {
     const line = node.position?.start.line ?? 1;
     if (node.type === 'html') {
@@ -38,41 +121,39 @@ export async function readMarkdown(bytes: Uint8Array, file: string): Promise<Con
       });
       return;
     }
-    if (node.type !== 'image' && node.type !== 'imageReference' &&
+    if (node.type !== 'definition' && node.type !== 'image' && node.type !== 'imageReference' &&
         node.type !== 'link' && node.type !== 'linkReference') return;
-    const reference = 'url' in node ? node.url : definitions.get(node.identifier);
-    if (!reference || /^(?:https?:|mailto:|#)/i.test(reference)) return;
-    if (reference.startsWith(BASE_PATH + '/')) return;
-    if (/^(?:[a-z][\w+.-]*:|[/\\])/i.test(reference)) {
+    if (node.type === 'definition' && used.has(node.identifier) && definitions.get(node.identifier) === node) return;
+    const reference = 'url' in node ? node.url : definitions.get(node.identifier)?.url;
+    if (!reference || !isLocal(reference)) return;
+    try {
+      relativeFile(reference);
+    } catch {
       diagnostics.push({
         severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line,
         message: '请使用相对文件引用或完整的网页链接。',
       });
       return;
     }
+    if (node.type === 'definition') return;
     const kind = node.type === 'image' || node.type === 'imageReference' ? 'image' : 'link';
     references.push({ reference, kind, line });
   });
-  const directory = await realpath(dirname(file));
   for (const { reference, line } of references) {
     try {
-      const path = decodeURIComponent(reference.split(/[?#]/)[0]);
-      if (!/^[\\/]|[\\:\0]/.test(path) && inside(directory, resolve(directory, path))) {
-        const resolved = await realpath(resolve(directory, path));
-        if (inside(directory, resolved) && (await stat(resolved)).isFile()) continue;
+      await localReference(file, reference);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });
+      } else {
+        diagnostics.push({ severity: 'warning', code: 'REFERENCE_MISSING', source, line,
+          message: `无法找到引用文件 ${reference}` });
       }
-      diagnostics.push({
-        severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line,
-        message: '请引用原始文件所在目录或子目录中的文件。',
-      });
-      continue;
-    } catch {
-      // Unreadable or malformed local references must also be shown in the preview.
     }
-    diagnostics.push({
-      severity: 'warning', code: 'REFERENCE_MISSING', source, line,
-      message: `无法找到引用文件 ${reference}`,
-    });
+  }
+  if (diagnostics.some((item) => item.code === 'REFERENCE_UNSUPPORTED')) {
+    const fallback = basename(source, extname(source));
+    return { title: fallback, summary: fallback, markdown: '', encoding: 'utf-8', references, diagnostics };
   }
   return { title, summary, markdown, encoding: 'utf-8', references, diagnostics };
 }

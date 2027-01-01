@@ -68,3 +68,72 @@ test('confirmed Markdown and TXT render under the site base while originals stay
     await site.close();
   }
 });
+
+test('only approved Markdown attachments render and download under the site base', async ({
+  page,
+}, testInfo) => {
+  const file = testInfo.outputPath('查询计划.md');
+  const slug = 'import-query-plan';
+  const query = 'SELECT name FROM students WHERE id = 1;\n';
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+  );
+  await writeFile(file, [
+    '通过执行计划观察索引的使用情况。',
+    '![索引查找流程](./流程图.png)',
+    '[下载示例查询](./示例.txt)',
+    '[内部分析记录](./internal-notes.txt)',
+  ].join('\n\n'));
+  await writeFile(testInfo.outputPath('流程图.png'), png);
+  await writeFile(testInfo.outputPath('示例.txt'), query);
+  await writeFile(testInfo.outputPath('internal-notes.txt'), '仅供内部使用的慢查询记录');
+
+  const paths: Record<string, string> = {};
+  const site = await createFixtureSite(async (workspace) => {
+    const plan = await previewImport(file, { workspace, slug });
+    expect(plan.attachments).toHaveLength(3);
+    for (const attachment of plan.attachments) {
+      expect(attachment.approved).toBe(false);
+      expect(attachment.path).toMatch(/^public\/attachments\//);
+      paths[attachment.filename] = attachment.path.replace(/^public\//, '');
+    }
+    const image = plan.attachments.find(({ filename }) => filename === '流程图.png')!;
+    const text = plan.attachments.find(({ filename }) => filename === '示例.txt')!;
+    const reviewed = await previewImport(file, {
+      workspace, slug, publishAttachments: [image.id, text.id],
+    });
+    await applyImport(reviewed, { workspace, confirm: reviewed.integrity });
+    const published = await glob('public/attachments/**', { cwd: workspace, dot: true });
+    expect(published.sort()).toEqual([image.path, text.path].sort());
+  });
+
+  try {
+    await page.goto(site.baseUrl + 'knowledge/' + slug + '/');
+    const article = page.getByRole('article');
+    const image = article.getByRole('img', { name: '索引查找流程' });
+    await expect(image).toHaveAttribute('src', BASE_PATH + '/' + paths['流程图.png']);
+    await expect(image).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 1);
+
+    await expect(article.getByText('内部分析记录', { exact: true })).toBeVisible();
+    await expect(article.getByRole('link', { name: '内部分析记录' })).toHaveCount(0);
+    const html = await page.content();
+    expect(html).not.toContain('internal-notes.txt');
+    expect(html).not.toContain(paths['internal-notes.txt']);
+    expect(html).not.toContain('file:///');
+    expect(html).not.toContain(testInfo.outputDir);
+    expect(html).not.toContain(testInfo.outputDir.replaceAll('\\', '/'));
+    const privateFile = await page.request.get(site.baseUrl + paths['internal-notes.txt']);
+    expect(privateFile.status()).toBe(404);
+
+    const link = article.getByRole('link', { name: '下载示例查询' });
+    await expect(link).toHaveAttribute('href', BASE_PATH + '/' + paths['示例.txt']);
+    const pendingDownload = page.waitForEvent('download');
+    await link.click();
+    const download = await pendingDownload;
+    expect(await readFile(await download.path(), 'utf8')).toBe(query);
+  } finally {
+    await site.close();
+  }
+});

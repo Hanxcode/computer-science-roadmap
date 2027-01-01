@@ -1,6 +1,7 @@
 import { knowledgePointSchema } from '../../../src/content/schemas.ts';
 import type { ContentSnapshot } from '../../../src/lib/content-integrity.ts';
 import { digest, originalPath, type ImportPlan } from './plan.ts';
+import { attachmentFiles } from './attachments.ts';
 import { withWorkspaceLock, writeTransaction, type FileChange } from './transaction.ts';
 import { baselineFor, checkPoints, newPointPath, readWorkspace, workspaceId } from './workspace.ts';
 
@@ -27,7 +28,9 @@ function confirmed(input: ImportPlan, options: ApplyOptions): ImportPlan {
       !Array.isArray(plan.diagnostics) || plan.diagnostics.some((d) => d.severity === 'error')) {
     throw new Error('计划已阻断，请修正后重新预览。');
   }
-  if (plan.references.length) throw new Error('请先处理相对文件引用，再重新预览。');
+  if (!plan.attachments || plan.diagnostics.some((item) => item.code === 'REFERENCE_MISSING')) {
+    throw new Error('请先处理相对文件引用，再重新预览。');
+  }
   return plan;
 }
 
@@ -78,13 +81,21 @@ export async function applyImport(input: ImportPlan, options: ApplyOptions): Pro
     const result = checkPoints(snapshot, [plan]);
     if (!result.ok) throw new Error(`${result.diagnostics[0].message}，请重新预览。`);
     const changes = [pointChange(plan, snapshot), ...retainedOriginal(plan)];
+    for (const file of attachmentFiles(plan.attachments)) {
+      const previous = plan.baseline[changes.length];
+      if (previous?.path !== file.path || (previous.digest && previous.digest !== digest(file.content))) {
+        throw new Error('附件基线不匹配，请重新预览。');
+      }
+      changes.push({ ...previous, content: file.content });
+    }
     if (changes.length !== plan.baseline.length) throw new Error('预览基线无效，请重新预览。');
     for (const change of changes) {
       const current = await baselineFor(workspace, change.path);
       if (current.digest !== change.digest) throw new Error(`${change.path} 已改变，请重新预览。`);
     }
-    await writeTransaction(workspace, changes, warnings);
-    return changes.map((change) => change.path);
+    const writes = changes.filter((change) => change.digest !== digest(change.content));
+    await writeTransaction(workspace, writes, warnings);
+    return writes.map((change) => change.path);
   }, warnings);
   return { status: 'applied', written, ...(warnings.length ? { warnings } : {}) };
 }

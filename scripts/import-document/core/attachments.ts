@@ -1,0 +1,96 @@
+import { isUtf8 } from 'node:buffer';
+import { readFile } from 'node:fs/promises';
+import { basename, extname } from 'node:path';
+import { BASE_PATH } from '../../../site.config.mjs';
+import { attachmentSchema, MIME_BY_EXTENSION } from '../../../src/content/schemas.ts';
+import { localReference, rewriteReferences } from '../readers/markdown.ts';
+import { digest, type Conversion, type Diagnostic, type PlannedAttachment } from './plan.ts';
+import { attachmentEntry } from './workspace.ts';
+
+function attachmentId(bytes: Buffer, extension: string) {
+  return 'attachment:file-' + digest(digest(bytes) + extension).slice(0, 24);
+}
+
+async function matchesType(bytes: Buffer, mimeType: string) {
+  if (!bytes.length) return false;
+  if (mimeType.startsWith('text/')) return isUtf8(bytes) && !bytes.includes(0);
+  if (mimeType === 'application/pdf') return bytes.subarray(0, 5).toString() === '%PDF-';
+  try {
+    const { default: sharp } = await import('sharp');
+    const info = await sharp(bytes).metadata();
+    return mimeType === 'image/' + info.format && !!info.width && !!info.height;
+  } catch {
+    return false;
+  }
+}
+
+export async function prepareAttachments(file: string, conversion: Conversion, approvedIds: readonly string[]) {
+  const source = basename(file);
+  const requested = new Set(approvedIds);
+  const attachments = new Map<string, PlannedAttachment>();
+  const replacements = new Map<string, string | null>();
+  const diagnostics: Diagnostic[] = [];
+  const files = new Map<string, Buffer>();
+  for (const { reference, kind, line } of conversion.references) {
+    let bytes: Buffer;
+    let filename: string;
+    try {
+      const path = await localReference(file, reference);
+      bytes = files.get(path) ?? await readFile(path);
+      files.set(path, bytes);
+      filename = basename(path);
+    } catch {
+      if (conversion.diagnostics.some((item) => item.line === line && item.code.startsWith('REFERENCE_'))) continue;
+      diagnostics.push({ severity: 'error', code: 'ATTACHMENT_UNREADABLE', source, line,
+        message: '无法读取附件，请检查引用后重新预览。' });
+      continue;
+    }
+    const extension = extname(filename).toLowerCase();
+    const mimeType = MIME_BY_EXTENSION[extension];
+    const id = attachmentId(bytes, extension);
+    const slug = id.slice('attachment:'.length);
+    const path = `public/attachments/${slug}${extension}`;
+    const metadata = attachmentSchema.safeParse({ id, filename, path, mimeType, size: bytes.length });
+    if (!metadata.success || !mimeType || (kind === 'image' && !mimeType.startsWith('image/')) ||
+        (!attachments.has(id) && !await matchesType(bytes, mimeType))) {
+      diagnostics.push({ severity: 'error', code: 'ATTACHMENT_INVALID', source, line,
+        message: `请检查附件 ${filename} 的文件名、类型和大小。` });
+      continue;
+    }
+    const approved = requested.has(id);
+    if (!attachments.has(id)) {
+      const attachment: PlannedAttachment = { ...metadata.data, approved };
+      if (approved) attachment.base64 = bytes.toString('base64');
+      else diagnostics.push({ severity: 'warning', code: 'ATTACHMENT_PRIVATE', source, line,
+        message: `${filename} 仅留在本机，正文保留说明文字。` });
+      attachments.set(id, attachment);
+    }
+    const suffix = reference.match(/[?#].*$/)?.[0] ?? '';
+    replacements.set(reference, approved ? BASE_PATH + path.slice('public'.length) + suffix : null);
+  }
+  for (const id of requested) {
+    if (!attachments.has(id)) diagnostics.push({ severity: 'error', code: 'APPROVAL_UNKNOWN', source,
+      message: `未找到获批附件 ${id}，请重新预览。` });
+  }
+  return {
+    attachments: [...attachments.values()], diagnostics,
+    markdown: rewriteReferences(conversion.markdown, replacements),
+  };
+}
+
+export function attachmentFiles(attachments: readonly PlannedAttachment[]) {
+  return attachments.flatMap((item) => {
+    if (!item.approved) return [];
+    if (!item.base64) throw new Error('缺失已批准附件的内容，请重新预览。');
+    const bytes = Buffer.from(item.base64, 'base64');
+    const entry = attachmentEntry(item);
+    const parsed = attachmentSchema.safeParse(entry.data);
+    if (!parsed.success || bytes.length !== item.size || item.id !== attachmentId(bytes, extname(item.path))) {
+      throw new Error('附件内容与元数据不符，请重新预览。');
+    }
+    return [
+      { path: item.path, content: bytes },
+      { path: entry.source, content: Buffer.from(JSON.stringify(entry.data, null, 2) + '\n') },
+    ];
+  });
+}
