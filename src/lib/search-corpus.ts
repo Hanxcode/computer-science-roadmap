@@ -10,7 +10,7 @@ export interface SearchRecord {
   summary: string;
   tags: string[];
   resourceType: string;
-  pathKind: string;
+  pathKinds: string[];
   difficulty: string;
   body: string;
   url: string;
@@ -19,8 +19,10 @@ export interface SearchRecord {
 const kindLabel = (kind: PathKind | undefined): string =>
   kind ? PATH_KIND_DETAILS[kind].label : '';
 
-function distinctKindLabels(kinds: Iterable<string>): string {
-  return [...new Set(kinds)].filter(Boolean).join(' ');
+function distinctKindLabels(kinds: Iterable<PathKind | undefined>): string[] {
+  return [...new Set(kinds)]
+    .filter((kind): kind is PathKind => Boolean(kind))
+    .map(kindLabel);
 }
 
 export function buildSearchCorpus(
@@ -74,7 +76,7 @@ export function buildSearchCorpus(
       summary: path.summary,
       tags: [],
       resourceType: '',
-      pathKind: kindLabel(path.kind),
+      pathKinds: distinctKindLabels([path.kind]),
       difficulty: '',
       body: '',
       url: pathUrl(path.id),
@@ -89,7 +91,7 @@ export function buildSearchCorpus(
       summary: stage.goal,
       tags: [],
       resourceType: '',
-      pathKind: kindLabel(pathById.get(stage.pathId)?.kind),
+      pathKinds: distinctKindLabels([pathById.get(stage.pathId)?.kind].filter(Boolean)),
       difficulty: '',
       body: '',
       url: stageUrl(stage.id),
@@ -106,7 +108,7 @@ export function buildSearchCorpus(
       summary: module.summary,
       tags: [],
       resourceType: '',
-      pathKind: kindLabel(kindOfModule(module.id)),
+      pathKinds: distinctKindLabels([kindOfModule(module.id)].filter(Boolean)),
       difficulty: '',
       body: '',
       url,
@@ -121,7 +123,7 @@ export function buildSearchCorpus(
       summary: point.summary,
       tags: [],
       resourceType: '',
-      pathKind: distinctKindLabels(kindOfPoint(point.id).map(kindLabel)),
+      pathKinds: distinctKindLabels(kindOfPoint(point.id)),
       difficulty: point.difficulty,
       body: pointBodies.get(point.id) ?? '',
       url: `${normalizedBase}knowledge/${point.slug}/`,
@@ -129,16 +131,19 @@ export function buildSearchCorpus(
   }
 
   for (const resource of content.resources) {
-    const kinds: string[] = [];
+    const kinds: PathKind[] = [];
     for (const targetId of resource.targets) {
       if (pathById.has(targetId)) {
-        kinds.push(kindLabel(pathById.get(targetId)?.kind));
+        const kind = pathById.get(targetId)?.kind;
+        if (kind) kinds.push(kind);
       } else if (stageById.has(targetId)) {
-        kinds.push(kindLabel(kindOfStage(targetId)));
+        const kind = kindOfStage(targetId);
+        if (kind) kinds.push(kind);
       } else if (moduleById.has(targetId)) {
-        kinds.push(kindLabel(kindOfModule(targetId)));
+        const kind = kindOfModule(targetId);
+        if (kind) kinds.push(kind);
       } else if (pointById.has(targetId)) {
-        kinds.push(...kindOfPoint(targetId).map(kindLabel));
+        kinds.push(...kindOfPoint(targetId));
       }
     }
     records.push({
@@ -148,7 +153,7 @@ export function buildSearchCorpus(
       summary: resource.summary,
       tags: [...resource.tags],
       resourceType: resource.type,
-      pathKind: distinctKindLabels(kinds),
+      pathKinds: distinctKindLabels(kinds),
       difficulty: '',
       body: '',
       url: `${normalizedBase}resources/#resource-${resource.id.slice('resource:'.length)}`,

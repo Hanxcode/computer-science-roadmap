@@ -1,6 +1,24 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import { loadValidatedContent } from '../../lib/content';
+import { DIFFICULTIES } from '../../lib/point-taxonomy';
 import { routes } from '../../lib/routes';
+import { buildSearchCorpus } from '../../lib/search-corpus';
+
+const content = await loadValidatedContent();
+const metadataRecords = buildSearchCorpus(content, new Map(), import.meta.env.BASE_URL);
+const availableTypes = [...new Set(metadataRecords.map((record) => record.type))];
+const availablePathKinds = [
+  ...new Set(metadataRecords.flatMap((record) => record.pathKinds)),
+];
+const availableDifficulties = DIFFICULTIES.filter((difficulty) =>
+  metadataRecords.some((record) => record.difficulty === difficulty),
+);
+const filterGroups = [
+  { key: 'type', label: '内容类型', options: availableTypes },
+  { key: 'path_kind', label: '路径类型', options: availablePathKinds },
+  { key: 'difficulty', label: '难度（仅知识点）', options: availableDifficulties },
+];
 ---
 
 <MainLayout
@@ -32,6 +50,57 @@ import { routes } from '../../lib/routes';
     </form>
 
     <section
+      aria-labelledby="search-filters-title"
+      class="mt-8 rounded-xl border border-line bg-surface p-5"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="max-w-2xl">
+          <h2 id="search-filters-title" class="text-xl font-bold tracking-tight text-ink">
+            筛选结果
+          </h2>
+          <p class="mt-2 text-sm leading-6 text-muted">
+            同一组内可多选并匹配任一项，不同组之间同时满足。难度筛选只保留知识点。
+          </p>
+        </div>
+        <button
+          type="button"
+          data-clear-filters
+          disabled
+          class="min-h-10 rounded-lg border border-control bg-page px-4 py-2 text-sm font-semibold text-ink hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          清除筛选
+        </button>
+      </div>
+
+      <div class="mt-5 grid gap-5 sm:grid-cols-3">
+        {
+          filterGroups.map((group) => (
+            <fieldset>
+              <legend class="text-sm font-semibold text-ink">{group.label}</legend>
+              <div class="mt-2 space-y-2">
+                {group.options.map((option, index) => {
+                  const inputId = `search-filter-${group.key}-${index}`;
+                  return (
+                    <label for={inputId} class="flex cursor-pointer items-center gap-2 text-sm text-muted">
+                      <input
+                        id={inputId}
+                        type="checkbox"
+                        value={option}
+                        data-filter-dimension={group.key}
+                        class="size-4 shrink-0 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      />
+                      <span>{option}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))
+        }
+      </div>
+    </section>
+
+    <section
       aria-label="搜索结果"
       data-search-results
       aria-busy="false"
@@ -44,6 +113,12 @@ import { routes } from '../../lib/routes';
 </MainLayout>
 
 <script>
+  import {
+    hasSelectedFilters,
+    matchesSearchFilters,
+    type SearchFilterSelection,
+    type SearchRecordFilters,
+  } from '../../lib/search-filters';
   import { prioritizeTitleMatches } from '../../lib/search-ranking';
 
   interface PagefindData {
@@ -69,9 +144,12 @@ import { routes } from '../../lib/routes';
     type: string;
     snippet: string;
     href: string;
+    filters: SearchRecordFilters;
   }
 
   const MAX_RESULTS = 50;
+  type FilterDimension = keyof SearchFilterSelection;
+
   function requiredElement<T extends Element>(selector: string): T {
     const element = document.querySelector<T>(selector);
     if (!element) throw new Error(`Search page is missing ${selector}.`);
@@ -83,12 +161,20 @@ import { routes } from '../../lib/routes';
   const resultsRoot = requiredElement<HTMLElement>('[data-search-results]');
   const status = requiredElement<HTMLElement>('[data-search-status]');
   const list = requiredElement<HTMLUListElement>('[data-search-list]');
+  const clearFiltersButton = requiredElement<HTMLButtonElement>('[data-clear-filters]');
+  const filterInputs = [
+    ...document.querySelectorAll<HTMLInputElement>('input[data-filter-dimension]'),
+  ];
 
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
   let pagefindPromise: Promise<PagefindModule> | null = null;
   let searchSequence = 0;
+  let activeQuery = '';
+  let isLoading = false;
+  let searchFailed = false;
+  let currentHits: SearchHit[] = [];
 
   function loadPagefind(): Promise<PagefindModule> {
     if (!pagefindPromise) {
@@ -136,11 +222,54 @@ import { routes } from '../../lib/routes';
     list.hidden = true;
   }
 
+  function selectedFilters(): SearchFilterSelection {
+    const selection: Record<FilterDimension, string[]> = {
+      type: [],
+      path_kind: [],
+      difficulty: [],
+    };
+    for (const input of filterInputs) {
+      if (!input.checked) continue;
+      const dimension = input.dataset.filterDimension as FilterDimension | undefined;
+      if (dimension && dimension in selection) {
+        selection[dimension].push(input.value);
+      }
+    }
+    return selection;
+  }
+
+  function syncClearButton(): void {
+    clearFiltersButton.disabled = !hasSelectedFilters(selectedFilters());
+  }
+
+  function renderFilteredResults(): void {
+    syncClearButton();
+    if (!activeQuery) {
+      renderResults([]);
+      status.textContent = '输入关键词开始搜索。';
+      return;
+    }
+    if (isLoading || searchFailed) return;
+
+    const selection = selectedFilters();
+    const filteredHits = currentHits.filter((hit) =>
+      matchesSearchFilters(hit.filters, selection),
+    );
+    const visibleHits = filteredHits.slice(0, MAX_RESULTS);
+    renderResults(visibleHits);
+    status.textContent =
+      filteredHits.length === 0
+        ? '没有找到匹配结果'
+        : filteredHits.length > visibleHits.length
+          ? `共 ${filteredHits.length} 条结果，显示前 ${visibleHits.length} 条`
+          : `共 ${filteredHits.length} 条结果`;
+  }
+
   function renderResults(hits: SearchHit[]): void {
     clearResults();
     for (const hit of hits) {
       const item = document.createElement('li');
-      item.className = 'rounded-xl border border-line bg-surface p-5';
+      item.className = 'break-words rounded-xl border border-line bg-surface p-5';
 
       const meta = document.createElement('p');
       meta.className = 'text-sm font-semibold text-accent';
@@ -172,12 +301,20 @@ import { routes } from '../../lib/routes';
     const query = rawQuery.trim();
     const sequence = ++searchSequence;
     if (!query) {
-      clearResults();
-      status.textContent = '输入关键词开始搜索。';
+      activeQuery = '';
+      isLoading = false;
+      searchFailed = false;
+      currentHits = [];
+      renderFilteredResults();
       resultsRoot.setAttribute('aria-busy', 'false');
       return;
     }
 
+    activeQuery = query;
+    isLoading = true;
+    searchFailed = false;
+    currentHits = [];
+    clearResults();
     resultsRoot.setAttribute('aria-busy', 'true');
     status.textContent = '正在加载搜索索引…';
 
@@ -194,22 +331,21 @@ import { routes } from '../../lib/routes';
             type: result.filters?.type?.[0]?.trim() || inferType(href),
             snippet: plainSnippet.trim() || '没有可显示的摘要。',
             href,
+            filters: result.filters ?? {},
           };
         }),
         query,
       );
-      const hits = rankedHits.slice(0, MAX_RESULTS);
 
       if (sequence !== searchSequence) return;
-      renderResults(hits);
-      status.textContent =
-        hits.length === 0
-          ? '没有找到匹配结果'
-          : rankedHits.length > hits.length
-            ? `共 ${rankedHits.length} 条结果，显示前 ${hits.length} 条`
-            : `共 ${hits.length} 条结果`;
+      currentHits = rankedHits;
+      isLoading = false;
+      renderFilteredResults();
     } catch (error) {
       if (sequence !== searchSequence) return;
+      isLoading = false;
+      searchFailed = true;
+      currentHits = [];
       clearResults();
       status.textContent = '搜索暂时不可用，请稍后重试。';
       console.error(error);
@@ -236,6 +372,17 @@ import { routes } from '../../lib/routes';
     const query = input.value.trim();
     syncUrl(query);
     void runSearch(query);
+  });
+
+  for (const input of filterInputs) {
+    input.addEventListener('change', renderFilteredResults);
+  }
+
+  clearFiltersButton.addEventListener('click', () => {
+    for (const input of filterInputs) {
+      input.checked = false;
+    }
+    renderFilteredResults();
   });
 
   window.addEventListener('popstate', () => {

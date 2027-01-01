@@ -32,8 +32,8 @@ function recordHtml(record) {
     `<h1 data-pagefind-weight="10" data-pagefind-meta="title">${escapeHtml(record.title)}</h1>`,
     `<p data-pagefind-weight="4">${escapeHtml(record.summary)}</p>`,
   ];
-  if (record.pathKind) {
-    parts.push(`<span data-pagefind-filter="path_kind:${escapeHtml(record.pathKind)}"></span>`);
+  for (const pathKind of record.pathKinds) {
+    parts.push(`<span data-pagefind-filter="path_kind:${escapeHtml(pathKind)}"></span>`);
   }
   if (record.difficulty) {
     parts.push(`<span data-pagefind-filter="difficulty:${escapeHtml(record.difficulty)}"></span>`);
