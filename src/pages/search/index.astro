@@ -1,0 +1,250 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { routes } from '../../lib/routes';
+---
+
+<MainLayout
+  title="搜索全站内容"
+  description="搜索 computer-science-roadmap 中的学习路径、阶段、知识模块、知识点和学习资源。"
+>
+  <section class="max-w-3xl">
+    <h1 class="text-4xl font-bold tracking-tight text-ink">搜索全站内容</h1>
+    <p class="mt-5 text-lg leading-8 text-muted">
+      用中文关键词查找学习路径、阶段、知识模块、知识点和学习资源。
+    </p>
+
+    <form class="mt-8 flex flex-col gap-3 sm:flex-row" role="search" action={routes.search} method="get">
+      <label class="sr-only" for="search-query">搜索全站内容</label>
+      <input
+        id="search-query"
+        name="q"
+        type="search"
+        autocomplete="off"
+        class="min-h-12 min-w-0 flex-1 rounded-lg border border-control bg-page px-4 py-3 text-ink outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
+        placeholder="例如：MySQL 索引"
+      />
+      <button
+        type="submit"
+        class="inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-hover"
+      >
+        搜索
+      </button>
+    </form>
+
+    <section
+      aria-label="搜索结果"
+      data-search-results
+      aria-busy="false"
+      class="mt-10"
+    >
+      <p role="status" data-search-status class="text-muted">输入关键词开始搜索。</p>
+      <ul data-search-list class="mt-5 space-y-4" hidden></ul>
+    </section>
+  </section>
+</MainLayout>
+
+<script>
+  import { prioritizeTitleMatches } from '../../lib/search-ranking';
+
+  interface PagefindData {
+    url: string;
+    excerpt?: string;
+    plain_excerpt?: string;
+    meta?: Record<string, string>;
+    filters?: Record<string, string[]>;
+  }
+
+  interface PagefindResult {
+    data(): Promise<PagefindData>;
+  }
+
+  interface PagefindModule {
+    options(options: { baseUrl: string }): void;
+    init(): Promise<void>;
+    search(query: string): Promise<{ results: PagefindResult[] }>;
+  }
+
+  interface SearchHit {
+    title: string;
+    type: string;
+    snippet: string;
+    href: string;
+  }
+
+  const MAX_RESULTS = 50;
+  function requiredElement<T extends Element>(selector: string): T {
+    const element = document.querySelector<T>(selector);
+    if (!element) throw new Error(`Search page is missing ${selector}.`);
+    return element;
+  }
+
+  const form = requiredElement<HTMLFormElement>('form[role="search"]');
+  const input = requiredElement<HTMLInputElement>('#search-query');
+  const resultsRoot = requiredElement<HTMLElement>('[data-search-results]');
+  const status = requiredElement<HTMLElement>('[data-search-status]');
+  const list = requiredElement<HTMLUListElement>('[data-search-list]');
+
+  const base = import.meta.env.BASE_URL.endsWith('/')
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+  let pagefindPromise: Promise<PagefindModule> | null = null;
+  let searchSequence = 0;
+
+  function loadPagefind(): Promise<PagefindModule> {
+    if (!pagefindPromise) {
+      const entry = new URL(`${base}pagefind/pagefind.js`, window.location.origin).href;
+      pagefindPromise = import(/* @vite-ignore */ entry)
+        .then(async (module: PagefindModule) => {
+          module.options({ baseUrl: base });
+          await module.init();
+          return module;
+        })
+        .catch((error: unknown) => {
+          pagefindPromise = null;
+          throw error;
+        });
+    }
+    return pagefindPromise;
+  }
+
+  function stripMarkup(html: string): string {
+    const parsedDocument = new DOMParser().parseFromString(html, 'text/html');
+    return parsedDocument.body.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  }
+
+  function normalizeResultUrl(rawUrl: string): string {
+    const baseRoot = base.slice(0, -1);
+    let url = rawUrl.replace(/\/+/g, '/');
+    if (!url.startsWith('/')) url = `/${url}`;
+    while (url.startsWith(`${baseRoot}${baseRoot}/`)) {
+      url = url.slice(baseRoot.length);
+    }
+    return url.startsWith(`${baseRoot}/`) ? url : `${baseRoot}${url}`;
+  }
+
+  function inferType(href: string): string {
+    const path = href.slice(base.length).split('#')[0];
+    if (path.startsWith('knowledge/')) return '知识点';
+    if (path.startsWith('resources/')) return '学习资源';
+    if (href.includes('#module-')) return '知识模块';
+    if (path.includes('/stages/')) return '学习阶段';
+    return '学习路径';
+  }
+
+  function clearResults(): void {
+    list.replaceChildren();
+    list.hidden = true;
+  }
+
+  function renderResults(hits: SearchHit[]): void {
+    clearResults();
+    for (const hit of hits) {
+      const item = document.createElement('li');
+      item.className = 'rounded-xl border border-line bg-surface p-5';
+
+      const meta = document.createElement('p');
+      meta.className = 'text-sm font-semibold text-accent';
+      const type = document.createElement('span');
+      type.dataset.searchType = '';
+      type.textContent = hit.type;
+      meta.append(type);
+
+      const heading = document.createElement('h2');
+      heading.className = 'mt-2 text-xl font-bold tracking-tight';
+      const link = document.createElement('a');
+      link.className = 'text-ink hover:text-accent';
+      link.href = hit.href;
+      link.textContent = hit.title;
+      heading.append(link);
+
+      const snippet = document.createElement('p');
+      snippet.className = 'mt-3 leading-7 text-muted';
+      snippet.dataset.searchSnippet = '';
+      snippet.textContent = hit.snippet;
+
+      item.append(meta, heading, snippet);
+      list.append(item);
+    }
+    list.hidden = hits.length === 0;
+  }
+
+  async function runSearch(rawQuery: string): Promise<void> {
+    const query = rawQuery.trim();
+    const sequence = ++searchSequence;
+    if (!query) {
+      clearResults();
+      status.textContent = '输入关键词开始搜索。';
+      resultsRoot.setAttribute('aria-busy', 'false');
+      return;
+    }
+
+    resultsRoot.setAttribute('aria-busy', 'true');
+    status.textContent = '正在加载搜索索引…';
+
+    try {
+      const Pagefind = await loadPagefind();
+      const { results } = await Pagefind.search(query);
+      const data = await Promise.all(results.map((result) => result.data()));
+      const rankedHits = prioritizeTitleMatches(
+        data.map((result) => {
+          const href = normalizeResultUrl(result.url);
+          const plainSnippet = result.plain_excerpt ?? stripMarkup(result.excerpt ?? '');
+          return {
+            title: result.meta?.title?.trim() || '未命名内容',
+            type: result.filters?.type?.[0]?.trim() || inferType(href),
+            snippet: plainSnippet.trim() || '没有可显示的摘要。',
+            href,
+          };
+        }),
+        query,
+      );
+      const hits = rankedHits.slice(0, MAX_RESULTS);
+
+      if (sequence !== searchSequence) return;
+      renderResults(hits);
+      status.textContent =
+        hits.length === 0
+          ? '没有找到匹配结果'
+          : rankedHits.length > hits.length
+            ? `共 ${rankedHits.length} 条结果，显示前 ${hits.length} 条`
+            : `共 ${hits.length} 条结果`;
+    } catch (error) {
+      if (sequence !== searchSequence) return;
+      clearResults();
+      status.textContent = '搜索暂时不可用，请稍后重试。';
+      console.error(error);
+    } finally {
+      if (sequence === searchSequence) {
+        resultsRoot.setAttribute('aria-busy', 'false');
+      }
+    }
+  }
+
+  function queryFromUrl(): string {
+    return new URLSearchParams(window.location.search).get('q') ?? '';
+  }
+
+  function syncUrl(query: string): void {
+    const url = new URL(window.location.href);
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    window.history.replaceState(null, '', url);
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const query = input.value.trim();
+    syncUrl(query);
+    void runSearch(query);
+  });
+
+  window.addEventListener('popstate', () => {
+    const query = queryFromUrl();
+    input.value = query;
+    void runSearch(query);
+  });
+
+  const initialQuery = queryFromUrl();
+  input.value = initialQuery;
+  void runSearch(initialQuery);
+</script>

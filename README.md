@@ -2,7 +2,7 @@
 
 面向中文学习者的计算机学习路径与资源导航平台。
 
-当前仓库包含公开站点、统一学习路径模型、Java 后端样板学习路径和可复用知识点。搜索、学习资源和文档导入工具将按 `.scratch/computer-science-roadmap/issues/` 中的任务逐步实现。
+当前仓库包含公开站点、统一学习路径模型、Java 后端样板学习路径、可复用知识点、学习资源浏览和构建期静态全站搜索。文档导入工具将按 `.scratch/computer-science-roadmap/issues/` 中的任务逐步实现。
 
 ## 本地开发
 
@@ -10,6 +10,8 @@
 npm install
 npm run dev
 ```
+
+全站搜索依赖 `npm run build` 在构建期生成的 Pagefind 索引。本地体验生产搜索时运行 `npm run build` 后执行 `npm run preview`。
 
 ## 验证
 

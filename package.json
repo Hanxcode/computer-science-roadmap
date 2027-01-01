@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-search-index.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test:content": "node --test tests/content-integrity.test.ts",
@@ -23,6 +23,8 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "linkinator": "^8.1.0",
+    "marked": "^17.0.6",
+    "pagefind": "^1.6.0",
     "typescript": "^6.0.3"
   }
 }
