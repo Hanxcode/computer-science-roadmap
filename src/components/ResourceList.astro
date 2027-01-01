@@ -4,16 +4,20 @@ import type { LearningResourceData } from '../content/schemas';
 interface Props {
   resources: LearningResourceData[];
   label: string;
+  anchorIds?: boolean;
 }
 
-const { resources, label } = Astro.props;
+const { resources, label, anchorIds = false } = Astro.props;
 ---
 
 {
   resources.length > 0 ? (
     <section aria-label={label} class="mt-4 space-y-3">
       {resources.map((resource) => (
-        <article class="rounded-lg border border-line bg-page p-4">
+        <article
+          id={anchorIds ? `resource-${resource.id.slice('resource:'.length)}` : undefined}
+          class="rounded-lg border border-line bg-page p-4"
+        >
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <span class="rounded-full border border-line px-2 py-0.5 text-accent">
               {resource.type}

@@ -23,32 +23,17 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
-// 原型中演示生产接入所需的资源稳定锚点：资源库当前没有逐条锚点，
-// 多个资源共用 /resources/ URL 会让按 URL 去重的静态索引无法分别命中。
-async function annotateResourceAnchors(corpus) {
-  const page = join(SITE, 'resources', 'index.html');
-  const original = await readFile(page, 'utf8');
-  const titles = new Map(
-    corpus.filter((record) => record.typeKey === 'resource').map((record) => [escapeHtml(record.title), record.id]),
-  );
-  const annotated = original.replace(/<article\b[^>]*>[\s\S]*?<\/article>/g, (block) => {
-    for (const [title, id] of titles) {
-      if (block.includes(`>${title}</a>`)) {
-        return block.replace(/^<article\b/, (tag) => `${tag} id="resource-${id.slice('resource:'.length)}"`);
-      }
-    }
-    return block;
-  });
-  await writeFile(page, annotated, 'utf8');
-}
-
 function recordHtml(record) {
   const parts = [
     `<html lang="zh-CN"><head><title>${escapeHtml(record.title)}</title></head><body>`,
     `<main data-pagefind-body data-pagefind-filter="type:${escapeHtml(record.type)}">`,
-    `<h1 data-pagefind-weight="8" data-pagefind-meta="title, id:${escapeHtml(record.id)}">${escapeHtml(record.title)}</h1>`,
+    `<h1 data-pagefind-weight="10" data-pagefind-meta="title, id:${escapeHtml(record.id)}">${escapeHtml(record.title)}</h1>`,
     `<p data-pagefind-weight="4">${escapeHtml(record.summary)}</p>`,
   ];
+  if (record.pathKind) {
+    parts.push(`<p data-pagefind-weight="3">${escapeHtml(record.pathKind)}</p>`);
+    parts.push(`<span data-pagefind-filter="path_kind:${escapeHtml(record.pathKind)}"></span>`);
+  }
   if (record.difficulty) {
     // 每个元素只能有一个 data-pagefind-filter，难度过滤必须放在独立元素上。
     parts.push(`<span data-pagefind-filter="difficulty:${escapeHtml(record.difficulty)}"></span>`);
@@ -73,13 +58,12 @@ async function writeBundle(index, outputPath) {
 
 export async function buildCandidates(basePath) {
   const base = `${basePath}/`;
-  const corpus = JSON.parse(await readFile(join(CACHE, 'corpus.json'), 'utf8'));
+  const corpus = JSON.parse(await readFile(join(CACHE, 'corpus-generated.json'), 'utf8'));
   const relativeUrl = (url) => url.replace(base, '');
 
   await rm(SITE, { recursive: true, force: true });
   await mkdir(PROOF, { recursive: true });
   await cp(join(ROOT, 'dist'), SITE, { recursive: true });
-  await annotateResourceAnchors(corpus);
 
   // 方案 A：Pagefind 直接索引未改动的生产 HTML（构建后索引基线）。
   const plainIndex = await pagefind.createIndex({ forceLanguage: 'zh', rootSelector: 'main' });
@@ -113,6 +97,7 @@ export async function buildCandidates(basePath) {
       ...record.searchFields,
       typeKey: record.typeKey,
       type: record.type,
+      pathKind: record.pathKind,
       difficulty: record.difficulty,
       url: record.url,
     })),
@@ -141,6 +126,7 @@ export async function buildCandidates(basePath) {
         summary: record.summary,
         tags: record.tags.join(' '),
         resourceType: record.resourceType,
+        pathKind: record.pathKind,
         difficulty: record.difficulty,
         body: record.body,
         url: record.url,

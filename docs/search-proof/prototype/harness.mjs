@@ -6,6 +6,7 @@ import { stripMarkup } from './strip-markup.mjs';
 import { checkLink } from './link-check.mjs';
 
 export { checkLink };
+export const MAX_RESULTS = 50;
 
 export const QUERIES = [
   'MySQL 索引',
@@ -19,8 +20,12 @@ export const QUERIES = [
   '异常处理',
   '联合索引',
   '接口设计',
+  '构建、测试与持续交付',
+  'Docker 与持续交付',
   'Spring Boot',
   'Java 后端开发',
+  '职业方向',
+  '技术专题',
 ];
 
 export function normalizeLink(rawUrl) {
@@ -39,6 +44,33 @@ function termsOf(query) {
     .filter((part) => part.isWordLike)
     .map((part) => part.segment.toLowerCase())
     .filter((term) => term.length > 0);
+}
+
+function normalizeTitleMatch(value) {
+  return String(value ?? '')
+    .normalize('NFKC')
+    .toLocaleLowerCase('zh-CN')
+    .replace(/[\s\p{P}\p{S}]+/gu, '');
+}
+
+function titlePriority(title, query) {
+  const normalizedTitle = normalizeTitleMatch(title);
+  const normalizedQuery = normalizeTitleMatch(query);
+  if (!normalizedTitle || !normalizedQuery) return 0;
+  if (normalizedTitle === normalizedQuery) return 3;
+  if (normalizedTitle.includes(normalizedQuery)) return 2;
+
+  const queryTerms = termsOf(query).map(normalizeTitleMatch).filter(Boolean);
+  return queryTerms.length > 0 && queryTerms.every((term) => normalizedTitle.includes(term)) ? 1 : 0;
+}
+
+// 各候选先保留引擎返回集合，再统一验证应用层的标题优先规则。
+// 这样比较的是最终用户可见结果，同时不会让分词差异掩盖标题匹配。
+function preferTitleMatches(hits, query) {
+  return hits
+    .map((hit, index) => ({ hit, index, priority: titlePriority(hit.title, query) }))
+    .sort((left, right) => right.priority - left.priority || left.index - right.index)
+    .map(({ hit }) => hit);
 }
 
 export function makeSnippet(text, query, fallback = '') {
@@ -79,8 +111,8 @@ async function createPagefindAdapter(bundleDir, annotated) {
   return {
     async search(query) {
       const { results } = await Pagefind.search(query);
-      const pageResults = await Promise.all(results.slice(0, 12).map((result) => result.data()));
-      return pageResults.map((data, index) => {
+      const pageResults = await Promise.all(results.map((result) => result.data()));
+      const hits = pageResults.map((data, index) => {
         const url = normalizeLink(data.url);
         return {
           id: data.meta?.id ?? '',
@@ -91,6 +123,7 @@ async function createPagefindAdapter(bundleDir, annotated) {
           score: Number(results[index].score ?? 0).toFixed(3),
         };
       });
+      return preferTitleMatches(hits, query).slice(0, MAX_RESULTS);
     },
   };
 }
@@ -104,7 +137,7 @@ async function createMiniSearchAdapter() {
 
   return {
     async search(query) {
-      return index.search(query, { combineWith: 'AND' }).slice(0, 12).map((hit) => ({
+      const hits = index.search(query, { combineWith: 'AND' }).map((hit) => ({
         id: hit.id,
         type: hit.type,
         title: hit.title,
@@ -115,6 +148,7 @@ async function createMiniSearchAdapter() {
         ),
         score: Number(hit.score).toFixed(3),
       }));
+      return preferTitleMatches(hits, query).slice(0, MAX_RESULTS);
     },
   };
 }
@@ -140,7 +174,7 @@ async function createFuseAdapter() {
 
   return {
     async search(query) {
-      return fuse.search(query, { limit: 12 }).map((hit) => {
+      const hits = fuse.search(query).map((hit) => {
         const item = hit.item;
         const bodyMatch = hit.matches?.find((match) => match.key === 'body');
         const snippet = bodyMatch
@@ -160,6 +194,7 @@ async function createFuseAdapter() {
           score: Number(1 - hit.score).toFixed(3),
         };
       });
+      return preferTitleMatches(hits, query).slice(0, MAX_RESULTS);
     },
   };
 }

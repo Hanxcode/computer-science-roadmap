@@ -122,6 +122,22 @@ function assertEvidence(runs, candidate) {
     failures.push(`${candidate}: "MySQL 索引" should rank a title match first`);
   }
 
+  const titleFirstCases = [
+    { query: 'Java 后端开发', titleMatch: 'path:java-backend' },
+    { query: '接口设计', titleMatch: 'point:oop-design' },
+    { query: '构建、测试与持续交付', titleMatch: 'module:build-test-delivery' },
+    { query: 'Docker 与持续交付', titleMatch: 'point:docker-ci-cd' },
+  ];
+  for (const { query, titleMatch } of titleFirstCases) {
+    const hits = byQuery.get(query) ?? [];
+    const titleRank = rankOf(hits, titleMatch);
+    if (titleRank !== 1) {
+      failures.push(
+        `${candidate}: "${query}" should rank exact title match ${titleMatch} first (got ${titleRank ?? 'absent'})`,
+      );
+    }
+  }
+
   // 「并发」查询下，point:collections-generics 仅在正文中提到并发（标题为「集合与泛型」），
   // 必须出现在结果中且排在标题命中的知识点之后，避免标题优先断言空转。
   const concurrencyHits = byQuery.get('并发') ?? [];
@@ -147,6 +163,61 @@ function assertEvidence(runs, candidate) {
   }
 
   return failures;
+}
+
+async function assertFilters(page, basePath, corpus) {
+  const failures = [];
+  const filters = await page.evaluate(async ({ base }) => {
+    const Pagefind = await import(`${base}__search-proof/pagefind-entities/pagefind.js`);
+    Pagefind.options({ baseUrl: base });
+    await Pagefind.init();
+    return Pagefind.filters();
+  }, { base: basePath });
+  const availablePathKinds = new Set(
+    corpus.flatMap((record) => (record.pathKind ?? '').split(/\s+/)).filter(Boolean),
+  );
+  for (const required of availablePathKinds) {
+    if (!filters.path_kind?.[required]) failures.push(`Pagefind path_kind filter missing: ${required}`);
+  }
+
+  const combination = await page.evaluate(async ({ base }) => {
+    const Pagefind = await import(`${base}__search-proof/pagefind-entities/pagefind.js`);
+    Pagefind.options({ baseUrl: base });
+    await Pagefind.init();
+    const { results } = await Pagefind.search('Java', {
+      filters: { type: '知识点', difficulty: '入门', path_kind: '职业方向' },
+    });
+    return Promise.all(results.map((result) => result.data().then((data) => data.meta?.id)));
+  }, { base: basePath });
+  const expected = corpus
+    .filter(
+      (record) =>
+        record.type === '知识点' &&
+        record.difficulty === '入门' &&
+        (record.pathKind ?? '').includes('职业方向'),
+    )
+    .map((record) => record.id);
+  if (combination.length === 0) failures.push('Pagefind combined filter returned no results');
+  for (const id of combination) {
+    if (!expected.includes(id)) failures.push(`Pagefind combined filter returned ineligible entity: ${id}`);
+  }
+
+  const pathKindIds = await page.evaluate(async ({ base }) => {
+    const Pagefind = await import(`${base}__search-proof/pagefind-entities/pagefind.js`);
+    Pagefind.options({ baseUrl: base });
+    await Pagefind.init();
+    const { results } = await Pagefind.search('Java', { filters: { path_kind: '职业方向' } });
+    return Promise.all(results.map((result) => result.data().then((data) => data.meta?.id)));
+  }, { base: basePath });
+  const expectedPathKind = corpus
+    .filter((record) => (record.pathKind ?? '').includes('职业方向'))
+    .map((record) => record.id);
+  if (pathKindIds.length === 0) failures.push('Pagefind path_kind filter returned no results');
+  for (const id of pathKindIds) {
+    if (!expectedPathKind.includes(id)) failures.push(`Pagefind path_kind filter returned ineligible entity: ${id}`);
+  }
+
+  return { filters, combination, pathKind: pathKindIds, failures };
 }
 
 async function main() {
@@ -204,12 +275,7 @@ async function main() {
       }
     }
 
-    const filters = await page.evaluate(async ({ base }) => {
-      const Pagefind = await import(`${base}__search-proof/pagefind-entities/pagefind.js`);
-      Pagefind.options({ baseUrl: base });
-      await Pagefind.init();
-      return Pagefind.filters();
-    }, { base: `${BASE_PATH}/` });
+    const filterChecks = await assertFilters(page, `${BASE_PATH}/`, corpus);
 
     // 通过浏览器在 /computer-science-roadmap/ 子路径下校验所有结果链接和模块锚点。
     const linkChecks = await Promise.all([...linkMap.keys()].map((url) => checkLink(url, origin)));
@@ -224,14 +290,7 @@ async function main() {
         failures.push(`Result link outside base path: ${check.url}`);
       }
     }
-    for (const requiredType of ['学习路径', '学习阶段', '知识模块', '知识点', '学习资源']) {
-      if (!filters.type?.[requiredType]) failures.push(`Pagefind type filter missing: ${requiredType}`);
-    }
-    for (const requiredDifficulty of ['入门', '进阶', '高级']) {
-      if (!filters.difficulty?.[requiredDifficulty]) {
-        failures.push(`Pagefind difficulty filter missing: ${requiredDifficulty}`);
-      }
-    }
+    failures.push(...filterChecks.failures);
     for (const candidate of ASSERTED_CANDIDATES) {
       failures.push(
         ...assertEvidence(
@@ -247,7 +306,11 @@ async function main() {
       corpusCounts: counts,
       queries,
       sizes,
-      filters,
+      filters: filterChecks.filters,
+      filterChecks: {
+        typeAndDifficulty: filterChecks.combination,
+        pathKindCareer: filterChecks.pathKind,
+      },
       runs,
       linkChecks,
       failures,

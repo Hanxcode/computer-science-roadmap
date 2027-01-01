@@ -455,6 +455,9 @@ test('visitor browses the MVP resource library with type, summary, tags, languag
   await expect(library.getByRole('textbox')).toHaveCount(0);
   await expect(library.getByRole('combobox')).toHaveCount(0);
 
+  await expect(library.locator('#resource-liaoxuefeng-java')).toHaveCount(1);
+  await expect(library.locator('#resource-oracle-java-tutorial')).toHaveCount(1);
+
   const oracleTutorial = library.getByRole('article').filter({ hasText: 'The Java Tutorials' });
   await expect(oracleTutorial).toContainText('官方文档');
   await expect(oracleTutorial).toContainText('Oracle 官方 Java 教程');

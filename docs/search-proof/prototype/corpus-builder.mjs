@@ -3,6 +3,13 @@
 export function buildCorpusFromContent(entities, pointBodies, base) {
   const pathById = new Map(entities.paths.map((item) => [item.id, item]));
   const stageById = new Map(entities.stages.map((item) => [item.id, item]));
+  const pointIds = new Set(entities.points.map((item) => item.id));
+  const pathKindByStage = new Map(
+    entities.stages.map((stage) => [stage.id, pathById.get(stage.pathId)?.kind ?? '']),
+  );
+  const pathKindLabels = { career: '职业方向', topic: '技术专题', fundamental: '计算机基础' };
+  const pathKindOfModule = (module) =>
+    pathKindByStage.get(module.stageId ?? '') || pathById.get(module.pathId)?.kind || '';
   const pointBodyById = new Map(pointBodies);
 
   const pathUrl = (path) => {
@@ -22,6 +29,7 @@ export function buildCorpusFromContent(entities, pointBodies, base) {
       summary: path.summary,
       tags: [],
       resourceType: '',
+      pathKind: pathKindLabels[path.kind] ?? '',
       difficulty: '',
       body: '',
       url: pathUrl(path),
@@ -37,6 +45,7 @@ export function buildCorpusFromContent(entities, pointBodies, base) {
       summary: stage.goal,
       tags: [],
       resourceType: '',
+      pathKind: pathKindLabels[pathKindByStage.get(stage.id) ?? ''] ?? '',
       difficulty: '',
       body: '',
       url: stageUrl(stage),
@@ -56,6 +65,7 @@ export function buildCorpusFromContent(entities, pointBodies, base) {
       summary: module.summary,
       tags: [],
       resourceType: '',
+      pathKind: pathKindLabels[pathKindOfModule(module)] ?? '',
       difficulty: '',
       body: '',
       url,
@@ -71,6 +81,7 @@ export function buildCorpusFromContent(entities, pointBodies, base) {
       summary: point.summary,
       tags: [],
       resourceType: '',
+      pathKind: '',
       difficulty: point.difficulty,
       body: pointBodyById.get(point.id) ?? '',
       url: `${base}knowledge/${point.slug}/`,
@@ -86,15 +97,48 @@ export function buildCorpusFromContent(entities, pointBodies, base) {
       summary: resource.summary,
       tags: resource.tags,
       resourceType: resource.type,
+      pathKind: '',
       difficulty: '',
       body: '',
       url: `${base}resources/`,
     });
   }
 
-  // 标题、简介、标签和资源类型用于匹配；内部 ID 与外部 URL 不参与全文匹配（规格决定）。
+  const pathKindByPoint = new Map();
+  for (const placement of entities.placements) {
+    const label = pathKindLabels[pathById.get(placement.pathId)?.kind ?? ''];
+    if (!label) continue;
+    const labels = pathKindByPoint.get(placement.pointId) ?? new Set();
+    labels.add(label);
+    pathKindByPoint.set(placement.pointId, labels);
+  }
+
+  const pathKindByResource = new Map();
+  for (const resource of entities.resources) {
+    const labels = new Set();
+    for (const targetId of resource.targets) {
+      const path = pathById.get(targetId);
+      const stage = stageById.get(targetId);
+      const module = entities.modules.find((item) => item.id === targetId);
+      if (pointIds.has(targetId)) {
+        for (const label of pathKindByPoint.get(targetId) ?? []) labels.add(label);
+        continue;
+      }
+      const kind = path?.kind ?? (stage ? pathKindByStage.get(stage.id) : module ? pathKindOfModule(module) : '');
+      const label = pathKindLabels[kind ?? ''];
+      if (label) labels.add(label);
+    }
+    if (labels.size > 0) pathKindByResource.set(resource.id, [...labels].join(' '));
+  }
+
   return records.map((record) => ({
     ...record,
+    pathKind:
+      record.typeKey === 'point'
+        ? [...(pathKindByPoint.get(record.id) ?? [])].join(' ')
+        : record.typeKey === 'resource'
+          ? pathKindByResource.get(record.id) ?? ''
+          : record.pathKind,
     searchFields: {
       title: record.title,
       summary: record.summary,
