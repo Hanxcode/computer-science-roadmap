@@ -1,0 +1,1084 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-02T05:46:58.537Z",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "totalMemoryBytes": 16944848896
+  },
+  "fixtures": [
+    {
+      "id": "basic",
+      "file": "preserved-basic.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "unordered-list",
+        "ordered-list",
+        "simple-table",
+        "image",
+        "hyperlink",
+        "embedded-attachment"
+      ],
+      "bytes": 33331,
+      "sha256": "cff6d7b6c955806136bc55632cc50d478968e34fa8e6797868d60bdf046c0e76"
+    },
+    {
+      "id": "columns",
+      "file": "degraded-columns.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "multi-column"
+      ],
+      "bytes": 24122,
+      "sha256": "edb61cf1cb86a82d7f73e9daf04a94b3b7f70acd59461e671c95e074847ef178"
+    },
+    {
+      "id": "complexTable",
+      "file": "degraded-complex-table.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "complex-table",
+        "merged-header"
+      ],
+      "bytes": 15994,
+      "sha256": "d520c546f909427e5e54b82e8c70189c9395d1258be72caf13e1a9dd4d6df0b0"
+    },
+    {
+      "id": "scan",
+      "file": "scan-only.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "scanned-image-only"
+      ],
+      "bytes": 25417,
+      "sha256": "3419e9e2347136aace0aaf493321f737aa4ff780831af2b9c419dcee3933de9f"
+    }
+  ],
+  "selection": {
+    "candidate": "pdfjs-dist",
+    "adr": "docs/adr/0007-pdf-parsing-contract.md",
+    "rationale": [
+      "单一依赖即可访问文本几何、链接注释、图片 XObject 与嵌入文件附件",
+      "可通过有界结构适配层区分完整保留、带警告降级和明确不支持",
+      "无需固定旧版 PDF.js 或再叠加独立 Markdown 转换器"
+    ],
+    "rejected": [
+      {
+        "candidate": "pdf-parse",
+        "reasons": [
+          "双栏内容按行交错，阅读顺序不正确",
+          "未暴露嵌入文件附件提取 API",
+          "固定依赖旧版 pdfjs-dist，与顶层 PDF.js 同进程加载时 Worker 版本冲突"
+        ]
+      },
+      {
+        "candidate": "@opendocsg/pdf2md",
+        "reasons": [
+          "普通段落、列表和表格被误判为标题，列表与表格结构丢失",
+          "Markdown 输出不保留图片、链接目标或附件引用；附件只能经 documentParsed 底层回调提取",
+          "双栏内容按行交错"
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "id": "pdfjs",
+      "package": "pdfjs-dist",
+      "module": "pdfjs.mjs",
+      "runner": "runPdfjs",
+      "publishedAt": "2026-11-01T18:22:21.690Z",
+      "unpackedBytes": 37616588,
+      "implementation": "Mozilla PDF.js low-level API：文本几何、注释、图片 XObject 与嵌入附件",
+      "version": "6.5.438",
+      "license": "Apache-2.0",
+      "directDependencies": {},
+      "optionalDependencies": {
+        "@napi-rs/canvas": "^1.0.13"
+      },
+      "typesIncluded": true,
+      "measurement": {
+        "repetitions": 5,
+        "elapsedMs": {
+          "samples": [
+            235.33,
+            252.56,
+            272.28,
+            214.79,
+            210.92
+          ],
+          "min": 210.92,
+          "median": 235.33,
+          "max": 272.28
+        },
+        "maxRssKb": {
+          "samples": [
+            111172,
+            111344,
+            112012,
+            111196,
+            110580
+          ],
+          "min": 110580,
+          "median": 111196,
+          "max": 112012
+        },
+        "finalMemory": {
+          "elapsedMs": 210.9186,
+          "maxRssKb": 110580,
+          "rssBytes": 113233920,
+          "heapUsedBytes": 19707304,
+          "heapTotalBytes": 33775616
+        }
+      },
+      "analysis": {
+        "basic": {
+          "phrases": {
+            "matched": 15,
+            "total": 15,
+            "missing": []
+          },
+          "headings": 3,
+          "emptyHeadings": 0,
+          "lists": 6,
+          "tables": 1,
+          "tableRows": [
+            [
+              "数据结构",
+              "查找",
+              "插入"
+            ],
+            [
+              "数组",
+              "O(1)",
+              "O(n)"
+            ],
+            [
+              "链表",
+              "O(n)",
+              "O(1)"
+            ]
+          ],
+          "images": 1,
+          "links": 1,
+          "linkUrls": [
+            "https://example.com/algorithms"
+          ],
+          "attachments": 1,
+          "attachmentNames": [
+            "algorithm-checklist.txt"
+          ]
+        },
+        "columns": {
+          "phrases": {
+            "matched": 6,
+            "total": 6,
+            "missing": []
+          },
+          "readingOrderCorrect": true
+        },
+        "complexTable": {
+          "phrases": {
+            "matched": 14,
+            "total": 14,
+            "missing": []
+          },
+          "tables": 1,
+          "tableRows": [
+            [
+              "阶段",
+              "延迟指标",
+              "吞吐指标"
+            ],
+            [
+              "阶段",
+              "P50",
+              "P99",
+              "QPS"
+            ],
+            [
+              "读取",
+              "12毫秒",
+              "45毫秒",
+              "1200次/秒"
+            ],
+            [
+              "写入",
+              "20毫秒",
+              "80毫秒",
+              "600次/秒"
+            ]
+          ],
+          "explicitComplexity": true,
+          "warning": true
+        },
+        "scan": {
+          "contentCharacters": 0,
+          "images": 1,
+          "ocrAttempted": false
+        }
+      },
+      "documents": {
+        "basic": {
+          "source": "preserved-basic.pdf",
+          "pages": 1,
+          "text": "数据结构与算法导论\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n常见数据结构\n• 数组：连续内存，支持随机访问。\n• 链表：节点通过指针连接，适合频繁插入。\n• 哈希表：通过键值映射实现平均常数时间查询。\n复杂度示例\n1. 明确问题与输入规模。\n2. 写出递推关系或操作计数。\n3. 比较增长阶并解释结论。\n数据结构 查找 插入\n数组 O(1) O(n)\n链表 O(n) O(1)\n图一：数组与链表的存储方式\n访问算法参考示例\n合成样例，仅用于解析验证。",
+          "markdown": "# 数据结构与算法导论\n\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n\n## 常见数据结构\n\n- 数组：连续内存，支持随机访问。\n- 链表：节点通过指针连接，适合频繁插入。\n- 哈希表：通过键值映射实现平均常数时间查询。\n\n## 复杂度示例\n\n1. 明确问题与输入规模。\n2. 写出递推关系或操作计数。\n3. 比较增长阶并解释结论。\n\n| 数据结构 | 查找 | 插入 |\n| --- | --- | --- |\n| 数组 | O(1) | O(n) |\n| 链表 | O(n) | O(1) |\n\n图一：数组与链表的存储方式\n\n[访问算法参考示例](https://example.com/algorithms)\n\n合成样例，仅用于解析验证。",
+          "fidelity": "preserved",
+          "diagnostics": [],
+          "ocrAttempted": false,
+          "structure": {
+            "headings": [
+              {
+                "text": "数据结构与算法导论",
+                "level": 1,
+                "uncertain": false
+              },
+              {
+                "text": "常见数据结构",
+                "level": 2,
+                "uncertain": false
+              },
+              {
+                "text": "复杂度示例",
+                "level": 2,
+                "uncertain": false
+              }
+            ],
+            "lists": [
+              {
+                "ordered": false,
+                "text": "数组：连续内存，支持随机访问。"
+              },
+              {
+                "ordered": false,
+                "text": "链表：节点通过指针连接，适合频繁插入。"
+              },
+              {
+                "ordered": false,
+                "text": "哈希表：通过键值映射实现平均常数时间查询。"
+              },
+              {
+                "ordered": true,
+                "text": "明确问题与输入规模。"
+              },
+              {
+                "ordered": true,
+                "text": "写出递推关系或操作计数。"
+              },
+              {
+                "ordered": true,
+                "text": "比较增长阶并解释结论。"
+              }
+            ],
+            "tables": [
+              {
+                "page": 1,
+                "complex": false,
+                "rows": [
+                  [
+                    "数据结构",
+                    "查找",
+                    "插入"
+                  ],
+                  [
+                    "数组",
+                    "O(1)",
+                    "O(n)"
+                  ],
+                  [
+                    "链表",
+                    "O(n)",
+                    "O(1)"
+                  ]
+                ],
+                "detection": {
+                  "reasons": [],
+                  "partialVerticalSegments": 0
+                }
+              }
+            ],
+            "images": [
+              {
+                "page": 1,
+                "name": "img_p0_1",
+                "width": 720,
+                "height": 220,
+                "kind": 3,
+                "byteLength": 633600,
+                "sha256": "333f0a270640451c4f7ee56d335d3f3365f46093568cc82eb56979b4cfab1ce1"
+              }
+            ],
+            "links": [
+              {
+                "page": 1,
+                "text": "访问算法参考示例",
+                "url": "https://example.com/algorithms"
+              }
+            ],
+            "attachments": [
+              {
+                "name": "algorithm-checklist.txt",
+                "description": "Synthetic review checklist",
+                "byteLength": 66,
+                "sha256": "0e291196601b9d4371ec5d1a6b50962fb08bde2cdfa5dff3bc076178fb6bade4"
+              }
+            ],
+            "multiColumnBlocks": 0
+          }
+        },
+        "columns": {
+          "source": "degraded-columns.pdf",
+          "pages": 1,
+          "text": "并发请求处理说明\n系统接收请求后，需要协调网络、线程池与数据存储。\n请求阶段\n请求进入网关，网关完成鉴权、限流与路由。\n路由结果决定请求交给哪个服务实例。\n网关同时记录请求编号与超时时间。\n处理阶段\n工作线程领取任务并读取共享状态。\n慢任务需要设置超时与背压保护。\n结果写回缓存后通知等待中的调用方。\n两栏内容必须按左栏后右栏的顺序阅读，不能逐行交错拼接。",
+          "markdown": "# 并发请求处理说明\n\n系统接收请求后，需要协调网络、线程池与数据存储。\n\n## 请求阶段\n\n请求进入网关，网关完成鉴权、限流与路由。\n\n路由结果决定请求交给哪个服务实例。\n\n网关同时记录请求编号与超时时间。\n\n## 处理阶段\n\n工作线程领取任务并读取共享状态。\n\n慢任务需要设置超时与背压保护。\n\n结果写回缓存后通知等待中的调用方。\n\n两栏内容必须按左栏后右栏的顺序阅读，不能逐行交错拼接。",
+          "fidelity": "degraded",
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "code": "MULTI_COLUMN_LAYOUT",
+              "page": 1,
+              "message": "检测到多栏布局；已按左栏后右栏重排，但复杂分栏仍需人工复核。"
+            },
+            {
+              "severity": "warning",
+              "code": "HEADING_UNCERTAIN",
+              "page": 1,
+              "text": "请求阶段",
+              "message": "“请求阶段”字号接近正文，标题层级为推断结果，请人工复核。"
+            },
+            {
+              "severity": "warning",
+              "code": "HEADING_UNCERTAIN",
+              "page": 1,
+              "text": "处理阶段",
+              "message": "“处理阶段”字号接近正文，标题层级为推断结果，请人工复核。"
+            }
+          ],
+          "ocrAttempted": false,
+          "structure": {
+            "headings": [
+              {
+                "text": "并发请求处理说明",
+                "level": 1,
+                "uncertain": false
+              },
+              {
+                "text": "请求阶段",
+                "level": 2,
+                "uncertain": true
+              },
+              {
+                "text": "处理阶段",
+                "level": 2,
+                "uncertain": true
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": [],
+            "multiColumnBlocks": 1
+          }
+        },
+        "complexTable": {
+          "source": "degraded-complex-table.pdf",
+          "pages": 1,
+          "text": "服务性能对比\n下表包含合并表头，用于验证复杂表格不会在无提示的情况下被错误还原。\n阶段 延迟指标 吞吐指标\n阶段 P50 P99 QPS\n读取 12毫秒 45毫秒 1200次/秒\n写入 20毫秒 80毫秒 600次/秒\n说明：合并表头无法用普通 Markdown 表格无损表达。",
+          "markdown": "# 服务性能对比\n\n下表包含合并表头，用于验证复杂表格不会在无提示的情况下被错误还原。\n\n**复杂表格（已降级）**\n- 阶段 | 延迟指标 | 吞吐指标\n- 阶段 | P50 | P99 | QPS\n- 读取 | 12毫秒 | 45毫秒 | 1200次/秒\n- 写入 | 20毫秒 | 80毫秒 | 600次/秒\n\n说明：合并表头无法用普通 Markdown 表格无损表达。",
+          "fidelity": "degraded",
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "code": "COMPLEX_TABLE",
+              "page": 1,
+              "message": "检测到合并单元格、嵌套表头或列数不一致的复杂表格；已保留全部单元格文本并降级为逐行列表，请人工整理结构。"
+            }
+          ],
+          "ocrAttempted": false,
+          "structure": {
+            "headings": [
+              {
+                "text": "服务性能对比",
+                "level": 1,
+                "uncertain": false
+              }
+            ],
+            "lists": [],
+            "tables": [
+              {
+                "page": 1,
+                "complex": true,
+                "rows": [
+                  [
+                    "阶段",
+                    "延迟指标",
+                    "吞吐指标"
+                  ],
+                  [
+                    "阶段",
+                    "P50",
+                    "P99",
+                    "QPS"
+                  ],
+                  [
+                    "读取",
+                    "12毫秒",
+                    "45毫秒",
+                    "1200次/秒"
+                  ],
+                  [
+                    "写入",
+                    "20毫秒",
+                    "80毫秒",
+                    "600次/秒"
+                  ]
+                ],
+                "detection": {
+                  "reasons": [
+                    "inconsistent-cell-count",
+                    "irregular-grid",
+                    "repeated-leading-header"
+                  ],
+                  "partialVerticalSegments": 1
+                }
+              }
+            ],
+            "images": [],
+            "links": [],
+            "attachments": [],
+            "multiColumnBlocks": 0
+          }
+        },
+        "scan": {
+          "source": "scan-only.pdf",
+          "pages": 1,
+          "text": "",
+          "markdown": "",
+          "fidelity": "unsupported",
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "SCANNED_PDF_UNSUPPORTED",
+              "page": 1,
+              "message": "未检测到文本层，疑似扫描型 PDF；首版不执行 OCR，请人工录入或提供文本版本。"
+            }
+          ],
+          "ocrAttempted": false,
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "page": 1,
+                "name": "img_p0_1",
+                "width": 892,
+                "height": 1262,
+                "kind": 3,
+                "byteLength": 4502816,
+                "sha256": "63b674069007de0e37c729ba4af4c06bf03b0009feb2e2c386b03af388d46b8f"
+              }
+            ],
+            "links": [],
+            "attachments": [],
+            "multiColumnBlocks": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "pdf-parse",
+      "package": "pdf-parse",
+      "module": "pdf-parse.mjs",
+      "runner": "runPdfParse",
+      "publishedAt": "2025-10-20T17:35:03.325Z",
+      "unpackedBytes": 21255998,
+      "implementation": "高层文本、表格、图片与链接 API；内部固定依赖 pdfjs-dist@5.4.296",
+      "compatibilityNote": "与顶层 pdfjs-dist@6.5.438 在同一进程加载会出现 API 与 Worker 版本冲突，因此独立进程测量。",
+      "version": "2.4.5",
+      "license": "Apache-2.0",
+      "directDependencies": {
+        "@napi-rs/canvas": "0.1.80",
+        "pdfjs-dist": "5.4.296"
+      },
+      "optionalDependencies": {},
+      "typesIncluded": true,
+      "measurement": {
+        "repetitions": 5,
+        "elapsedMs": {
+          "samples": [
+            301.73,
+            292.13,
+            295.8,
+            289.67,
+            288.37
+          ],
+          "min": 288.37,
+          "median": 292.13,
+          "max": 301.73
+        },
+        "maxRssKb": {
+          "samples": [
+            160516,
+            160132,
+            158900,
+            160532,
+            151280
+          ],
+          "min": 151280,
+          "median": 160132,
+          "max": 160532
+        },
+        "finalMemory": {
+          "elapsedMs": 288.3684,
+          "maxRssKb": 151280,
+          "rssBytes": 154910720,
+          "heapUsedBytes": 18477264,
+          "heapTotalBytes": 25985024
+        }
+      },
+      "analysis": {
+        "basic": {
+          "phrases": {
+            "matched": 15,
+            "total": 15,
+            "missing": []
+          },
+          "headings": 0,
+          "emptyHeadings": 0,
+          "lists": 0,
+          "tables": 1,
+          "tableRows": [
+            [
+              "数据结构",
+              "查找",
+              "插入"
+            ],
+            [
+              "数组",
+              "O(1)",
+              "O(n)"
+            ],
+            [
+              "链表",
+              "O(n)",
+              "O(1)"
+            ]
+          ],
+          "images": 1,
+          "links": 1,
+          "linkUrls": [
+            "https://example.com/algorithms"
+          ],
+          "attachments": 0,
+          "attachmentNames": []
+        },
+        "columns": {
+          "phrases": {
+            "matched": 6,
+            "total": 6,
+            "missing": []
+          },
+          "readingOrderCorrect": false
+        },
+        "complexTable": {
+          "phrases": {
+            "matched": 14,
+            "total": 14,
+            "missing": []
+          },
+          "tables": 1,
+          "tableRows": [
+            [
+              "阶段",
+              "延迟指标",
+              "吞吐指标"
+            ],
+            [
+              "阶段",
+              "P50",
+              "P99",
+              "QPS"
+            ],
+            [
+              "读取",
+              "12毫秒",
+              "45毫秒",
+              "1200次/秒"
+            ],
+            [
+              "写入",
+              "20毫秒",
+              "80毫秒",
+              "600次/秒"
+            ]
+          ],
+          "explicitComplexity": false,
+          "warning": false
+        },
+        "scan": {
+          "contentCharacters": 0,
+          "images": 1,
+          "ocrAttempted": false
+        }
+      },
+      "documents": {
+        "basic": {
+          "source": "preserved-basic.pdf",
+          "pages": 1,
+          "text": "数据结构与算法导论\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n常见数据结构\n• 数组：连续内存，支持随机访问。\n• 链表：节点通过指针连接，适合频繁插入。\n• 哈希表：通过键值映射实现平均常数时间查询。\n复杂度示例\n1. 明确问题与输入规模。\n2. 写出递推关系或操作计数。\n3. 比较增长阶并解释结论。\n数据结构 查找 插入\n数组 O(1) O(n)\n链表 O(n) O(1)\n图一：数组与链表的存储方式\n访问算法参考示例\n合成样例，仅用于解析验证。\n\n-- 1 of 1 --\n\n",
+          "markdown": null,
+          "ocrAttempted": false,
+          "limitations": [
+            "未暴露嵌入文件附件提取 API"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [
+              {
+                "page": 1,
+                "index": 0,
+                "rows": [
+                  [
+                    "数据结构",
+                    "查找",
+                    "插入"
+                  ],
+                  [
+                    "数组",
+                    "O(1)",
+                    "O(n)"
+                  ],
+                  [
+                    "链表",
+                    "O(n)",
+                    "O(1)"
+                  ]
+                ]
+              }
+            ],
+            "images": [
+              {
+                "page": 1,
+                "name": "img_p0_2",
+                "width": 720,
+                "height": 220,
+                "kind": 3,
+                "byteLength": 7962,
+                "sha256": "3946e77a87f11462dfa77615606eb743cca7be2efef416999fb657238680e0cd"
+              }
+            ],
+            "links": [
+              {
+                "page": 1,
+                "text": "访问算法参考示例",
+                "url": "https://example.com/algorithms"
+              }
+            ],
+            "attachments": []
+          }
+        },
+        "columns": {
+          "source": "degraded-columns.pdf",
+          "pages": 1,
+          "text": "并发请求处理说明\n系统接收请求后，需要协调网络、线程池与数据存储。\n请求阶段 处理阶段\n请求进入网关，网关完成鉴权、限流与路由。 工作线程领取任务并读取共享状态。\n路由结果决定请求交给哪个服务实例。 慢任务需要设置超时与背压保护。\n网关同时记录请求编号与超时时间。 结果写回缓存后通知等待中的调用方。\n两栏内容必须按左栏后右栏的顺序阅读，不能逐行交错拼接。\n\n-- 1 of 1 --\n\n",
+          "markdown": null,
+          "ocrAttempted": false,
+          "limitations": [
+            "未暴露嵌入文件附件提取 API"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
+        },
+        "complexTable": {
+          "source": "degraded-complex-table.pdf",
+          "pages": 1,
+          "text": "服务性能对比\n下表包含合并表头，用于验证复杂表格不会在无提示的情况下被错误还原。\n阶段 延迟指标 吞吐指标\n阶段 P50 P99 QPS\n读取 12毫秒 45毫秒 1200次/秒\n写入 20毫秒 80毫秒 600次/秒\n说明：合并表头无法用普通 Markdown 表格无损表达。\n\n-- 1 of 1 --\n\n",
+          "markdown": null,
+          "ocrAttempted": false,
+          "limitations": [
+            "未暴露嵌入文件附件提取 API"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [
+              {
+                "page": 1,
+                "index": 0,
+                "rows": [
+                  [
+                    "阶段",
+                    "延迟指标",
+                    "吞吐指标"
+                  ],
+                  [
+                    "阶段",
+                    "P50",
+                    "P99",
+                    "QPS"
+                  ],
+                  [
+                    "读取",
+                    "12毫秒",
+                    "45毫秒",
+                    "1200次/秒"
+                  ],
+                  [
+                    "写入",
+                    "20毫秒",
+                    "80毫秒",
+                    "600次/秒"
+                  ]
+                ]
+              }
+            ],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
+        },
+        "scan": {
+          "source": "scan-only.pdf",
+          "pages": 1,
+          "text": "\n\n-- 1 of 1 --\n\n",
+          "markdown": null,
+          "ocrAttempted": false,
+          "limitations": [
+            "未暴露嵌入文件附件提取 API"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "page": 1,
+                "name": "img_p0_2",
+                "width": 892,
+                "height": 1262,
+                "kind": 3,
+                "byteLength": 37002,
+                "sha256": "de01c0a58c1bb9b61292183ec0f8dd83edb1fc90561c0a36bab9dd0dd030a8af"
+              }
+            ],
+            "links": [],
+            "attachments": []
+          }
+        }
+      }
+    },
+    {
+      "id": "pdf2md",
+      "package": "@opendocsg/pdf2md",
+      "module": "pdf2md.mjs",
+      "runner": "runPdf2md",
+      "publishedAt": "2026-12-07T03:03:30.447Z",
+      "unpackedBytes": 115097,
+      "implementation": "基于 unpdf 的 Markdown 转换器；提供 documentParsed 底层文档回调",
+      "version": "0.4.1",
+      "license": "MIT",
+      "directDependencies": {
+        "enumify": "^1.0.4",
+        "minimist": "^1.2.5",
+        "unpdf": "^1.4.0"
+      },
+      "optionalDependencies": {},
+      "typesIncluded": true,
+      "measurement": {
+        "repetitions": 5,
+        "elapsedMs": {
+          "samples": [
+            130.01,
+            136.79,
+            134.8,
+            135.55,
+            130.71
+          ],
+          "min": 130.01,
+          "median": 134.8,
+          "max": 136.79
+        },
+        "maxRssKb": {
+          "samples": [
+            79460,
+            86392,
+            86448,
+            86148,
+            86268
+          ],
+          "min": 79460,
+          "median": 86268,
+          "max": 86448
+        },
+        "finalMemory": {
+          "elapsedMs": 130.71429999999998,
+          "maxRssKb": 86268,
+          "rssBytes": 88338432,
+          "heapUsedBytes": 21921688,
+          "heapTotalBytes": 33751040
+        }
+      },
+      "analysis": {
+        "basic": {
+          "phrases": {
+            "matched": 15,
+            "total": 15,
+            "missing": []
+          },
+          "headings": 11,
+          "emptyHeadings": 3,
+          "lists": 0,
+          "tables": 0,
+          "tableRows": null,
+          "images": 0,
+          "links": 0,
+          "linkUrls": [],
+          "attachments": 1,
+          "attachmentNames": [
+            "algorithm-checklist.txt"
+          ]
+        },
+        "columns": {
+          "phrases": {
+            "matched": 6,
+            "total": 6,
+            "missing": []
+          },
+          "readingOrderCorrect": false
+        },
+        "complexTable": {
+          "phrases": {
+            "matched": 14,
+            "total": 14,
+            "missing": []
+          },
+          "tables": 0,
+          "tableRows": null,
+          "explicitComplexity": false,
+          "warning": false
+        },
+        "scan": {
+          "contentCharacters": 0,
+          "images": 0,
+          "ocrAttempted": false
+        }
+      },
+      "documents": {
+        "basic": {
+          "source": "preserved-basic.pdf",
+          "pages": 1,
+          "text": "# 数据结构与算法导论 \n\n### 算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。 \n\n## 常见数据结构 \n\n###\n• 数组：连续内存，支持随机访问。 \n\n###\n• 链表：节点通过指针连接，适合频繁插入。 \n\n###\n• 哈希表：通过键值映射实现平均常数时间查询。 \n\n## 复杂度示例 \n\n### 1. 明确问题与输入规模。 \n\n### 2. 写出递推关系或操作计数。 \n\n### 3. 比较增长阶并解释结论。 \n\n### 数据结构 查找 插入 \n\n 数组 O(1) O(n) 链表 O(n) O(1) \n\n图一：数组与链表的存储方式 \n\n访问算法参考示例 \n\n合成样例，仅用于解析验证。 \n\n\n",
+          "markdown": "# 数据结构与算法导论 \n\n### 算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。 \n\n## 常见数据结构 \n\n###\n• 数组：连续内存，支持随机访问。 \n\n###\n• 链表：节点通过指针连接，适合频繁插入。 \n\n###\n• 哈希表：通过键值映射实现平均常数时间查询。 \n\n## 复杂度示例 \n\n### 1. 明确问题与输入规模。 \n\n### 2. 写出递推关系或操作计数。 \n\n### 3. 比较增长阶并解释结论。 \n\n### 数据结构 查找 插入 \n\n 数组 O(1) O(n) 链表 O(n) O(1) \n\n图一：数组与链表的存储方式 \n\n访问算法参考示例 \n\n合成样例，仅用于解析验证。 \n\n\n",
+          "ocrAttempted": false,
+          "limitations": [
+            "Markdown 输出不保留列表、表格、图片、链接目标或附件引用；嵌入附件只能通过 documentParsed 底层回调提取",
+            "启发式标题分级会把普通段落和列表误判为标题"
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "数据结构与算法导论"
+              },
+              {
+                "level": 3,
+                "text": "算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。"
+              },
+              {
+                "level": 2,
+                "text": "常见数据结构"
+              },
+              {
+                "level": 3,
+                "text": ""
+              },
+              {
+                "level": 3,
+                "text": ""
+              },
+              {
+                "level": 3,
+                "text": ""
+              },
+              {
+                "level": 2,
+                "text": "复杂度示例"
+              },
+              {
+                "level": 3,
+                "text": "1. 明确问题与输入规模。"
+              },
+              {
+                "level": 3,
+                "text": "2. 写出递推关系或操作计数。"
+              },
+              {
+                "level": 3,
+                "text": "3. 比较增长阶并解释结论。"
+              },
+              {
+                "level": 3,
+                "text": "数据结构 查找 插入"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": [
+              {
+                "name": "algorithm-checklist.txt",
+                "description": "Synthetic review checklist",
+                "byteLength": 66,
+                "sha256": "0e291196601b9d4371ec5d1a6b50962fb08bde2cdfa5dff3bc076178fb6bade4"
+              }
+            ]
+          }
+        },
+        "columns": {
+          "source": "degraded-columns.pdf",
+          "pages": 1,
+          "text": "# 并发请求处理说明 \n\n### 系统接收请求后，需要协调网络、线程池与数据存储。 \n\n## 请求阶段 处理阶段 \n\n#### 请求进入网关，网关完成鉴权、限流与路由。 工作线程领取任务并读取共享状态。 \n\n#### 路由结果决定请求交给哪个服务实例。 慢任务需要设置超时与背压保护。 \n\n#### 网关同时记录请求编号与超时时间。 结果写回缓存后通知等待中的调用方。 \n\n### 两栏内容必须按左栏后右栏的顺序阅读，不能逐行交错拼接。 \n\n\n",
+          "markdown": "# 并发请求处理说明 \n\n### 系统接收请求后，需要协调网络、线程池与数据存储。 \n\n## 请求阶段 处理阶段 \n\n#### 请求进入网关，网关完成鉴权、限流与路由。 工作线程领取任务并读取共享状态。 \n\n#### 路由结果决定请求交给哪个服务实例。 慢任务需要设置超时与背压保护。 \n\n#### 网关同时记录请求编号与超时时间。 结果写回缓存后通知等待中的调用方。 \n\n### 两栏内容必须按左栏后右栏的顺序阅读，不能逐行交错拼接。 \n\n\n",
+          "ocrAttempted": false,
+          "limitations": [
+            "Markdown 输出不保留列表、表格、图片、链接目标或附件引用；嵌入附件只能通过 documentParsed 底层回调提取",
+            "启发式标题分级会把普通段落和列表误判为标题"
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "并发请求处理说明"
+              },
+              {
+                "level": 3,
+                "text": "系统接收请求后，需要协调网络、线程池与数据存储。"
+              },
+              {
+                "level": 2,
+                "text": "请求阶段 处理阶段"
+              },
+              {
+                "level": 4,
+                "text": "请求进入网关，网关完成鉴权、限流与路由。 工作线程领取任务并读取共享状态。"
+              },
+              {
+                "level": 4,
+                "text": "路由结果决定请求交给哪个服务实例。 慢任务需要设置超时与背压保护。"
+              },
+              {
+                "level": 4,
+                "text": "网关同时记录请求编号与超时时间。 结果写回缓存后通知等待中的调用方。"
+              },
+              {
+                "level": 3,
+                "text": "两栏内容必须按左栏后右栏的顺序阅读，不能逐行交错拼接。"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
+        },
+        "complexTable": {
+          "source": "degraded-complex-table.pdf",
+          "pages": 1,
+          "text": "# 服务性能对比 \n\n## 下表包含合并表头，用于验证复杂表格不会在无提示的情况下被错误还原。 \n\n## 阶段 延迟指标 吞吐指标 \n\n## 阶段 P50 P99 QPS \n\n## 读取 12毫秒 45毫秒 1200次/秒 \n\n## 写入 20毫秒 80毫秒 600次/秒 \n\n说明：合并表头无法用普通 Markdown 表格无损表达。 \n\n\n",
+          "markdown": "# 服务性能对比 \n\n## 下表包含合并表头，用于验证复杂表格不会在无提示的情况下被错误还原。 \n\n## 阶段 延迟指标 吞吐指标 \n\n## 阶段 P50 P99 QPS \n\n## 读取 12毫秒 45毫秒 1200次/秒 \n\n## 写入 20毫秒 80毫秒 600次/秒 \n\n说明：合并表头无法用普通 Markdown 表格无损表达。 \n\n\n",
+          "ocrAttempted": false,
+          "limitations": [
+            "Markdown 输出不保留列表、表格、图片、链接目标或附件引用；嵌入附件只能通过 documentParsed 底层回调提取",
+            "启发式标题分级会把普通段落和列表误判为标题"
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "服务性能对比"
+              },
+              {
+                "level": 2,
+                "text": "下表包含合并表头，用于验证复杂表格不会在无提示的情况下被错误还原。"
+              },
+              {
+                "level": 2,
+                "text": "阶段 延迟指标 吞吐指标"
+              },
+              {
+                "level": 2,
+                "text": "阶段 P50 P99 QPS"
+              },
+              {
+                "level": 2,
+                "text": "读取 12毫秒 45毫秒 1200次/秒"
+              },
+              {
+                "level": 2,
+                "text": "写入 20毫秒 80毫秒 600次/秒"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
+        },
+        "scan": {
+          "source": "scan-only.pdf",
+          "pages": 1,
+          "text": "\n",
+          "markdown": "\n",
+          "ocrAttempted": false,
+          "limitations": [
+            "Markdown 输出不保留列表、表格、图片、链接目标或附件引用；嵌入附件只能通过 documentParsed 底层回调提取",
+            "启发式标题分级会把普通段落和列表误判为标题"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "fixtureHashesMatch": true,
+    "renderedTitlePixels": {
+      "basic": 1669,
+      "columns": 1505,
+      "complexTable": 1084,
+      "scan": 895
+    },
+    "selectedBasicPreserved": true,
+    "selectedColumnsDegraded": true,
+    "selectedComplexTableDegraded": true,
+    "selectedScanUnsupported": true,
+    "ocrAttempted": false,
+    "comparedParsers": 3
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "generatedBy": "docs/pdf-proof/prototype/generate-fixtures.mjs",
+  "font": {
+    "family": "Noto Sans SC Regular",
+    "package": "@expo-google-fonts/noto-sans-sc@0.4.4",
+    "license": "OFL-1.1"
+  },
+  "fixtures": [
+    {
+      "id": "basic",
+      "file": "preserved-basic.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "unordered-list",
+        "ordered-list",
+        "simple-table",
+        "image",
+        "hyperlink",
+        "embedded-attachment"
+      ],
+      "bytes": 33331,
+      "sha256": "cff6d7b6c955806136bc55632cc50d478968e34fa8e6797868d60bdf046c0e76"
+    },
+    {
+      "id": "columns",
+      "file": "degraded-columns.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "multi-column"
+      ],
+      "bytes": 24122,
+      "sha256": "edb61cf1cb86a82d7f73e9daf04a94b3b7f70acd59461e671c95e074847ef178"
+    },
+    {
+      "id": "complexTable",
+      "file": "degraded-complex-table.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "complex-table",
+        "merged-header"
+      ],
+      "bytes": 15994,
+      "sha256": "d520c546f909427e5e54b82e8c70189c9395d1258be72caf13e1a9dd4d6df0b0"
+    },
+    {
+      "id": "scan",
+      "file": "scan-only.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "scanned-image-only"
+      ],
+      "bytes": 25417,
+      "sha256": "3419e9e2347136aace0aaf493321f737aa4ff780831af2b9c419dcee3933de9f"
+    }
+  ]
+}

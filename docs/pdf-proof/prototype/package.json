@@ -1,0 +1,17 @@
+{
+  "name": "pdf-parsing-proof-prototype",
+  "private": true,
+  "type": "module",
+  "description": "一次性中文 PDF 解析验证原型（非生产依赖）",
+  "scripts": {
+    "fixtures": "node generate-fixtures.mjs",
+    "proof": "node verify.mjs"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/noto-sans-sc": "0.4.4",
+    "@opendocsg/pdf2md": "0.4.1",
+    "pdf-parse": "2.4.5",
+    "pdfjs-dist": "6.5.438",
+    "pdfkit": "0.17.2"
+  }
+}
