@@ -1,4 +1,5 @@
 import { knowledgePointSchema } from '../../../src/content/schemas.ts';
+import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import type { ContentSnapshot } from '../../../src/lib/content-integrity.ts';
 import { digest, originalPath, type ImportPlan } from './plan.ts';
 import { attachmentFiles } from './attachments.ts';
@@ -28,9 +29,7 @@ function confirmed(input: ImportPlan, options: ApplyOptions): ImportPlan {
       !Array.isArray(plan.diagnostics) || plan.diagnostics.some((d) => d.severity === 'error')) {
     throw new Error('计划已阻断，请修正后重新预览。');
   }
-  if (!plan.attachments || plan.diagnostics.some((item) => item.code === 'REFERENCE_MISSING')) {
-    throw new Error('请先处理相对文件引用，再重新预览。');
-  }
+  if (!plan.attachments) throw new Error('请重新预览以确认附件。');
   return plan;
 }
 
@@ -88,8 +87,12 @@ export async function applyImport(input: ImportPlan, options: ApplyOptions): Pro
       }
       changes.push({ ...previous, content: file.content });
     }
-    if (changes.length !== plan.baseline.length) throw new Error('预览基线无效，请重新预览。');
-    for (const change of changes) {
+    const links = [...attachmentPaths(plan.markdown)].filter((path) => !changes.some((file) => file.path === path));
+    if (changes.length + links.length !== plan.baseline.length ||
+        links.some((path, index) => plan.baseline[changes.length + index].path !== path)) {
+      throw new Error('预览基线无效，请重新预览。');
+    }
+    for (const change of plan.baseline) {
       const current = await baselineFor(workspace, change.path);
       if (current.digest !== change.digest) throw new Error(`${change.path} 已改变，请重新预览。`);
     }

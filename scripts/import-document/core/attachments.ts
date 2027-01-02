@@ -17,8 +17,11 @@ async function matchesType(bytes: Buffer, mimeType: string) {
   if (mimeType === 'application/pdf') return bytes.subarray(0, 5).toString() === '%PDF-';
   try {
     const { default: sharp } = await import('sharp');
-    const info = await sharp(bytes).metadata();
-    return mimeType === 'image/' + info.format && !!info.width && !!info.height;
+    const image = sharp(bytes, { failOn: 'warning' });
+    const info = await image.metadata();
+    if (mimeType !== 'image/' + info.format || !info.width || !info.height) return false;
+    await image.resize(1, 1).toBuffer();
+    return true;
   } catch {
     return false;
   }
@@ -43,7 +46,7 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
       if (error instanceof RangeError) {
         diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });
       } else {
-        diagnostics.push({ severity: 'warning', code: 'REFERENCE_MISSING', source, line,
+        diagnostics.push({ severity: 'error', code: 'REFERENCE_MISSING', source, line,
           message: `无法找到或读取引用文件 ${reference}` });
       }
       continue;
@@ -68,7 +71,7 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
         message: `${filename} 仅留在本机，正文保留说明文字。` });
       attachments.set(id, attachment);
     }
-    const suffix = reference.match(/[?#].*$/)?.[0] ?? '';
+    const suffix = reference.match(/#[\p{L}\p{N}_.=-]+$/u)?.[0] ?? '';
     replacements.set(reference, approved ? BASE_PATH + path.slice('public'.length) + suffix : null);
   }
   for (const id of requested) {

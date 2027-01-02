@@ -41,7 +41,7 @@ test('a serializable frozen plan previews Chinese Markdown without changing the 
   assert.equal(await readFile(file, 'utf8'), markdown);
 });
 
-test('relative references retain source lines and missing images warn alongside private images', async (t) => {
+test('relative references retain source lines and missing images block application', async (t) => {
   const workspace = await tempDirectory(t);
   const file = join(workspace, '图文.md');
   const body = [
@@ -54,8 +54,8 @@ test('relative references retain source lines and missing images warn alongside 
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
   const plan = await previewImport(file, { workspace });
   assert.ok(plan.markdown.includes('示例') && !plan.markdown.includes('./图.png'));
-  assert.equal(plan.status, 'warning');
-  assert.equal(plan.fidelity, 'degraded');
+  assert.equal(plan.status, 'blocked');
+  assert.equal(plan.fidelity, 'unsupported');
   assert.deepEqual(plan.references, [
     { kind: 'image', reference: './图.png', line: 3 },
     { kind: 'image', reference: 'missing image.png', line: 4 },
@@ -142,7 +142,7 @@ test('GFM footnote images retain source locations and site links keep the config
   const file = join(workspace, '脚注.md');
   await writeFile(file, '[教程](/computer-science-roadmap/knowledge/mysql-index/)[^图]\n\n[^图]: ![示意](图.png)');
   const plan = await previewImport(file, { workspace });
-  assert.equal(plan.status, 'warning');
+  assert.equal(plan.status, 'blocked');
   assert.deepEqual(plan.references, [{ kind: 'image', reference: '图.png', line: 3 }]);
   assert.equal(plan.diagnostics[0].line, 3);
   const missing = await previewImport(file, { workspace: join(workspace, 'missing') });

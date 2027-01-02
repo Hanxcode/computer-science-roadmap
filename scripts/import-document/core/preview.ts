@@ -147,6 +147,11 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
           message: '该附件或元数据的目标已存在且内容不同。' });
       }
     }
+    for (const path of linked) {
+      if (!baseline.some((entry) => entry.path === path) && checked.ok) {
+        baseline.push(await baselineFor(workspace, path));
+      }
+    }
   } catch (error) {
     diagnostics.push({ severity: 'error', code: 'WORKSPACE_UNREADABLE', source,
       message: error instanceof Error ? error.message : '无法读取工作区。' });

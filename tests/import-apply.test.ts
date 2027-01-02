@@ -155,8 +155,8 @@ test('unresolved relative files cannot be published as broken site links', async
   const { workspace, file } = await example(t);
   await writeFile(file, '# 查询计划\n\n![图](missing.png)');
   const plan = await previewImport(file, { workspace });
-  assert.equal(plan.status, 'warning');
-  await assert.rejects(applyImport(plan, { workspace, confirm: plan.integrity }), /引用/);
+  assert.equal(plan.status, 'blocked');
+  await assert.rejects(applyImport(plan, { workspace, confirm: plan.integrity }), /阻断/);
   assert.deepEqual(await readdir(workspace), []);
 });
 

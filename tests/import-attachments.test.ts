@@ -124,9 +124,23 @@ test('re-imported site URLs refer to existing attachments and broken public file
   assert.equal(missing.status, 'blocked');
   assert.ok(missing.diagnostics.some((item) => item.code === 'REFERENCE_DANGLING'));
   await writeFile(file, '普通文档');
+  await writeFile(join(workspace, path), Buffer.alloc(png.length));
+  await assert.rejects(applyImport(second, { workspace, confirm: second.integrity }), /重新预览/);
   await writeFile(join(workspace, path), '变更');
   await assert.rejects(applyImport(second, { workspace, confirm: second.integrity }), /重新预览/);
   await rm(join(workspace, path));
   const broken = await previewImport(file, { workspace, slug: 'other' });
   assert.ok(broken.diagnostics.some((item) => item.code === 'ATTACHMENT_FILE_INVALID'));
+});
+
+test('approved links keep fragments but remove local paths, and truncated images cannot publish', async (t) => {
+  const { file, workspace, image } = await example(t);
+  await writeFile(file, '[资料](未公开.txt?source=C:/Users/Alice/notes#part)');
+  const { attachments } = await previewImport(file, { workspace });
+  const plan = await previewImport(file, { workspace, publishAttachments: [attachments[0].id] });
+  assert.doesNotMatch(plan.markdown, /Users|Alice/);
+  assert.match(plan.markdown, /#part/);
+  await writeFile(file, '![缺失像素](图%20表.png)');
+  await writeFile(image, png.subarray(0, 44));
+  assert.equal((await previewImport(file, { workspace })).status, 'blocked');
 });

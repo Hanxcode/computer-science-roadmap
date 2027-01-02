@@ -77,10 +77,10 @@ test('CLI previews a Chinese TXT file with the requested knowledge point metadat
   assert.match(plan.integrity, /^[a-f0-9]{64}$/);
 });
 
-test('CLI reports a missing Markdown image as a warning with its source line', async (t) => {
+test('CLI identifies a missing Markdown image by its source line and blocks application', async (t) => {
   const { exitCode, plan } = await preview(t, '图示.md', '# 链表\n\n![图](missing.png)');
-  assert.equal(exitCode, 1);
-  assert.equal(plan.status, 'warning');
+  assert.equal(exitCode, 2);
+  assert.equal(plan.status, 'blocked');
   assert.equal(plan.diagnostics[0].code, 'REFERENCE_MISSING');
   assert.equal(plan.diagnostics[0].line, 3);
   assert.deepEqual(plan.references, [{ kind: 'image', reference: 'missing.png', line: 3 }]);
