@@ -1,0 +1,1342 @@
+{
+  "version": 1,
+  "generatedBy": "scripts/measure-import-limits.ts",
+  "command": "npm run proof:import-limits",
+  "note": "Large synthetic fixtures are generated only in the OS temporary directory and deleted afterwards; only this summary is stored in the repository.",
+  "environment": {
+    "timestamp": "2027-01-02T08:04:57.000Z",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "arch": "x64",
+    "osRelease": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "totalMemoryKiB": 16547704
+  },
+  "limits": {
+    "maxFileBytes": 1048576,
+    "maxBatchFiles": 10,
+    "maxAttachmentTotalBytes": 67108864,
+    "maxDocxExpandedBytes": 4194304
+  },
+  "githubConstraints": [
+    {
+      "title": "About large files on GitHub",
+      "url": "https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github",
+      "facts": [
+        "Git warns when adding or updating a file larger than 50 MiB and blocks files larger than 100 MiB.",
+        "Repositories should ideally remain smaller than 1 GB and strongly less than 5 GB.",
+        "Browser uploads allow at most 25 MiB per file."
+      ]
+    },
+    {
+      "title": "Repository limits",
+      "url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits",
+      "facts": [
+        "Single object size is recommended to stay at or below 1 MB and is enforced at 100 MB.",
+        "On-disk repository size recommendations target 10 GB; push size is enforced at 2 GB.",
+        "Programmatically generated files should be stored outside Git."
+      ]
+    },
+    {
+      "title": "GitHub Pages limits",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+      "facts": [
+        "GitHub Pages source repositories have a recommended limit of 1 GB.",
+        "Published GitHub Pages sites may be no larger than 1 GB.",
+        "GitHub Pages deployments time out after 10 minutes."
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "single-markdown",
+      "description": "Markdown at the single-file limit with an approved referenced TXT attachment",
+      "repeats": 3,
+      "sourceBytes": 1048576,
+      "markdownBytes": 1048635,
+      "workspaceFiles": [
+        {
+          "path": "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+          "bytes": 262144
+        },
+        {
+          "path": "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json",
+          "bytes": 195
+        },
+        {
+          "path": "src/content/points/measure-markdown.md",
+          "bytes": 1048855
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 3394.5959000000003,
+        "medianApprovedPreviewMs": 8521.3203,
+        "medianApplyMs": 5252.002,
+        "medianElapsedMs": 17163.145200000003,
+        "medianMaxRSSKiB": 1047148,
+        "medianWorkspaceBytes": 1311194,
+        "medianAttachmentBytes": 262144
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048576,
+          "markdownBytes": 1048635,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 262144,
+          "draftPreviewMs": 3403.8087,
+          "approvedPreviewMs": 8517.320500000002,
+          "applyMs": 5289.406400000002,
+          "elapsedMs": 17210.547300000002,
+          "baselineRssKiB": 114336,
+          "rssAfterDraftKiB": 737936,
+          "maxRSSKiB": 1017952,
+          "workspaceBytes": 1311194,
+          "attachmentBytes": 262144,
+          "files": [
+            {
+              "path": "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+              "bytes": 262144
+            },
+            {
+              "path": "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json",
+              "bytes": 195
+            },
+            {
+              "path": "src/content/points/measure-markdown.md",
+              "bytes": 1048855
+            }
+          ],
+          "written": [
+            "src/content/points/measure-markdown.md",
+            "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+            "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048576,
+          "markdownBytes": 1048635,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 262144,
+          "draftPreviewMs": 3394.5959000000003,
+          "approvedPreviewMs": 8521.3203,
+          "applyMs": 5217.8348000000005,
+          "elapsedMs": 17133.7619,
+          "baselineRssKiB": 114788,
+          "rssAfterDraftKiB": 740664,
+          "maxRSSKiB": 1047148,
+          "workspaceBytes": 1311194,
+          "attachmentBytes": 262144,
+          "files": [
+            {
+              "path": "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+              "bytes": 262144
+            },
+            {
+              "path": "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json",
+              "bytes": 195
+            },
+            {
+              "path": "src/content/points/measure-markdown.md",
+              "bytes": 1048855
+            }
+          ],
+          "written": [
+            "src/content/points/measure-markdown.md",
+            "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+            "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048576,
+          "markdownBytes": 1048635,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 262144,
+          "draftPreviewMs": 3367.7893,
+          "approvedPreviewMs": 8543.3409,
+          "applyMs": 5252.002,
+          "elapsedMs": 17163.145200000003,
+          "baselineRssKiB": 114012,
+          "rssAfterDraftKiB": 735348,
+          "maxRSSKiB": 1058624,
+          "workspaceBytes": 1311194,
+          "attachmentBytes": 262144,
+          "files": [
+            {
+              "path": "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+              "bytes": 262144
+            },
+            {
+              "path": "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json",
+              "bytes": 195
+            },
+            {
+              "path": "src/content/points/measure-markdown.md",
+              "bytes": 1048855
+            }
+          ],
+          "written": [
+            "src/content/points/measure-markdown.md",
+            "public/attachments/file-6c450f4d4a4c7f21746fd6dd.txt",
+            "src/content/attachments/file-6c450f4d4a4c7f21746fd6dd.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single-txt",
+      "description": "TXT at the single-file limit",
+      "repeats": 3,
+      "sourceBytes": 1048576,
+      "markdownBytes": 1048496,
+      "workspaceFiles": [
+        {
+          "path": "src/content/points/measure-txt.md",
+          "bytes": 1048976
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 14.910500000000013,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 17.60250000000002,
+        "medianElapsedMs": 32.71119999999996,
+        "medianMaxRSSKiB": 124252,
+        "medianWorkspaceBytes": 1048976,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048576,
+          "markdownBytes": 1048496,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 14.910500000000013,
+          "approvedPreviewMs": 0,
+          "applyMs": 17.797799999999995,
+          "elapsedMs": 32.71119999999996,
+          "baselineRssKiB": 114504,
+          "rssAfterDraftKiB": 120148,
+          "maxRSSKiB": 124252,
+          "workspaceBytes": 1048976,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/measure-txt.md",
+              "bytes": 1048976
+            }
+          ],
+          "written": [
+            "src/content/points/measure-txt.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048576,
+          "markdownBytes": 1048496,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 15.526200000000017,
+          "approvedPreviewMs": 0,
+          "applyMs": 17.358599999999967,
+          "elapsedMs": 32.887,
+          "baselineRssKiB": 114088,
+          "rssAfterDraftKiB": 120612,
+          "maxRSSKiB": 124252,
+          "workspaceBytes": 1048976,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/measure-txt.md",
+              "bytes": 1048976
+            }
+          ],
+          "written": [
+            "src/content/points/measure-txt.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048576,
+          "markdownBytes": 1048496,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 14.764299999999992,
+          "approvedPreviewMs": 0,
+          "applyMs": 17.60250000000002,
+          "elapsedMs": 32.3689,
+          "baselineRssKiB": 114280,
+          "rssAfterDraftKiB": 120060,
+          "maxRSSKiB": 123732,
+          "workspaceBytes": 1048976,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/measure-txt.md",
+              "bytes": 1048976
+            }
+          ],
+          "written": [
+            "src/content/points/measure-txt.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single-pdf",
+      "description": "Text PDF at the single-file limit with an approved embedded attachment",
+      "repeats": 3,
+      "sourceBytes": 1048064,
+      "markdownBytes": 481437,
+      "workspaceFiles": [
+        {
+          "path": "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+          "bytes": 347358
+        },
+        {
+          "path": "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json",
+          "bytes": 203
+        },
+        {
+          "path": "src/content/points/measure-pdf.md",
+          "bytes": 481725
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 586.1737,
+        "medianApprovedPreviewMs": 1489.3568,
+        "medianApplyMs": 1039.4831999999997,
+        "medianElapsedMs": 3118.1144999999997,
+        "medianMaxRSSKiB": 506936,
+        "medianWorkspaceBytes": 829286,
+        "medianAttachmentBytes": 347358
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048064,
+          "markdownBytes": 481437,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 347358,
+          "draftPreviewMs": 580.5245,
+          "approvedPreviewMs": 1498.0956,
+          "applyMs": 1039.4831999999997,
+          "elapsedMs": 3118.1144999999997,
+          "baselineRssKiB": 114412,
+          "rssAfterDraftKiB": 313736,
+          "maxRSSKiB": 507628,
+          "workspaceBytes": 829286,
+          "attachmentBytes": 347358,
+          "files": [
+            {
+              "path": "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+              "bytes": 347358
+            },
+            {
+              "path": "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json",
+              "bytes": 203
+            },
+            {
+              "path": "src/content/points/measure-pdf.md",
+              "bytes": 481725
+            }
+          ],
+          "written": [
+            "src/content/points/measure-pdf.md",
+            "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+            "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048064,
+          "markdownBytes": 481437,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 347358,
+          "draftPreviewMs": 586.1737,
+          "approvedPreviewMs": 1472.8816000000002,
+          "applyMs": 1034.4504000000002,
+          "elapsedMs": 3093.5179000000003,
+          "baselineRssKiB": 114032,
+          "rssAfterDraftKiB": 313764,
+          "maxRSSKiB": 506936,
+          "workspaceBytes": 829286,
+          "attachmentBytes": 347358,
+          "files": [
+            {
+              "path": "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+              "bytes": 347358
+            },
+            {
+              "path": "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json",
+              "bytes": 203
+            },
+            {
+              "path": "src/content/points/measure-pdf.md",
+              "bytes": 481725
+            }
+          ],
+          "written": [
+            "src/content/points/measure-pdf.md",
+            "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+            "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1048064,
+          "markdownBytes": 481437,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 347358,
+          "draftPreviewMs": 593.5419999999999,
+          "approvedPreviewMs": 1489.3568,
+          "applyMs": 1040.1771000000003,
+          "elapsedMs": 3123.0879,
+          "baselineRssKiB": 115456,
+          "rssAfterDraftKiB": 312868,
+          "maxRSSKiB": 506404,
+          "workspaceBytes": 829286,
+          "attachmentBytes": 347358,
+          "files": [
+            {
+              "path": "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+              "bytes": 347358
+            },
+            {
+              "path": "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json",
+              "bytes": 203
+            },
+            {
+              "path": "src/content/points/measure-pdf.md",
+              "bytes": 481725
+            }
+          ],
+          "written": [
+            "src/content/points/measure-pdf.md",
+            "public/attachments/file-132b04cbd2af25c06bc4f58d.txt",
+            "src/content/attachments/file-132b04cbd2af25c06bc4f58d.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single-docx",
+      "description": "DOCX at the single-file limit with an approved embedded noise PNG",
+      "repeats": 3,
+      "sourceBytes": 1013315,
+      "markdownBytes": 512,
+      "workspaceFiles": [
+        {
+          "path": "public/attachments/file-cc60011ca74416bb2c38a648.png",
+          "bytes": 1011650
+        },
+        {
+          "path": "src/content/attachments/file-cc60011ca74416bb2c38a648.json",
+          "bytes": 195
+        },
+        {
+          "path": "src/content/points/measure-docx.md",
+          "bytes": 729
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 25.154200000000003,
+        "medianApprovedPreviewMs": 23.26479999999998,
+        "medianApplyMs": 27.394100000000037,
+        "medianElapsedMs": 76.23849999999999,
+        "medianMaxRSSKiB": 142836,
+        "medianWorkspaceBytes": 1012574,
+        "medianAttachmentBytes": 1011650
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1013315,
+          "markdownBytes": 512,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 1011650,
+          "draftPreviewMs": 25.972199999999987,
+          "approvedPreviewMs": 23.130799999999965,
+          "applyMs": 27.394100000000037,
+          "elapsedMs": 76.5059,
+          "baselineRssKiB": 113924,
+          "rssAfterDraftKiB": 120860,
+          "maxRSSKiB": 143272,
+          "workspaceBytes": 1012574,
+          "attachmentBytes": 1011650,
+          "files": [
+            {
+              "path": "public/attachments/file-cc60011ca74416bb2c38a648.png",
+              "bytes": 1011650
+            },
+            {
+              "path": "src/content/attachments/file-cc60011ca74416bb2c38a648.json",
+              "bytes": 195
+            },
+            {
+              "path": "src/content/points/measure-docx.md",
+              "bytes": 729
+            }
+          ],
+          "written": [
+            "src/content/points/measure-docx.md",
+            "public/attachments/file-cc60011ca74416bb2c38a648.png",
+            "src/content/attachments/file-cc60011ca74416bb2c38a648.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1013315,
+          "markdownBytes": 512,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 1011650,
+          "draftPreviewMs": 25.154200000000003,
+          "approvedPreviewMs": 23.417100000000005,
+          "applyMs": 27.658500000000004,
+          "elapsedMs": 76.23849999999999,
+          "baselineRssKiB": 114032,
+          "rssAfterDraftKiB": 120936,
+          "maxRSSKiB": 142836,
+          "workspaceBytes": 1012574,
+          "attachmentBytes": 1011650,
+          "files": [
+            {
+              "path": "public/attachments/file-cc60011ca74416bb2c38a648.png",
+              "bytes": 1011650
+            },
+            {
+              "path": "src/content/attachments/file-cc60011ca74416bb2c38a648.json",
+              "bytes": 195
+            },
+            {
+              "path": "src/content/points/measure-docx.md",
+              "bytes": 729
+            }
+          ],
+          "written": [
+            "src/content/points/measure-docx.md",
+            "public/attachments/file-cc60011ca74416bb2c38a648.png",
+            "src/content/attachments/file-cc60011ca74416bb2c38a648.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 1013315,
+          "markdownBytes": 512,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 1011650,
+          "draftPreviewMs": 24.987599999999986,
+          "approvedPreviewMs": 23.26479999999998,
+          "applyMs": 27.13810000000001,
+          "elapsedMs": 75.40249999999997,
+          "baselineRssKiB": 114168,
+          "rssAfterDraftKiB": 121120,
+          "maxRSSKiB": 142716,
+          "workspaceBytes": 1012574,
+          "attachmentBytes": 1011650,
+          "files": [
+            {
+              "path": "public/attachments/file-cc60011ca74416bb2c38a648.png",
+              "bytes": 1011650
+            },
+            {
+              "path": "src/content/attachments/file-cc60011ca74416bb2c38a648.json",
+              "bytes": 195
+            },
+            {
+              "path": "src/content/points/measure-docx.md",
+              "bytes": 729
+            }
+          ],
+          "written": [
+            "src/content/points/measure-docx.md",
+            "public/attachments/file-cc60011ca74416bb2c38a648.png",
+            "src/content/attachments/file-cc60011ca74416bb2c38a648.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "single-docx-expanded-limit",
+      "description": "Text-heavy DOCX at the allowed expanded OOXML budget",
+      "repeats": 3,
+      "sourceBytes": 138642,
+      "markdownBytes": 3275148,
+      "workspaceFiles": [
+        {
+          "path": "src/content/points/measure-docx-xml.md",
+          "bytes": 3275311
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 786.0303000000001,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 42.77430000000004,
+        "medianElapsedMs": 828.8073999999999,
+        "medianMaxRSSKiB": 510572,
+        "medianWorkspaceBytes": 3275311,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 138642,
+          "markdownBytes": 3275148,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 773.1528000000001,
+          "approvedPreviewMs": 0,
+          "applyMs": 35.75459999999998,
+          "elapsedMs": 808.9101,
+          "baselineRssKiB": 114076,
+          "rssAfterDraftKiB": 502344,
+          "maxRSSKiB": 510572,
+          "workspaceBytes": 3275311,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/measure-docx-xml.md",
+              "bytes": 3275311
+            }
+          ],
+          "written": [
+            "src/content/points/measure-docx-xml.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 138642,
+          "markdownBytes": 3275148,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 786.0303000000001,
+          "approvedPreviewMs": 0,
+          "applyMs": 42.77430000000004,
+          "elapsedMs": 828.8073999999999,
+          "baselineRssKiB": 113992,
+          "rssAfterDraftKiB": 503900,
+          "maxRSSKiB": 512380,
+          "workspaceBytes": 3275311,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/measure-docx-xml.md",
+              "bytes": 3275311
+            }
+          ],
+          "written": [
+            "src/content/points/measure-docx-xml.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 138642,
+          "markdownBytes": 3275148,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 791.4505000000001,
+          "approvedPreviewMs": 0,
+          "applyMs": 43.78970000000004,
+          "elapsedMs": 835.2428,
+          "baselineRssKiB": 114076,
+          "rssAfterDraftKiB": 502404,
+          "maxRSSKiB": 510256,
+          "workspaceBytes": 3275311,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/measure-docx-xml.md",
+              "bytes": 3275311
+            }
+          ],
+          "written": [
+            "src/content/points/measure-docx-xml.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reject-source-markdown",
+      "description": "MARKDOWN one byte above the single-file limit is rejected before reading",
+      "repeats": 3,
+      "sourceBytes": 1048577,
+      "markdownBytes": 0,
+      "workspaceFiles": [],
+      "summary": {
+        "medianDraftPreviewMs": 11.204999999999984,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 0,
+        "medianElapsedMs": 11.206399999999974,
+        "medianMaxRSSKiB": 114888,
+        "medianWorkspaceBytes": 0,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 11.204999999999984,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 11.206399999999974,
+          "baselineRssKiB": 113928,
+          "rssAfterDraftKiB": 114856,
+          "maxRSSKiB": 114856,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 11.941699999999969,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 11.943399999999997,
+          "baselineRssKiB": 114216,
+          "rssAfterDraftKiB": 114888,
+          "maxRSSKiB": 114888,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 10.388100000000009,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 10.389499999999998,
+          "baselineRssKiB": 114580,
+          "rssAfterDraftKiB": 115288,
+          "maxRSSKiB": 115292,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        }
+      ]
+    },
+    {
+      "id": "reject-source-txt",
+      "description": "TXT one byte above the single-file limit is rejected before reading",
+      "repeats": 3,
+      "sourceBytes": 1048577,
+      "markdownBytes": 0,
+      "workspaceFiles": [],
+      "summary": {
+        "medianDraftPreviewMs": 8.627700000000004,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 0,
+        "medianElapsedMs": 8.629400000000032,
+        "medianMaxRSSKiB": 114732,
+        "medianWorkspaceBytes": 0,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 9.04159999999996,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 9.043199999999956,
+          "baselineRssKiB": 113744,
+          "rssAfterDraftKiB": 114220,
+          "maxRSSKiB": 114236,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 8.627700000000004,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 8.629400000000032,
+          "baselineRssKiB": 114212,
+          "rssAfterDraftKiB": 114948,
+          "maxRSSKiB": 114976,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 8.602300000000014,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 8.604200000000048,
+          "baselineRssKiB": 114192,
+          "rssAfterDraftKiB": 114712,
+          "maxRSSKiB": 114732,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        }
+      ]
+    },
+    {
+      "id": "reject-source-pdf",
+      "description": "PDF one byte above the single-file limit is rejected before reading",
+      "repeats": 3,
+      "sourceBytes": 1048577,
+      "markdownBytes": 0,
+      "workspaceFiles": [],
+      "summary": {
+        "medianDraftPreviewMs": 10.569799999999987,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 0,
+        "medianElapsedMs": 10.571499999999958,
+        "medianMaxRSSKiB": 115140,
+        "medianWorkspaceBytes": 0,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 11.614600000000053,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 11.616200000000049,
+          "baselineRssKiB": 115524,
+          "rssAfterDraftKiB": 116420,
+          "maxRSSKiB": 116420,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 10.396400000000028,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 10.3981,
+          "baselineRssKiB": 113720,
+          "rssAfterDraftKiB": 114720,
+          "maxRSSKiB": 114728,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 10.569799999999987,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 10.571499999999958,
+          "baselineRssKiB": 114444,
+          "rssAfterDraftKiB": 115120,
+          "maxRSSKiB": 115140,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        }
+      ]
+    },
+    {
+      "id": "reject-source-docx",
+      "description": "DOCX one byte above the single-file limit is rejected before reading",
+      "repeats": 3,
+      "sourceBytes": 1048577,
+      "markdownBytes": 0,
+      "workspaceFiles": [],
+      "summary": {
+        "medianDraftPreviewMs": 10.921100000000024,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 0,
+        "medianElapsedMs": 10.922500000000014,
+        "medianMaxRSSKiB": 115548,
+        "medianWorkspaceBytes": 0,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 10.921100000000024,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 10.922500000000014,
+          "baselineRssKiB": 114200,
+          "rssAfterDraftKiB": 114856,
+          "maxRSSKiB": 114856,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 10.816300000000012,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 10.817900000000009,
+          "baselineRssKiB": 114752,
+          "rssAfterDraftKiB": 115548,
+          "maxRSSKiB": 115548,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "SOURCE_TOO_LARGE"
+          ],
+          "sourceBytes": 1048577,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 11.200400000000002,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 11.201999999999998,
+          "baselineRssKiB": 115004,
+          "rssAfterDraftKiB": 115984,
+          "maxRSSKiB": 115984,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        }
+      ]
+    },
+    {
+      "id": "reject-docx-expanded",
+      "description": "DOCX above the expanded OOXML budget is rejected before DOM parsing",
+      "repeats": 3,
+      "sourceBytes": 155892,
+      "markdownBytes": 0,
+      "workspaceFiles": [],
+      "summary": {
+        "medianDraftPreviewMs": 11.430999999999983,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 0,
+        "medianElapsedMs": 11.432500000000005,
+        "medianMaxRSSKiB": 115308,
+        "medianWorkspaceBytes": 0,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "DOCX_EXPANDED_TOO_LARGE"
+          ],
+          "sourceBytes": 155892,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 11.196300000000008,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 11.198000000000036,
+          "baselineRssKiB": 114056,
+          "rssAfterDraftKiB": 114840,
+          "maxRSSKiB": 114856,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "DOCX_EXPANDED_TOO_LARGE"
+          ],
+          "sourceBytes": 155892,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 13.600600000000043,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 13.602200000000039,
+          "baselineRssKiB": 114284,
+          "rssAfterDraftKiB": 115308,
+          "maxRSSKiB": 115308,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "DOCX_EXPANDED_TOO_LARGE"
+          ],
+          "sourceBytes": 155892,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 11.430999999999983,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 11.432500000000005,
+          "baselineRssKiB": 115504,
+          "rssAfterDraftKiB": 116564,
+          "maxRSSKiB": 116564,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        }
+      ]
+    },
+    {
+      "id": "batch-limit",
+      "description": "Batch preview at the batch count limit with Markdown, TXT, PDF and DOCX files",
+      "repeats": 3,
+      "summary": {
+        "medianElapsedMs": 7758.2679,
+        "medianMaxRSSKiB": 1028728
+      },
+      "runs": [
+        {
+          "action": "batch",
+          "status": "warning",
+          "entryCount": 10,
+          "entryStates": [
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable"
+          ],
+          "diagnosticCodes": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ]
+          ],
+          "elapsedMs": 7814.3988,
+          "baselineRssKiB": 113932,
+          "maxRSSKiB": 1016908
+        },
+        {
+          "action": "batch",
+          "status": "warning",
+          "entryCount": 10,
+          "entryStates": [
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable"
+          ],
+          "diagnosticCodes": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ]
+          ],
+          "elapsedMs": 7712.983,
+          "baselineRssKiB": 114008,
+          "maxRSSKiB": 1030016
+        },
+        {
+          "action": "batch",
+          "status": "warning",
+          "entryCount": 10,
+          "entryStates": [
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable",
+            "confirmable"
+          ],
+          "diagnosticCodes": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ],
+            [
+              "ATTACHMENT_PRIVATE"
+            ]
+          ],
+          "elapsedMs": 7758.2679,
+          "baselineRssKiB": 114584,
+          "maxRSSKiB": 1028728
+        }
+      ]
+    },
+    {
+      "id": "reject-batch-over",
+      "description": "Batch one above the batch count limit is rejected before reading files",
+      "repeats": 3,
+      "summary": {
+        "medianElapsedMs": 0.14620000000002165,
+        "medianMaxRSSKiB": 114048
+      },
+      "runs": [
+        {
+          "action": "batch-over",
+          "elapsedMs": 0.14620000000002165,
+          "baselineRssKiB": 113940,
+          "maxRSSKiB": 113940,
+          "rejected": true,
+          "errorCode": "BATCH_TOO_LARGE",
+          "errorLimit": 10,
+          "errorActual": 11,
+          "errorMessage": "单次批量最多导入 10 个文件，本次选择了 11 个。"
+        },
+        {
+          "action": "batch-over",
+          "elapsedMs": 0.27309999999999945,
+          "baselineRssKiB": 114032,
+          "maxRSSKiB": 114048,
+          "rejected": true,
+          "errorCode": "BATCH_TOO_LARGE",
+          "errorLimit": 10,
+          "errorActual": 11,
+          "errorMessage": "单次批量最多导入 10 个文件，本次选择了 11 个。"
+        },
+        {
+          "action": "batch-over",
+          "elapsedMs": 0.1453999999999951,
+          "baselineRssKiB": 115228,
+          "maxRSSKiB": 115300,
+          "rejected": true,
+          "errorCode": "BATCH_TOO_LARGE",
+          "errorLimit": 10,
+          "errorActual": 11,
+          "errorMessage": "单次批量最多导入 10 个文件，本次选择了 11 个。"
+        }
+      ]
+    },
+    {
+      "id": "stress-markdown-reader-2x",
+      "description": "Reader-only Markdown stress at twice the single-file limit (policy rejects this size before parsing)",
+      "repeats": 1,
+      "sourceBytes": 2097152,
+      "summary": {
+        "medianElapsedMs": 5600.6019,
+        "medianMaxRSSKiB": 894128
+      },
+      "runs": [
+        {
+          "action": "reader-markdown",
+          "sourceBytes": 2097152,
+          "markdownChars": 980984,
+          "diagnostics": 0,
+          "elapsedMs": 5600.6019,
+          "baselineRssKiB": 115704,
+          "maxRSSKiB": 894128
+        }
+      ]
+    }
+  ]
+}

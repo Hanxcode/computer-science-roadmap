@@ -3,6 +3,7 @@ import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import type { ContentSnapshot } from '../../../src/lib/content-integrity.ts';
 import { digest, originalPath, planStatus, type ImportPlan } from './plan.ts';
 import { attachmentFiles } from './attachments.ts';
+import { assertAttachmentTotal, assertPlanFileLimits, scanAttachmentUsage } from './limits.ts';
 import { withWorkspaceLock, writeTransaction, type FileChange } from './transaction.ts';
 import { baselineFor, checkPoints, newPointPath, readWorkspace, workspaceId } from './workspace.ts';
 
@@ -152,9 +153,11 @@ export async function commitPlans(
     const snapshot = await readWorkspace(workspace);
     const checked = await checkPoints(workspace, snapshot, plans);
     if (!checked.ok) throw new Error(`${checked.diagnostics[0].message}，请重新预览。`);
+    assertPlanFileLimits(plans);
     const prepared = preparePlanChanges(plans, snapshot);
     await validatePlanBaselines(workspace, plans);
     const writes = writesFromChanges(prepared.changes);
+    assertAttachmentTotal(await scanAttachmentUsage(workspace), writes);
     await writeTransaction(workspace, writes, warnings);
     const writePaths = new Set(writes.map(({ path }) => path));
     return {

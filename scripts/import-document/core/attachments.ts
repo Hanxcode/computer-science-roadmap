@@ -1,9 +1,10 @@
 import { isUtf8 } from 'node:buffer';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { BASE_PATH } from '../../../site.config.mjs';
 import { attachmentSchema, MIME_BY_EXTENSION } from '../../../src/content/schemas.ts';
 import { localReference, rewriteReferences } from '../readers/markdown.ts';
+import { IMPORT_LIMITS, limitDiagnostic } from './limits.ts';
 import { digest, type Conversion, type Diagnostic, type PlannedAttachment } from './plan.ts';
 import { attachmentEntry } from './workspace.ts';
 
@@ -41,14 +42,37 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
     let bytes: Buffer;
     let filename: string;
     if (extracted) {
-      bytes = Buffer.from(item.bytes);
       filename = item.filename;
+      if (item.bytes.length > IMPORT_LIMITS.maxFileBytes) {
+        diagnostics.push(limitDiagnostic(
+          'ATTACHMENT_TOO_LARGE',
+          source,
+          `附件 ${filename} 大小为 ${item.bytes.length} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+          IMPORT_LIMITS.maxFileBytes,
+          item.bytes.length,
+          { line },
+        ));
+        continue;
+      }
+      bytes = Buffer.from(item.bytes);
     } else {
       try {
         const path = await localReference(file, reference);
+        filename = basename(path);
+        const info = await stat(path);
+        if (info.size > IMPORT_LIMITS.maxFileBytes) {
+          diagnostics.push(limitDiagnostic(
+            'ATTACHMENT_TOO_LARGE',
+            source,
+            `附件 ${filename} 大小为 ${info.size} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+            IMPORT_LIMITS.maxFileBytes,
+            info.size,
+            { line },
+          ));
+          continue;
+        }
         bytes = files.get(path) ?? await readFile(path);
         files.set(path, bytes);
-        filename = basename(path);
       } catch (error) {
         if (error instanceof RangeError) {
           diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });

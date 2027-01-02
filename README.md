@@ -67,6 +67,10 @@ npm run --silent import -- preview "../笔记/事务隔离.md" --slug transactio
 
 支持 PNG、JPEG、GIF、WebP、PDF 和 UTF-8 编码的 TXT、CSV。已批准文件写入 `public/attachments/`，元数据写入 `src/content/attachments/`。缺失的相对引用需要先修正再应用。
 
+### 导入限制
+
+单个原始文件与单个附件不超过 1 MiB；DOCX 解压后的 OOXML 总量不超过 4 MiB；单次批量最多 10 个文件；`public/attachments/`（含公开留存原件）与 `originals/` 中附件和留存原件的总量不超过 64 MiB，元数据 JSON 不计入。限制在读取、解析或写入前检查：超限计划返回带文件名、行号（适用时）、`limitBytes` 与 `actualBytes` 的阻断诊断（`SOURCE_TOO_LARGE`、`ATTACHMENT_TOO_LARGE`、`DOCX_EXPANDED_TOO_LARGE` 或 `ATTACHMENT_TOTAL_TOO_LARGE`），CLI 退出码为 2；批次数量超限直接失败且不解析任何文件。应用前会在工作区锁内按实际确认的写入复核附件总量，共享附件只计一次，跳过条目和已有同内容附件不计新增字节，失败时不留下部分写入。限制依据、GitHub 官方约束和四格式实测见 [ADR-0010](docs/adr/0010-import-file-batch-and-attachment-limits.md) 与 [实测报告](docs/import-limits-proof/README.md)。
+
 ### 无引用附件检查与清理
 
 无引用附件是 `src/content/attachments/` 中声明的附件，其在知识点 `attachmentIds` 和正文 Markdown 链接或图片中都没有有效引用。报告只读，不修改或删除任何文件，也不清理未知文件、`public/attachments/originals/` 中的公开原件或仓库留存原件。
@@ -94,6 +98,8 @@ PDF 解析方案与支持契约由隔离原型单独验证。运行 `npm run pro
 DOCX 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:docx` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据；运行 `npm run proof:docx:fixtures` 重新生成合成样例。共享导入核心直接依赖根项目锁定的 `fflate@0.8.4` 与 `@xmldom/xmldom@0.9.12`，不依赖原型目录的 `node_modules`。
 
 本地界面形态由工单 20 的一次性原型验证并选定为轻量本地 Web UI，理由、取舍与关键交互见 [ADR-0009](docs/adr/0009-local-ui-shape.md) 和 [验证报告](docs/local-ui-proof/README.md)。运行 `npm run proof:local-ui` 会在隔离原型目录安装验证脚本的 `@playwright/test` 与 Electron 桌面候选依赖，用同一共享导入核心和 Markdown、TXT、PDF、DOCX 合成样例比较轻量 Web UI 与桌面封装的启动、分发、维护、键盘与审阅证据并更新结果文件；确认写入只发生在隔离临时工作区，不影响根项目 `npm ci` 与 `npm run verify`。运行前需已安装根项目依赖与 Playwright Chromium（与 `npm run verify` 相同）。
+
+导入限制由 `npm run proof:import-limits` 实测并更新 [实测报告](docs/import-limits-proof/README.md) 与 `docs/import-limits-proof/results.json`：脚本只在系统临时目录生成 Markdown、TXT、PDF、DOCX 合成大样例，通过共享导入核心测量单文件与批次耗时、峰值内存、工作区和附件实际体积，结束后删除全部临时样例，不向仓库写入大文件。限制值与执行点见 [ADR-0010](docs/adr/0010-import-file-batch-and-attachment-limits.md)。
 
 ## 部署
 

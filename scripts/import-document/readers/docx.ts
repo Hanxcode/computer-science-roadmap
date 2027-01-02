@@ -1,6 +1,7 @@
 import { basename, extname } from 'node:path';
 import { DOMParser } from '@xmldom/xmldom';
 import { strFromU8, unzipSync } from 'fflate';
+import { IMPORT_LIMITS } from '../core/limits.ts';
 import {
   failedConversion,
   lineForPlaceholder,
@@ -1097,13 +1098,30 @@ interface InlineContext {
 export async function readDocx(bytes: Uint8Array, source: string): Promise<Conversion> {
   const fallback = basename(source, extname(source)) || source;
   let zip: Record<string, Uint8Array>;
+  let expandedBytes = 0;
+  let expandedTooLarge = false;
   try {
-    zip = unzipSync(new Uint8Array(bytes));
+    zip = unzipSync(new Uint8Array(bytes), {
+      filter: (file) => {
+        expandedBytes += file.originalSize;
+        if (expandedBytes > IMPORT_LIMITS.maxDocxExpandedBytes) expandedTooLarge = true;
+        return !expandedTooLarge;
+      },
+    });
   } catch (error) {
     return failedConversion(
       source, 'docx', 'CORRUPT_DOCX',
       `无法作为 DOCX 压缩包打开：${error instanceof Error ? error.message : String(error)}`,
     );
+  }
+  if (expandedTooLarge) {
+    const failure = failedConversion(
+      source, 'docx', 'DOCX_EXPANDED_TOO_LARGE',
+      `DOCX 解压后内容为 ${expandedBytes} 字节，超过上限 ${IMPORT_LIMITS.maxDocxExpandedBytes} 字节。`,
+    );
+    failure.diagnostics[0].limitBytes = IMPORT_LIMITS.maxDocxExpandedBytes;
+    failure.diagnostics[0].actualBytes = expandedBytes;
+    return failure;
   }
   try {
     const documentBytes = zip['word/document.xml'];

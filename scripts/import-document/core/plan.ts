@@ -11,6 +11,8 @@ export interface Diagnostic {
   page?: number;
   paragraph?: number;
   table?: number;
+  limitBytes?: number;
+  actualBytes?: number;
 }
 
 export interface Baseline {
