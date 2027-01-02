@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "fixturesManifestSha256": "d3bd14401bc6dfb2d33db31d978385d28e514bdc124c4717fffce0cd559ca1b6",
+  "renderer": {
+    "word": "Microsoft Word 16.0 (Office16, WINWORD.EXE)",
+    "platform": "Windows x64",
+    "method": "Word COM Documents.Open + ExportAsFixedFormat(17) via cscript VBScript",
+    "rasterizer": "PyMuPDF 1.28.2 get_pixmap(dpi=120)",
+    "intermediates": "Temporary directory only; PDF and PNG files are not committed.",
+    "limitations": [
+      "渲染在 Microsoft Word 16.0 与本机 Windows 字体环境（Microsoft YaHei、Calibri）下完成，未在 LibreOffice 或其他平台复核。",
+      "Word 版本、字体或平台变化可能改变分页与像素指纹。",
+      "Word 最终视图隐藏修订删除文字；修订结构检查以 OOXML w:ins/w:del 为准。",
+      "corrupt-not-docx.docx 不是有效压缩包，无法在 Word 打开，不参与渲染；由解析测试确认 CORRUPT_DOCX。"
+    ]
+  },
+  "inspected": [
+    {
+      "fixture": "preserved-basic.docx",
+      "pages": 1,
+      "rasterFiles": [
+        "preserved-basic-page-1.png"
+      ],
+      "result": "inspected",
+      "notes": "标题层级、正文、粗体/斜体/下划线/删除线、两级无序列表、有序列表、内嵌示意图、居中图注、两个下划线链接和 3×3 表格均可见；无裁切、重叠或乱码。"
+    },
+    {
+      "fixture": "degraded-layout.docx",
+      "pages": 1,
+      "rasterFiles": [
+        "degraded-layout-page-1.png"
+      ],
+      "result": "inspected",
+      "notes": "标题、正文、浮动柱状图、图注、橙色边框文本框内两行中文与文本框外正文均可见；无重叠与裁切。"
+    },
+    {
+      "fixture": "degraded-complex-table.docx",
+      "pages": 1,
+      "rasterFiles": [
+        "degraded-complex-table-page-1.png"
+      ],
+      "result": "inspected",
+      "notes": "跨两列表头“延迟指标”和纵向合并的“服务”单元格渲染正确，全部单元格文字与说明清晰。"
+    },
+    {
+      "fixture": "unsupported-content.docx",
+      "pages": 1,
+      "rasterFiles": [
+        "unsupported-content-page-1.png"
+      ],
+      "result": "inspected",
+      "notes": "标题、正文、修订后的插入文字、居中公式 E = mc²、带右上角标 1 的脚注引用与页面底部脚注均可见。Word 最终视图隐藏删除文字，结构检查以 OOXML w:ins/w:del 为准。"
+    }
+  ],
+  "pages": [
+    {
+      "fixture": "preserved-basic.docx",
+      "fixtureSha256": "2f687faa5112a7e09e7ae3a36f96a3b467179efa98bd8c7b374ef6fdfec72382",
+      "page": 1,
+      "widthPx": 993,
+      "heightPx": 1404,
+      "pngSha256": "39ec65a7f427c89fc6a2ffb7b062f94a84831d17b05f291426c928823338e552",
+      "text": "数据结构与算法导论 \n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。 \n分析算法时，需要关注输入规模、增长趋势、最坏情况和平均情况。 \n常见数据结构 \n• 数组：连续内存，支持随机访问。 \n◦ \n扩容时通常按倍数申请新空间。 \n• 链表：节点通过指针连接，适合频繁插入。 \n• 哈希表：通过键值映射实现平均常数时间查询。 \n复杂度示例 \n1. 明确问题与输入规模。 \n2. 写出递推关系或操作计数。 \n3. 比较增长阶并解释结论。 \n下图展示数组与链表的存储方式。 \n \n图一：数组与链表的存储方式 \n更多内容请访问访问算法参考示例，并查看复杂度说明。 \n常见数据结构操作复杂度如下： \n数据结构 \n查找 \n插入 \n数组 \nO(1) \nO(n) \n链表 \nO(n) \nO(1) \n合成样例，仅用于解析验证。"
+    },
+    {
+      "fixture": "degraded-layout.docx",
+      "fixtureSha256": "26e05a7fbbfc8fbd3126ca60bad2a7d7fd61988e056551bff1c2564ede34ab9e",
+      "page": 1,
+      "widthPx": 993,
+      "heightPx": 1404,
+      "pngSha256": "0e38f39b0b01e3ea794843e5255d6f4f4446d3f4c1ea985d9a9a1e5f2f0de7ea",
+      "text": "浮动图片与文本框 \n本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。 \n \n图二：浮动的排序示意图 \n文本框内外文字都应保留，且不能重复。 \n \n文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。 \n文本框提示：注意区分稳定排序与非稳定\n排序。"
+    },
+    {
+      "fixture": "degraded-complex-table.docx",
+      "fixtureSha256": "386120a37c6fa8db1313384afb63bf968b0706c99dce5f9f663a650c5fe726a3",
+      "page": 1,
+      "widthPx": 993,
+      "heightPx": 1404,
+      "pngSha256": "9b019232f03b64427704bb956ffcb3b7fec9ef75167f870b5173095cf9d726eb",
+      "text": "复杂表格样例 \n下表包含合并单元格，用于验证复杂表格降级。 \n延迟指标 \n备注 \n服务 \nP99 \n200 毫秒 \nQPS \n1200 次/秒 \n说明：合并单元格无法用普通 Markdown 表格无损表达。"
+    },
+    {
+      "fixture": "unsupported-content.docx",
+      "fixtureSha256": "7fb4fc1c7be5e60cd5df8dc8a313200271b0fc5da1a6be90ff07d76d10595583",
+      "page": 1,
+      "widthPx": 993,
+      "heightPx": 1404,
+      "pngSha256": "0ae5b5fa54ec8e47033da172d1290ede3e3e240a5dda48823197e33747469937",
+      "text": "导入不支持内容示例 \n正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。 \n修订记录：新增的说明。 \nE = mc² \n脚注示例1，脚注内容不在首版转换范围内。 \n合成样例，仅用于解析验证。 \n \n1 合成脚注：脚注不在首版转换范围内。"
+    }
+  ]
+}

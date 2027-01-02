@@ -1,0 +1,1588 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-02T06:42:35.253Z",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "totalMemoryBytes": 16944848896
+  },
+  "fixtures": [
+    {
+      "id": "basic",
+      "file": "preserved-basic.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "unordered-list",
+        "ordered-list",
+        "nested-list",
+        "simple-table",
+        "inline-image",
+        "image-caption",
+        "hyperlink",
+        "basic-formatting"
+      ],
+      "openable": true,
+      "bytes": 6505,
+      "sha256": "2f687faa5112a7e09e7ae3a36f96a3b467179efa98bd8c7b374ef6fdfec72382"
+    },
+    {
+      "id": "layout",
+      "file": "degraded-layout.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "floating-image",
+        "image-caption",
+        "text-box",
+        "alternate-content-fallback"
+      ],
+      "openable": true,
+      "bytes": 6293,
+      "sha256": "26e05a7fbbfc8fbd3126ca60bad2a7d7fd61988e056551bff1c2564ede34ab9e"
+    },
+    {
+      "id": "complexTable",
+      "file": "degraded-complex-table.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "complex-table",
+        "merged-cells"
+      ],
+      "openable": true,
+      "bytes": 5065,
+      "sha256": "386120a37c6fa8db1313384afb63bf968b0706c99dce5f9f663a650c5fe726a3"
+    },
+    {
+      "id": "unsupported",
+      "file": "unsupported-content.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "tracked-changes",
+        "equation",
+        "footnote"
+      ],
+      "openable": true,
+      "bytes": 5448,
+      "sha256": "7fb4fc1c7be5e60cd5df8dc8a313200271b0fc5da1a6be90ff07d76d10595583"
+    },
+    {
+      "id": "corrupt",
+      "file": "corrupt-not-docx.docx",
+      "features": [
+        "corrupt-file"
+      ],
+      "openable": false,
+      "bytes": 43,
+      "sha256": "f963ed4d85b2fc238ce8270308f4d9848d4436fa5c52f8d69bdd02c7c56e7ea5"
+    }
+  ],
+  "selection": {
+    "candidate": "ooxml",
+    "libraries": [
+      "fflate",
+      "@xmldom/xmldom"
+    ],
+    "adr": "docs/adr/0008-docx-parsing-contract.md",
+    "rationale": [
+      "可直接读取 document.xml、styles.xml、numbering.xml 与 relationships，原生标题、列表、表格、链接和直接文字格式均有确定结果",
+      "wp:inline 与 wp:anchor 在 XML 中可区分，浮动图片可以提取媒体并产生可定位的 FLOATING_IMAGE 诊断",
+      "mc:AlternateContent 只处理 Choice 或 Fallback 一个分支，文本框内容只输出一次并可产生 TEXT_BOX 诊断",
+      "合并单元格、修订、公式和脚注可明确判定为降级或明确不支持，损坏压缩包给出 CORRUPT_DOCX",
+      "两个小型 MIT 依赖，运行成本低于自带 PDF/OCR 全量依赖的方案"
+    ],
+    "rejected": [
+      {
+        "candidate": "mammoth",
+        "reasons": [
+          "wp:anchor 浮动图片被当作普通内嵌图片输出，无 FLOATING_IMAGE 诊断且不记录浮动类型",
+          "文本框内容被展开为普通段落，不产生 TEXT_BOX 诊断，也不保留文本框结构",
+          "合并单元格复杂表格转成 Markdown 后无 COMPLEX_TABLE 警告，表头与行内容出现异常空白",
+          "修订与脚注无诊断，公式只产生泛化的未识别元素警告"
+        ]
+      },
+      {
+        "candidate": "officeparser",
+        "reasons": [
+          "浮动图片、文本框、复杂表格、公式、脚注与修订都没有诊断，fidelity 全部报告为 preserved 或 degraded(仅警告)，无法阻断不支持内容",
+          "Markdown 输出带 YAML frontmatter、标题锚点、HTML div/table 包裹、data URI 图片、LaTeX 公式与脚注语法，超出目标知识点的干净 Markdown 契约",
+          "依赖 pdfjs-dist、tesseract.js、file-type 等 5 个直接依赖与大量传递依赖，engines 要求 Node >=24.22.1，本机 Node 24.15.0 触发 EBADENGINE",
+          "图片与表格结构需要从 AST 二次适配才能得到与其它候选一致的字段"
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "id": "ooxml",
+      "package": "fflate",
+      "packages": [
+        {
+          "name": "fflate",
+          "version": "0.8.4",
+          "license": "MIT",
+          "directDependencies": {},
+          "engines": null,
+          "typesIncluded": true
+        },
+        {
+          "name": "@xmldom/xmldom",
+          "version": "0.9.12",
+          "license": "MIT",
+          "directDependencies": {},
+          "engines": {
+            "node": ">=14.6"
+          },
+          "typesIncluded": true
+        }
+      ],
+      "module": "ooxml.mjs",
+      "implementation": "OOXML 结构适配层：fflate 解包，@xmldom/xmldom 读取 document、styles、numbering 与 relationships",
+      "version": "0.8.4",
+      "license": "MIT",
+      "measurement": {
+        "repetitions": 5,
+        "elapsedMs": {
+          "samples": [
+            65.51,
+            65.06,
+            63.12,
+            68.15,
+            91.61
+          ],
+          "min": 63.12,
+          "median": 65.51,
+          "max": 91.61
+        },
+        "maxRssKb": {
+          "samples": [
+            70780,
+            67444,
+            72752,
+            68176,
+            68808
+          ],
+          "min": 67444,
+          "median": 68808,
+          "max": 72752
+        },
+        "finalMemory": {
+          "elapsedMs": 91.60979999999999,
+          "maxRssKb": 68808,
+          "rssBytes": 68755456,
+          "heapUsedBytes": 10769984,
+          "heapTotalBytes": 19603456
+        }
+      },
+      "analysis": {
+        "basic": {
+          "phrases": {
+            "total": 24,
+            "matched": 24,
+            "missing": []
+          },
+          "headingLevels": [
+            1,
+            2,
+            2
+          ],
+          "lists": 7,
+          "nestedLists": 1,
+          "tableRows": [
+            [
+              "数据结构",
+              "查找",
+              "插入"
+            ],
+            [
+              "数组",
+              "O(1)",
+              "O(n)"
+            ],
+            [
+              "链表",
+              "O(n)",
+              "O(1)"
+            ]
+          ],
+          "images": 1,
+          "imageSha256s": [
+            "5031c2db35cd8e47ebaf5cd1c37e6b4bc04a2280a2152fce3f552e1f6f200445"
+          ],
+          "imageDimensions": [
+            [
+              360,
+              110
+            ]
+          ],
+          "linkUrls": [
+            "https://example.com/algorithms",
+            "https://example.com/complexity"
+          ],
+          "formattingPresence": {
+            "bold": true,
+            "italic": true,
+            "underline": true,
+            "strikethrough": true
+          },
+          "captionPresent": true,
+          "markdownHasCleanTable": true,
+          "markdownFeatures": {
+            "hasFrontmatter": false,
+            "hasHeadingAnchors": false,
+            "hasInlineHtml": false,
+            "hasDataUri": false,
+            "hasAttachmentPlaceholder": true
+          }
+        },
+        "layout": {
+          "phrases": {
+            "total": 6,
+            "matched": 6,
+            "missing": []
+          },
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "FLOATING_IMAGE",
+            "TEXT_BOX"
+          ],
+          "floatingImageDiagnosed": true,
+          "textBoxDiagnosed": true,
+          "imageSha256s": [
+            "6a732209956c73c425a24aeaf1e8ac59226429383814678020b10798eab4c3e3"
+          ],
+          "imageKind": "floating",
+          "textBoxOccurrences": 1,
+          "textBoxesStructured": 1,
+          "markdownQuote": true
+        },
+        "complexTable": {
+          "phrases": {
+            "total": 10,
+            "matched": 10,
+            "missing": []
+          },
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "COMPLEX_TABLE"
+          ],
+          "complex": true,
+          "warning": true,
+          "markdownHasGfmTable": false,
+          "markdownHasHtmlTable": false,
+          "markdownHasBulletRows": true
+        },
+        "unsupported": {
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "UNSUPPORTED_REVISION",
+            "UNSUPPORTED_REVISION",
+            "UNSUPPORTED_EQUATION",
+            "UNSUPPORTED_FOOTNOTE"
+          ],
+          "revisionDiagnosed": true,
+          "equationDiagnosed": true,
+          "footnoteDiagnosed": true,
+          "equationInMarkdown": false,
+          "footnoteTextInMarkdown": false,
+          "deletedTextPresent": false,
+          "insertedTextPresent": true
+        },
+        "corrupt": {
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "CORRUPT_DOCX"
+          ],
+          "markdownEmpty": true,
+          "textEmpty": true
+        }
+      },
+      "documents": {
+        "basic": {
+          "source": "preserved-basic.docx",
+          "fidelity": "preserved",
+          "text": "数据结构与算法导论\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n分析算法时，需要关注输入规模、增长趋势、最坏情况和平均情况。\n常见数据结构\n数组：连续内存，支持随机访问。\n扩容时通常按倍数申请新空间。\n链表：节点通过指针连接，适合频繁插入。\n哈希表：通过键值映射实现平均常数时间查询。\n复杂度示例\n明确问题与输入规模。\n写出递推关系或操作计数。\n比较增长阶并解释结论。\n下图展示数组与链表的存储方式。\n图一：数组与链表的存储方式\n更多内容请访问访问算法参考示例，并查看复杂度说明。\n常见数据结构操作复杂度如下：\n数据结构\n查找\n插入\n数组\nO(1)\nO(n)\n链表\nO(n)\nO(1)\n合成样例，仅用于解析验证。",
+          "markdown": "# 数据结构与算法导论\n\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n\n分析算法时，需要关注**输入规模**、*增长趋势*、<u>最坏情况</u>和~~平均情况~~。\n\n## 常见数据结构\n\n- 数组：连续内存，支持随机访问。\n  - 扩容时通常按倍数申请新空间。\n- 链表：节点通过指针连接，适合频繁插入。\n- 哈希表：通过键值映射实现平均常数时间查询。\n\n## 复杂度示例\n\n1. 明确问题与输入规模。\n2. 写出递推关系或操作计数。\n3. 比较增长阶并解释结论。\n\n下图展示数组与链表的存储方式。\n\n![数组与链表的存储方式](__docx__/image1.png)\n\n图一：数组与链表的存储方式\n\n更多内容请访问[访问算法参考示例](https://example.com/algorithms)，并查看[复杂度说明](https://example.com/complexity)。\n\n常见数据结构操作复杂度如下：\n\n| 数据结构 | 查找 | 插入 |\n| --- | --- | --- |\n| 数组 | O(1) | O(n) |\n| 链表 | O(n) | O(1) |\n\n合成样例，仅用于解析验证。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "数据结构与算法导论"
+              },
+              {
+                "level": 2,
+                "text": "常见数据结构"
+              },
+              {
+                "level": 2,
+                "text": "复杂度示例"
+              }
+            ],
+            "lists": [
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "数组：连续内存，支持随机访问。"
+              },
+              {
+                "ordered": false,
+                "level": 1,
+                "text": "扩容时通常按倍数申请新空间。"
+              },
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "链表：节点通过指针连接，适合频繁插入。"
+              },
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "哈希表：通过键值映射实现平均常数时间查询。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "明确问题与输入规模。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "写出递推关系或操作计数。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "比较增长阶并解释结论。"
+              }
+            ],
+            "tables": [
+              {
+                "rows": [
+                  [
+                    "数据结构",
+                    "查找",
+                    "插入"
+                  ],
+                  [
+                    "数组",
+                    "O(1)",
+                    "O(n)"
+                  ],
+                  [
+                    "链表",
+                    "O(n)",
+                    "O(1)"
+                  ]
+                ],
+                "complex": false
+              }
+            ],
+            "images": [
+              {
+                "name": "image1.png",
+                "mimeType": "image/png",
+                "byteLength": 598,
+                "sha256": "5031c2db35cd8e47ebaf5cd1c37e6b4bc04a2280a2152fce3f552e1f6f200445",
+                "width": 360,
+                "height": 110,
+                "kind": "inline",
+                "alt": "数组与链表的存储方式",
+                "placeholder": "__docx__/image1.png"
+              }
+            ],
+            "links": [
+              {
+                "text": "访问算法参考示例",
+                "url": "https://example.com/algorithms"
+              },
+              {
+                "text": "复杂度说明",
+                "url": "https://example.com/complexity"
+              }
+            ],
+            "formatting": {
+              "bold": [
+                "输入规模"
+              ],
+              "italic": [
+                "增长趋势"
+              ],
+              "underline": [
+                "最坏情况"
+              ],
+              "strikethrough": [
+                "平均情况"
+              ]
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "layout": {
+          "source": "degraded-layout.docx",
+          "fidelity": "degraded",
+          "text": "浮动图片与文本框\n本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。\n图二：浮动的排序示意图\n文本框内外文字都应保留，且不能重复。\n文本框提示：注意区分稳定排序与非稳定排序。\n文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。",
+          "markdown": "# 浮动图片与文本框\n\n本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。\n\n![浮动的排序示意图](__docx__/image1.png)\n\n图二：浮动的排序示意图\n\n文本框内外文字都应保留，且不能重复。\n\n> 文本框提示：注意区分稳定排序与非稳定排序。\n\n文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。",
+          "diagnostics": [
+            {
+              "code": "FLOATING_IMAGE",
+              "message": "浮动图片 image1.png 已提取，但浮动位置与环绕方式降级为正文图片。",
+              "location": {
+                "paragraph": 3
+              }
+            },
+            {
+              "code": "TEXT_BOX",
+              "message": "文本框内容已按引用段落保留并标记降级：文本框提示：注意区分稳定排序与非稳定排序。",
+              "location": {
+                "paragraph": 6
+              }
+            }
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "浮动图片与文本框"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "name": "image1.png",
+                "mimeType": "image/png",
+                "byteLength": 562,
+                "sha256": "6a732209956c73c425a24aeaf1e8ac59226429383814678020b10798eab4c3e3",
+                "width": 320,
+                "height": 120,
+                "kind": "floating",
+                "alt": "浮动的排序示意图",
+                "placeholder": "__docx__/image1.png"
+              }
+            ],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [
+              {
+                "text": "文本框提示：注意区分稳定排序与非稳定排序。"
+              }
+            ],
+            "attachments": []
+          }
+        },
+        "complexTable": {
+          "source": "degraded-complex-table.docx",
+          "fidelity": "degraded",
+          "text": "复杂表格样例\n下表包含合并单元格，用于验证复杂表格降级。\n延迟指标\n备注\n服务\nP99\n200毫秒\n服务\nQPS\n1200次/秒\n说明：合并单元格无法用普通 Markdown 表格无损表达。",
+          "markdown": "# 复杂表格样例\n\n下表包含合并单元格，用于验证复杂表格降级。\n\n- 延迟指标 / 备注\n- 服务 / P99 / 200毫秒\n- 服务 / QPS / 1200次/秒\n\n说明：合并单元格无法用普通 Markdown 表格无损表达。",
+          "diagnostics": [
+            {
+              "code": "COMPLEX_TABLE",
+              "message": "表格包含合并单元格、嵌套表格或不规则列，已按行降级为列表。",
+              "location": {
+                "table": 1
+              }
+            }
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "复杂表格样例"
+              }
+            ],
+            "lists": [],
+            "tables": [
+              {
+                "rows": [
+                  [
+                    "延迟指标",
+                    "备注"
+                  ],
+                  [
+                    "服务",
+                    "P99",
+                    "200毫秒"
+                  ],
+                  [
+                    "服务",
+                    "QPS",
+                    "1200次/秒"
+                  ]
+                ],
+                "complex": true
+              }
+            ],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "unsupported": {
+          "source": "unsupported-content.docx",
+          "fidelity": "unsupported",
+          "text": "导入不支持内容示例\n正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。\n修订记录：新增的说明。\n脚注示例，脚注内容不在首版转换范围内。\n合成样例，仅用于解析验证。",
+          "markdown": "# 导入不支持内容示例\n\n正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。\n\n修订记录：新增的说明。\n\n脚注示例，脚注内容不在首版转换范围内。\n\n合成样例，仅用于解析验证。",
+          "diagnostics": [
+            {
+              "code": "UNSUPPORTED_REVISION",
+              "message": "存在修订插入内容，首版不支持转换修订记录。",
+              "location": {
+                "paragraph": 3
+              }
+            },
+            {
+              "code": "UNSUPPORTED_REVISION",
+              "message": "存在修订删除内容，首版不支持转换修订记录。",
+              "location": {
+                "paragraph": 3
+              }
+            },
+            {
+              "code": "UNSUPPORTED_EQUATION",
+              "message": "存在公式对象，首版不支持转换为 Markdown。",
+              "location": {
+                "paragraph": 4
+              }
+            },
+            {
+              "code": "UNSUPPORTED_FOOTNOTE",
+              "message": "存在脚注或尾注引用，首版不支持转换。",
+              "location": {
+                "paragraph": 5
+              }
+            }
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "导入不支持内容示例"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "corrupt": {
+          "source": "corrupt-not-docx.docx",
+          "fidelity": "unsupported",
+          "text": "",
+          "markdown": "",
+          "diagnostics": [
+            {
+              "code": "CORRUPT_DOCX",
+              "message": "无法作为 DOCX 压缩包打开：invalid zip data"
+            }
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        }
+      }
+    },
+    {
+      "id": "mammoth",
+      "package": "mammoth",
+      "packages": [
+        {
+          "name": "mammoth",
+          "version": "1.13.1",
+          "license": "BSD-2-Clause",
+          "directDependencies": {
+            "@xmldom/xmldom": "^0.8.6",
+            "argparse": "^3.0.3",
+            "base64-js": "^1.5.1",
+            "dingbat-to-unicode": "^1.0.1",
+            "jszip": "^3.7.1",
+            "lop": "^0.4.2",
+            "underscore": "^1.13.1",
+            "xmlbuilder": "^10.0.0"
+          },
+          "engines": {
+            "node": ">=12.0.0"
+          },
+          "typesIncluded": false
+        },
+        {
+          "name": "turndown",
+          "version": "7.2.5",
+          "license": "MIT",
+          "directDependencies": {
+            "@mixmark-io/domino": "^2.2.0"
+          },
+          "engines": {
+            "node": ">=18",
+            "npm": ">=9"
+          },
+          "typesIncluded": false
+        },
+        {
+          "name": "turndown-plugin-gfm",
+          "version": "1.0.2",
+          "license": "MIT",
+          "directDependencies": {},
+          "engines": null,
+          "typesIncluded": false
+        },
+        {
+          "name": "htmlparser2",
+          "version": "12.0.0",
+          "license": "MIT",
+          "directDependencies": {
+            "domelementtype": "^3.0.0",
+            "domhandler": "^6.0.0",
+            "domutils": "^4.0.2",
+            "entities": "^8.0.0"
+          },
+          "engines": {
+            "node": ">=20.19.0"
+          },
+          "typesIncluded": true
+        }
+      ],
+      "module": "mammoth.mjs",
+      "implementation": "Mammoth Word→HTML 语义转换，显式映射下划线与图注，再用 htmlparser2 读取结构、Turndown GFM 转 Markdown",
+      "compatibilityNote": "使用 styleMap `u => u` 保留下划线，`p[style-name='caption']` 映射图注样式。",
+      "version": "1.13.1",
+      "license": "BSD-2-Clause",
+      "measurement": {
+        "repetitions": 5,
+        "elapsedMs": {
+          "samples": [
+            219.81,
+            212.25,
+            166.36,
+            162.26,
+            161.44
+          ],
+          "min": 161.44,
+          "median": 166.36,
+          "max": 219.81
+        },
+        "maxRssKb": {
+          "samples": [
+            81748,
+            84044,
+            83492,
+            84096,
+            84076
+          ],
+          "min": 81748,
+          "median": 84044,
+          "max": 84096
+        },
+        "finalMemory": {
+          "elapsedMs": 161.4376,
+          "maxRssKb": 84076,
+          "rssBytes": 82997248,
+          "heapUsedBytes": 17306144,
+          "heapTotalBytes": 32735232
+        }
+      },
+      "analysis": {
+        "basic": {
+          "phrases": {
+            "total": 24,
+            "matched": 24,
+            "missing": []
+          },
+          "headingLevels": [
+            1,
+            2,
+            2
+          ],
+          "lists": 7,
+          "nestedLists": 1,
+          "tableRows": [
+            [
+              "数据结构",
+              "查找",
+              "插入"
+            ],
+            [
+              "数组",
+              "O(1)",
+              "O(n)"
+            ],
+            [
+              "链表",
+              "O(n)",
+              "O(1)"
+            ]
+          ],
+          "images": 1,
+          "imageSha256s": [
+            "5031c2db35cd8e47ebaf5cd1c37e6b4bc04a2280a2152fce3f552e1f6f200445"
+          ],
+          "imageDimensions": [
+            [
+              360,
+              110
+            ]
+          ],
+          "linkUrls": [
+            "https://example.com/algorithms",
+            "https://example.com/complexity"
+          ],
+          "formattingPresence": {
+            "bold": true,
+            "italic": true,
+            "underline": true,
+            "strikethrough": true
+          },
+          "captionPresent": true,
+          "markdownHasCleanTable": false,
+          "markdownFeatures": {
+            "hasFrontmatter": false,
+            "hasHeadingAnchors": false,
+            "hasInlineHtml": false,
+            "hasDataUri": false,
+            "hasAttachmentPlaceholder": true
+          }
+        },
+        "layout": {
+          "phrases": {
+            "total": 6,
+            "matched": 6,
+            "missing": []
+          },
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "floatingImageDiagnosed": false,
+          "textBoxDiagnosed": false,
+          "imageSha256s": [
+            "6a732209956c73c425a24aeaf1e8ac59226429383814678020b10798eab4c3e3"
+          ],
+          "imageKind": null,
+          "textBoxOccurrences": 1,
+          "textBoxesStructured": 0,
+          "markdownQuote": false
+        },
+        "complexTable": {
+          "phrases": {
+            "total": 10,
+            "matched": 10,
+            "missing": []
+          },
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "complex": true,
+          "warning": false,
+          "markdownHasGfmTable": true,
+          "markdownHasHtmlTable": false,
+          "markdownHasBulletRows": false
+        },
+        "unsupported": {
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MAMMOTH_WARNING"
+          ],
+          "revisionDiagnosed": false,
+          "equationDiagnosed": false,
+          "footnoteDiagnosed": false,
+          "equationInMarkdown": false,
+          "footnoteTextInMarkdown": true,
+          "deletedTextPresent": false,
+          "insertedTextPresent": true
+        },
+        "corrupt": {
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "CORRUPT_DOCX"
+          ],
+          "markdownEmpty": true,
+          "textEmpty": true
+        }
+      },
+      "documents": {
+        "basic": {
+          "source": "preserved-basic.docx",
+          "fidelity": "preserved",
+          "text": "数据结构与算法导论算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。分析算法时，需要关注输入规模、增长趋势、最坏情况和平均情况。常见数据结构数组：连续内存，支持随机访问。扩容时通常按倍数申请新空间。链表：节点通过指针连接，适合频繁插入。哈希表：通过键值映射实现平均常数时间查询。复杂度示例明确问题与输入规模。写出递推关系或操作计数。比较增长阶并解释结论。下图展示数组与链表的存储方式。图一：数组与链表的存储方式更多内容请访问访问算法参考示例，并查看复杂度说明。常见数据结构操作复杂度如下：数据结构查找插入数组O(1)O(n)链表O(n)O(1)合成样例，仅用于解析验证。",
+          "markdown": "# 数据结构与算法导论\n\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n\n分析算法时，需要关注**输入规模**、_增长趋势_、<u>最坏情况</u>和~~平均情况~~。\n\n## 常见数据结构\n\n-   数组：连续内存，支持随机访问。\n    -   扩容时通常按倍数申请新空间。\n-   链表：节点通过指针连接，适合频繁插入。\n-   哈希表：通过键值映射实现平均常数时间查询。\n\n## 复杂度示例\n\n1.  明确问题与输入规模。\n2.  写出递推关系或操作计数。\n3.  比较增长阶并解释结论。\n\n下图展示数组与链表的存储方式。\n\n![数组与链表的存储方式](__docx__/image-1.png)\n\n图一：数组与链表的存储方式\n\n更多内容请访问[访问算法参考示例](https://example.com/algorithms)，并查看[复杂度说明](https://example.com/complexity)。\n\n常见数据结构操作复杂度如下：\n\n| \n数据结构\n\n | \n\n查找\n\n | \n\n插入\n\n |\n| --- | --- | --- |\n| \n\n数组\n\n | \n\nO(1)\n\n | \n\nO(n)\n\n |\n| \n\n链表\n\n | \n\nO(n)\n\n | \n\nO(1)\n\n |\n\n合成样例，仅用于解析验证。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "数据结构与算法导论"
+              },
+              {
+                "level": 2,
+                "text": "常见数据结构"
+              },
+              {
+                "level": 2,
+                "text": "复杂度示例"
+              }
+            ],
+            "lists": [
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "数组：连续内存，支持随机访问。"
+              },
+              {
+                "ordered": false,
+                "level": 1,
+                "text": "扩容时通常按倍数申请新空间。"
+              },
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "链表：节点通过指针连接，适合频繁插入。"
+              },
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "哈希表：通过键值映射实现平均常数时间查询。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "明确问题与输入规模。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "写出递推关系或操作计数。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "比较增长阶并解释结论。"
+              }
+            ],
+            "tables": [
+              {
+                "rows": [
+                  [
+                    "数据结构",
+                    "查找",
+                    "插入"
+                  ],
+                  [
+                    "数组",
+                    "O(1)",
+                    "O(n)"
+                  ],
+                  [
+                    "链表",
+                    "O(n)",
+                    "O(1)"
+                  ]
+                ],
+                "complex": false
+              }
+            ],
+            "images": [
+              {
+                "name": "image-1.png",
+                "mimeType": "image/png",
+                "byteLength": 598,
+                "sha256": "5031c2db35cd8e47ebaf5cd1c37e6b4bc04a2280a2152fce3f552e1f6f200445",
+                "width": 360,
+                "height": 110,
+                "alt": "数组与链表的存储方式",
+                "placeholder": "__docx__/image-1.png",
+                "kind": null
+              }
+            ],
+            "links": [
+              {
+                "text": "访问算法参考示例",
+                "url": "https://example.com/algorithms"
+              },
+              {
+                "text": "复杂度说明",
+                "url": "https://example.com/complexity"
+              }
+            ],
+            "formatting": {
+              "bold": [
+                "输入规模"
+              ],
+              "italic": [
+                "增长趋势"
+              ],
+              "underline": [
+                "最坏情况"
+              ],
+              "strikethrough": [
+                "平均情况"
+              ]
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "layout": {
+          "source": "degraded-layout.docx",
+          "fidelity": "preserved",
+          "text": "浮动图片与文本框本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。图二：浮动的排序示意图文本框内外文字都应保留，且不能重复。文本框提示：注意区分稳定排序与非稳定排序。文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。",
+          "markdown": "# 浮动图片与文本框\n\n本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。\n\n![浮动的排序示意图](__docx__/image-1.png)\n\n图二：浮动的排序示意图\n\n文本框内外文字都应保留，且不能重复。\n\n文本框提示：注意区分稳定排序与非稳定排序。\n\n文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "浮动图片与文本框"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "name": "image-1.png",
+                "mimeType": "image/png",
+                "byteLength": 562,
+                "sha256": "6a732209956c73c425a24aeaf1e8ac59226429383814678020b10798eab4c3e3",
+                "width": 320,
+                "height": 120,
+                "alt": "浮动的排序示意图",
+                "placeholder": "__docx__/image-1.png",
+                "kind": null
+              }
+            ],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "complexTable": {
+          "source": "degraded-complex-table.docx",
+          "fidelity": "preserved",
+          "text": "复杂表格样例下表包含合并单元格，用于验证复杂表格降级。延迟指标备注服务P99200毫秒QPS1200次/秒说明：合并单元格无法用普通 Markdown 表格无损表达。",
+          "markdown": "# 复杂表格样例\n\n下表包含合并单元格，用于验证复杂表格降级。\n\n| \n延迟指标\n\n | \n\n备注\n\n |\n| --- | --- |\n| \n\n服务\n\n | \n\nP99\n\n | \n\n200毫秒\n\n |\n| \n\nQPS\n\n | \n\n1200次/秒\n\n |\n\n说明：合并单元格无法用普通 Markdown 表格无损表达。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "复杂表格样例"
+              }
+            ],
+            "lists": [],
+            "tables": [
+              {
+                "rows": [
+                  [
+                    "延迟指标",
+                    "备注"
+                  ],
+                  [
+                    "服务",
+                    "P99",
+                    "200毫秒"
+                  ],
+                  [
+                    "QPS",
+                    "1200次/秒"
+                  ]
+                ],
+                "complex": true
+              }
+            ],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "unsupported": {
+          "source": "unsupported-content.docx",
+          "fidelity": "degraded",
+          "text": "导入不支持内容示例正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。修订记录：新增的说明。脚注示例[1]，脚注内容不在首版转换范围内。合成样例，仅用于解析验证。 合成脚注：脚注不在首版转换范围内。 ↑",
+          "markdown": "# 导入不支持内容示例\n\n正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。\n\n修订记录：新增的说明。\n\n脚注示例[\\[1\\]](#footnote-1)，脚注内容不在首版转换范围内。\n\n合成样例，仅用于解析验证。\n\n1.  合成脚注：脚注不在首版转换范围内。 [↑](#footnote-ref-1)",
+          "diagnostics": [
+            {
+              "code": "MAMMOTH_WARNING",
+              "message": "An unrecognised element was ignored: {http://schemas.openxmlformats.org/officeDocument/2006/math}oMathPara"
+            }
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "导入不支持内容示例"
+              }
+            ],
+            "lists": [
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "合成脚注：脚注不在首版转换范围内。 ↑"
+              }
+            ],
+            "tables": [],
+            "images": [],
+            "links": [
+              {
+                "text": "[1]",
+                "url": "#footnote-1"
+              },
+              {
+                "text": "↑",
+                "url": "#footnote-ref-1"
+              }
+            ],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "corrupt": {
+          "source": "corrupt-not-docx.docx",
+          "fidelity": "unsupported",
+          "text": "",
+          "markdown": "",
+          "diagnostics": [
+            {
+              "code": "CORRUPT_DOCX",
+              "message": "Can't find end of central directory : is this a zip file ? If it is, see https://stuk.github.io/jszip/documentation/howto/read_zip.html"
+            }
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        }
+      }
+    },
+    {
+      "id": "officeparser",
+      "package": "officeparser",
+      "packages": [
+        {
+          "name": "officeparser",
+          "version": "8.9.1",
+          "license": "MIT",
+          "directDependencies": {
+            "@xmldom/xmldom": "^0.9.12",
+            "fflate": "^0.8.3",
+            "file-type": "^22.3.0",
+            "pdfjs-dist": "6.5.438",
+            "tesseract.js": "^7.0.0"
+          },
+          "engines": {
+            "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
+          },
+          "typesIncluded": true
+        }
+      ],
+      "module": "officeparser.mjs",
+      "implementation": "OfficeParser AST 解析与内置 Markdown 生成器",
+      "compatibilityNote": "package 声明 engines 要求 Node >=24.22.1（或 22.23.4 / 26.12.1），本机 Node 24.15.0 安装与运行出现 EBADENGINE 警告但可执行。",
+      "version": "8.9.1",
+      "license": "MIT",
+      "measurement": {
+        "repetitions": 5,
+        "elapsedMs": {
+          "samples": [
+            212.52,
+            215.38,
+            218.13,
+            217.6,
+            214.24
+          ],
+          "min": 212.52,
+          "median": 215.38,
+          "max": 218.13
+        },
+        "maxRssKb": {
+          "samples": [
+            107372,
+            102940,
+            107172,
+            100748,
+            97480
+          ],
+          "min": 97480,
+          "median": 102940,
+          "max": 107372
+        },
+        "finalMemory": {
+          "elapsedMs": 214.2365,
+          "maxRssKb": 97480,
+          "rssBytes": 99827712,
+          "heapUsedBytes": 22008216,
+          "heapTotalBytes": 40366080
+        }
+      },
+      "analysis": {
+        "basic": {
+          "phrases": {
+            "total": 24,
+            "matched": 24,
+            "missing": []
+          },
+          "headingLevels": [
+            1,
+            2,
+            2
+          ],
+          "lists": 7,
+          "nestedLists": 1,
+          "tableRows": [
+            [
+              "数据结构",
+              "查找",
+              "插入"
+            ],
+            [
+              "数组",
+              "O(1)",
+              "O(n)"
+            ],
+            [
+              "链表",
+              "O(n)",
+              "O(1)"
+            ]
+          ],
+          "images": 1,
+          "imageSha256s": [
+            "5031c2db35cd8e47ebaf5cd1c37e6b4bc04a2280a2152fce3f552e1f6f200445"
+          ],
+          "imageDimensions": [
+            [
+              360,
+              110
+            ]
+          ],
+          "linkUrls": [
+            "https://example.com/algorithms",
+            "https://example.com/complexity"
+          ],
+          "formattingPresence": {
+            "bold": true,
+            "italic": true,
+            "underline": true,
+            "strikethrough": true
+          },
+          "captionPresent": true,
+          "markdownHasCleanTable": false,
+          "markdownFeatures": {
+            "hasFrontmatter": true,
+            "hasHeadingAnchors": true,
+            "hasInlineHtml": true,
+            "hasDataUri": true,
+            "hasAttachmentPlaceholder": false
+          }
+        },
+        "layout": {
+          "phrases": {
+            "total": 6,
+            "matched": 6,
+            "missing": []
+          },
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "floatingImageDiagnosed": false,
+          "textBoxDiagnosed": false,
+          "imageSha256s": [
+            "6a732209956c73c425a24aeaf1e8ac59226429383814678020b10798eab4c3e3"
+          ],
+          "imageKind": null,
+          "textBoxOccurrences": 1,
+          "textBoxesStructured": 1,
+          "markdownQuote": false
+        },
+        "complexTable": {
+          "phrases": {
+            "total": 10,
+            "matched": 10,
+            "missing": []
+          },
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "complex": true,
+          "warning": false,
+          "markdownHasGfmTable": false,
+          "markdownHasHtmlTable": true,
+          "markdownHasBulletRows": false
+        },
+        "unsupported": {
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "revisionDiagnosed": false,
+          "equationDiagnosed": false,
+          "footnoteDiagnosed": false,
+          "equationInMarkdown": true,
+          "footnoteTextInMarkdown": true,
+          "deletedTextPresent": false,
+          "insertedTextPresent": true
+        },
+        "corrupt": {
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "CORRUPT_DOCX"
+          ],
+          "markdownEmpty": true,
+          "textEmpty": true
+        }
+      },
+      "documents": {
+        "basic": {
+          "source": "preserved-basic.docx",
+          "fidelity": "preserved",
+          "text": "数据结构与算法导论\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n分析算法时，需要关注\n输入规模\n、\n增长趋势\n、\n最坏情况\n和\n平均情况\n。\n常见数据结构\n数组：连续内存，支持随机访问。\n扩容时通常按倍数申请新空间。\n链表：节点通过指针连接，适合频繁插入。\n哈希表：通过键值映射实现平均常数时间查询。\n复杂度示例\n明确问题与输入规模。\n写出递推关系或操作计数。\n比较增长阶并解释结论。\n下图展示数组与链表的存储方式。\n图一：数组与链表的存储方式\n更多内容请访问\n访问算法参考示例\n，并查看\n复杂度说明\n。\n常见数据结构操作复杂度如下：\n数据结构\n查找\n插入\n数组\nO(1)\nO(n)\n链表\nO(n)\nO(1)\n合成样例，仅用于解析验证。",
+          "markdown": "---\ntitle: \"数据结构与算法导论\"\nauthor: \"合成 DOCX 解析样例\"\ncreated: 2027-01-01T00:00:00.000Z\nmodified: 2027-01-01T00:00:00.000Z\n---\n\n# 数据结构与算法导论 {#数据结构与算法导论}\n\n算法是解决问题的明确步骤。分析时间复杂度时，需要同时考虑输入规模和增长趋势。\n\n分析算法时，需要关注**输入规模**、*增长趋势*、<u>最坏情况</u>和~~平均情况~~。\n\n## 常见数据结构 {#常见数据结构}\n\n- 数组：连续内存，支持随机访问。\n    - 扩容时通常按倍数申请新空间。\n- 链表：节点通过指针连接，适合频繁插入。\n- 哈希表：通过键值映射实现平均常数时间查询。\n\n## 复杂度示例 {#复杂度示例}\n\n1. 明确问题与输入规模。\n2. 写出递推关系或操作计数。\n3. 比较增长阶并解释结论。\n\n下图展示数组与链表的存储方式。\n\n<div style=\"text-align: center\">![数组与链表的存储方式](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAABuCAIAAACFqR4rAAACHUlEQVR42u3coQ2EQBRFUarYbB20gUBtBXRDpTiyDgeOjJ0E8pnPuXkOR5hjIHS7JFXWuQWSwCEJHJLAIQkcksAhSeCQBA5J4JAEDkngkCRwSAKHJHBIAockcEgSOCSBQxI4JCWE49OPFr7WH755+Fr4wAEOcFgLcCz/zUKWCY5tXSxk4AAHOAwcBg4Dh4EDHOAABzjAAQ5wgAMc4AAHOMBh4DBwGDgMHOAAh4EDHOAABzjAAQ5wgAMcBg4Dh4HDwAEOcBg4wAEOcIADHOAABzjAYeAABzgMHAYOA4eBAxzgAAc4ahp+0zlwgAMc4AAHOMABDnCAAxzgaAKO8qoDDA4DBzjAAQ5wgAMc4EgPR3kgn7NaOLACDgMHOMABDnBEw4EVcBg4wAEOAwc4wAEOcIADHOAABzgMHODwVsXAYeAABzjMl6O+HAUHOMABDnCAAxzgAAc4wOF/HAYOA4eBw8ABDnCAAxwXBA5wGDjAAQ5wgAMc4AAHOMBh4AAHOAwcBg4Dh4EDHOAABzjAAQ5wgAMcBg5wgMPAYeAwcBg4wAEOcIADHOAABzjAAQ5wgAMcBg4Dh4HDwAEOcDjD4AAHOMABDnCAAxzgAIeBw8BhCeCw2OWAw2IHDnCAw54Nh6Q3Bw5J4JAEDkngkAQOSeCQJHBIAockcEgChyRwSBI4JIFDEjgkgUMSOCQJHJLAIQkcksAhCRySwCFJ4JB0cwfcRcc8SiVh2AAAAABJRU5ErkJggg==)</div>\n\n<div style=\"text-align: center\">*图一：数组与链表的存储方式*</div>\n\n更多内容请访问[<u>访问算法参考示例</u>](https://example.com/algorithms)，并查看[<u>复杂度说明</u>](https://example.com/complexity)。\n\n常见数据结构操作复杂度如下：\n\n| <div style=\"text-align: justify\">数据结构</div> | <div style=\"text-align: justify\">查找</div> | <div style=\"text-align: justify\">插入</div> |\n| --- | --- | --- |\n| <div style=\"text-align: justify\">数组</div> | <div style=\"text-align: justify\">O(1)</div> | <div style=\"text-align: justify\">O(n)</div> |\n| <div style=\"text-align: justify\">链表</div> | <div style=\"text-align: justify\">O(n)</div> | <div style=\"text-align: justify\">O(1)</div> |\n\n合成样例，仅用于解析验证。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "数据结构与算法导论"
+              },
+              {
+                "level": 2,
+                "text": "常见数据结构"
+              },
+              {
+                "level": 2,
+                "text": "复杂度示例"
+              }
+            ],
+            "lists": [
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "数组：连续内存，支持随机访问。"
+              },
+              {
+                "ordered": false,
+                "level": 1,
+                "text": "扩容时通常按倍数申请新空间。"
+              },
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "链表：节点通过指针连接，适合频繁插入。"
+              },
+              {
+                "ordered": false,
+                "level": 0,
+                "text": "哈希表：通过键值映射实现平均常数时间查询。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "明确问题与输入规模。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "写出递推关系或操作计数。"
+              },
+              {
+                "ordered": true,
+                "level": 0,
+                "text": "比较增长阶并解释结论。"
+              }
+            ],
+            "tables": [
+              {
+                "rows": [
+                  [
+                    "数据结构",
+                    "查找",
+                    "插入"
+                  ],
+                  [
+                    "数组",
+                    "O(1)",
+                    "O(n)"
+                  ],
+                  [
+                    "链表",
+                    "O(n)",
+                    "O(1)"
+                  ]
+                ],
+                "complex": false
+              }
+            ],
+            "images": [
+              {
+                "name": "image1.png",
+                "mimeType": "image/png",
+                "byteLength": 598,
+                "sha256": "5031c2db35cd8e47ebaf5cd1c37e6b4bc04a2280a2152fce3f552e1f6f200445",
+                "width": 360,
+                "height": 110,
+                "kind": null,
+                "alt": "数组与链表的存储方式",
+                "placeholder": null
+              }
+            ],
+            "links": [
+              {
+                "text": "访问算法参考示例",
+                "url": "https://example.com/algorithms"
+              },
+              {
+                "text": "复杂度说明",
+                "url": "https://example.com/complexity"
+              }
+            ],
+            "formatting": {
+              "bold": [
+                "数据结构与算法导论",
+                "输入规模",
+                "常见数据结构",
+                "复杂度示例"
+              ],
+              "italic": [
+                "增长趋势",
+                "图一：数组与链表的存储方式"
+              ],
+              "underline": [
+                "最坏情况",
+                "访问算法参考示例",
+                "复杂度说明"
+              ],
+              "strikethrough": [
+                "平均情况"
+              ]
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "layout": {
+          "source": "degraded-layout.docx",
+          "fidelity": "preserved",
+          "text": "浮动图片与文本框\n本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。\n图二：浮动的排序示意图\n文本框内外文字都应保留，且不能重复。\n文本框提示：注意区分稳定排序与非稳定排序。\n文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。",
+          "markdown": "---\ntitle: \"浮动图片与文本框\"\nauthor: \"合成 DOCX 解析样例\"\ncreated: 2027-01-01T00:00:00.000Z\nmodified: 2027-01-01T00:00:00.000Z\n---\n\n# 浮动图片与文本框 {#浮动图片与文本框}\n\n本样例包含一幅浮动图片和一个文本框，用于验证降级诊断。\n\n![浮动的排序示意图](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAB4CAIAAAAMrLyJAAAB+UlEQVR42u3aMQ0AIRBFQVRcTgc2KKhOAW4wDdUpgGIJ84KCzZ+ONCQdW3ICCWBJAEsCWAJYEsCSAJYEsASwJIAlASwBLAlgSQBLAlgCWBLAkgCWBLAEsCSAJQEsASwJYEkASwJYAlj66+Xd+NwTYAEMsAQwwAIYYIAFsAAWwABLAAMsgAEGWAALYAEMsAAGGGABLIB1J+An140PYAEMMMACGGCABTDAEsAAC2CAARbAAAMsgAE20Ps+KgAMsIG6D8AAA+w+AAtggAE2UIABBthA3QdggAEGGGCAAQYYYAN1H4ABBth9AAYYYIABBhhggAE2UPcBGGCAAQZYAAMMsIECDDDABhp3oO4DMMAAAwwwwAADLAN1H4ABBth9AAYYYIABNlCAAQbYQN0HYIABBhhggAEGGGADdR+AAQbYfQA2UPcBGGADdR+AATZQ9wHYQAEGGGADdR+AATZQ9wEYYAN1H4AN1H0ABthA3QdggA3UfQAGGGD3AdhA3QdggA3UfQAG2EDdB2ADBRhggA3UfQAG2EDdB2CADdR9ADZQ9wEYYAN1H4ABNlD3AdhAAXYfgA3UfQAG2EDdB2CADdR9ADZQgAGOCrh8zfO8xQew5wEs6bQAlgCWBLAkgCWAJQEsCWBJAEsASwJYEsASwJIAlgSwJIAlgCXFbQLFSIB3TVc0gwAAAABJRU5ErkJggg==)\n\n<div style=\"text-align: center\">*图二：浮动的排序示意图*</div>\n\n文本框内外文字都应保留，且不能重复。\n\n<div style=\"text-align: justify\">文本框提示：注意区分稳定排序与非稳定排序。</div>\n\n文本框外正文：归并排序与快速排序的平均复杂度均为 O(n log n)。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "浮动图片与文本框"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "name": "image1.png",
+                "mimeType": "image/png",
+                "byteLength": 562,
+                "sha256": "6a732209956c73c425a24aeaf1e8ac59226429383814678020b10798eab4c3e3",
+                "width": 320,
+                "height": 120,
+                "kind": null,
+                "alt": "浮动的排序示意图",
+                "placeholder": null
+              }
+            ],
+            "links": [],
+            "formatting": {
+              "bold": [
+                "浮动图片与文本框"
+              ],
+              "italic": [
+                "图二：浮动的排序示意图"
+              ],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [
+              {
+                "text": "文本框提示：注意区分稳定排序与非稳定排序。"
+              }
+            ],
+            "attachments": []
+          }
+        },
+        "complexTable": {
+          "source": "degraded-complex-table.docx",
+          "fidelity": "preserved",
+          "text": "复杂表格样例\n下表包含合并单元格，用于验证复杂表格降级。\n延迟指标\n备注\n服务\nP99\n200毫秒\nQPS\n1200次/秒\n说明：合并单元格无法用普通 Markdown 表格无损表达。",
+          "markdown": "---\ntitle: \"复杂表格样例\"\nauthor: \"合成 DOCX 解析样例\"\ncreated: 2027-01-01T00:00:00.000Z\nmodified: 2027-01-01T00:00:00.000Z\n---\n\n# 复杂表格样例 {#复杂表格样例}\n\n下表包含合并单元格，用于验证复杂表格降级。\n\n<table>\n  <tr>\n    <td colspan=\"2\"><p>延迟指标</p></td>\n    <td><p>备注</p></td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\"><p>服务</p></td>\n    <td><p>P99</p></td>\n    <td><p>200毫秒</p></td>\n  </tr>\n  <tr>\n    <td><p>QPS</p></td>\n    <td><p>1200次/秒</p></td>\n  </tr>\n</table>\n\n说明：合并单元格无法用普通 Markdown 表格无损表达。",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "复杂表格样例"
+              }
+            ],
+            "lists": [],
+            "tables": [
+              {
+                "rows": [
+                  [
+                    "延迟指标",
+                    "备注"
+                  ],
+                  [
+                    "服务",
+                    "P99",
+                    "200毫秒"
+                  ],
+                  [
+                    "QPS",
+                    "1200次/秒"
+                  ]
+                ],
+                "complex": true
+              }
+            ],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [
+                "复杂表格样例"
+              ],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "unsupported": {
+          "source": "unsupported-content.docx",
+          "fidelity": "preserved",
+          "text": "导入不支持内容示例\n正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。\n修订记录：\n新增的说明。\nE=mc²\n脚注示例\n，脚注内容不在首版转换范围内。\n合成样例，仅用于解析验证。",
+          "markdown": "---\ntitle: \"导入不支持内容示例\"\nauthor: \"合成 DOCX 解析样例\"\ncreated: 2027-01-01T00:00:00.000Z\nmodified: 2027-01-01T00:00:00.000Z\n---\n\n# 导入不支持内容示例 {#导入不支持内容示例}\n\n正文段落保留用于排查，但包含不支持结构时整份导入应被阻断。\n\n修订记录：新增的说明。\n\n$$\nE=mc²\n$$\n\n脚注示例[^1]，脚注内容不在首版转换范围内。\n\n合成样例，仅用于解析验证。\n\n[^1]: <div style=\"text-align: justify\">合成脚注：脚注不在首版转换范围内。</div>",
+          "diagnostics": [],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "导入不支持内容示例"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [
+                "导入不支持内容示例"
+              ],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        },
+        "corrupt": {
+          "source": "corrupt-not-docx.docx",
+          "fidelity": "unsupported",
+          "text": "",
+          "markdown": "",
+          "diagnostics": [
+            {
+              "code": "CORRUPT_DOCX",
+              "message": "[OfficeParser]: No readable entries found in ZIP data. The input is corrupt, truncated, or not a ZIP archive: every ZIP-based document format requires at least one entry."
+            }
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "formatting": {
+              "bold": [],
+              "italic": [],
+              "underline": [],
+              "strikethrough": []
+            },
+            "textBoxes": [],
+            "attachments": []
+          }
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "fixtureHashesMatch": true,
+    "selectedBasicPreserved": true,
+    "selectedLayoutDegraded": true,
+    "selectedComplexTableDegraded": true,
+    "selectedUnsupportedBlocked": true,
+    "selectedCorruptBlocked": true,
+    "alternatingContentTextOccurrencesInXml": 2,
+    "alternatingContentTextOccurrencesInSelectedOutput": 1,
+    "comparedParsers": 3
+  }
+}

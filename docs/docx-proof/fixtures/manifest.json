@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "generatedBy": "docs/docx-proof/prototype/generate-fixtures.mjs",
+  "fixedTimestamp": "2027-01-01T00:00:00Z",
+  "fixtures": [
+    {
+      "id": "basic",
+      "file": "preserved-basic.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "unordered-list",
+        "ordered-list",
+        "nested-list",
+        "simple-table",
+        "inline-image",
+        "image-caption",
+        "hyperlink",
+        "basic-formatting"
+      ],
+      "openable": true,
+      "bytes": 6505,
+      "sha256": "2f687faa5112a7e09e7ae3a36f96a3b467179efa98bd8c7b374ef6fdfec72382"
+    },
+    {
+      "id": "layout",
+      "file": "degraded-layout.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "floating-image",
+        "image-caption",
+        "text-box",
+        "alternate-content-fallback"
+      ],
+      "openable": true,
+      "bytes": 6293,
+      "sha256": "26e05a7fbbfc8fbd3126ca60bad2a7d7fd61988e056551bff1c2564ede34ab9e"
+    },
+    {
+      "id": "complexTable",
+      "file": "degraded-complex-table.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "complex-table",
+        "merged-cells"
+      ],
+      "openable": true,
+      "bytes": 5065,
+      "sha256": "386120a37c6fa8db1313384afb63bf968b0706c99dce5f9f663a650c5fe726a3"
+    },
+    {
+      "id": "unsupported",
+      "file": "unsupported-content.docx",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "tracked-changes",
+        "equation",
+        "footnote"
+      ],
+      "openable": true,
+      "bytes": 5448,
+      "sha256": "7fb4fc1c7be5e60cd5df8dc8a313200271b0fc5da1a6be90ff07d76d10595583"
+    },
+    {
+      "id": "corrupt",
+      "file": "corrupt-not-docx.docx",
+      "features": [
+        "corrupt-file"
+      ],
+      "openable": false,
+      "bytes": 43,
+      "sha256": "f963ed4d85b2fc238ce8270308f4d9848d4436fa5c52f8d69bdd02c7c56e7ea5"
+    }
+  ]
+}

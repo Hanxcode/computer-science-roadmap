@@ -15,6 +15,8 @@
     "proof:search": "npm --prefix docs/search-proof/prototype install --no-audit --no-fund && node docs/search-proof/prototype/verify.mjs",
     "proof:pdf": "npm ci --prefix docs/pdf-proof/prototype --no-audit --no-fund && node docs/pdf-proof/prototype/verify.mjs",
     "proof:pdf:fixtures": "npm ci --prefix docs/pdf-proof/prototype --no-audit --no-fund && node docs/pdf-proof/prototype/generate-fixtures.mjs",
+    "proof:docx": "npm ci --prefix docs/docx-proof/prototype --no-audit --no-fund && node docs/docx-proof/prototype/verify.mjs",
+    "proof:docx:fixtures": "npm ci --prefix docs/docx-proof/prototype --no-audit --no-fund && node docs/docx-proof/prototype/generate-fixtures.mjs",
     "verify": "npm run test:content && npm run test:import && npm run check && npm run build && npm run test:links && npm run test:e2e"
   },
   "dependencies": {

@@ -1,0 +1,19 @@
+{
+  "name": "docx-parsing-proof-prototype",
+  "private": true,
+  "type": "module",
+  "description": "一次性中文 DOCX 解析验证原型（非生产依赖）",
+  "scripts": {
+    "fixtures": "node generate-fixtures.mjs",
+    "proof": "node verify.mjs"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "fflate": "0.8.4",
+    "htmlparser2": "12.0.0",
+    "mammoth": "1.13.1",
+    "officeparser": "8.9.1",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2"
+  }
+}

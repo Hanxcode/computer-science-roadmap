@@ -77,6 +77,8 @@ npm run verify
 
 PDF 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:pdf` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据。导入工具按该契约支持普通文本型 PDF；扫描型 PDF 不执行 OCR，明确判定为不支持。
 
+DOCX 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:docx` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据；运行 `npm run proof:docx:fixtures` 重新生成合成样例。工单 18 按该契约将选定的 OOXML 结构适配层接入共享导入流程。
+
 ## 部署
 
 推送到 `main` 后，GitHub Actions 会验证并发布站点到：
