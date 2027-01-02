@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T05:46:58.537Z",
+  "generatedAt": "2027-01-02T05:54:47.462Z",
   "environment": {
     "node": "v24.15.0",
     "platform": "win32",
@@ -59,6 +59,28 @@
       ],
       "bytes": 25417,
       "sha256": "3419e9e2347136aace0aaf493321f737aa4ff780831af2b9c419dcee3933de9f"
+    },
+    {
+      "id": "mixed",
+      "file": "mixed-scan.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "scanned-second-page"
+      ],
+      "bytes": 30804,
+      "sha256": "6388bd988921cba8fbccd8ee326bc0eb70a1efd8fad01a377d5486fb28a90ecb"
+    },
+    {
+      "id": "layout",
+      "file": "layout-and-links.pdf",
+      "features": [
+        "three-columns",
+        "two-column-table",
+        "same-label-links"
+      ],
+      "bytes": 14818,
+      "sha256": "9da6299f7789124a3296a0724e1c4920a97eb492f3913e40bd1d4bc0734b84a2"
     }
   ],
   "selection": {
@@ -93,9 +115,6 @@
       "id": "pdfjs",
       "package": "pdfjs-dist",
       "module": "pdfjs.mjs",
-      "runner": "runPdfjs",
-      "publishedAt": "2026-11-01T18:22:21.690Z",
-      "unpackedBytes": 37616588,
       "implementation": "Mozilla PDF.js low-level API：文本几何、注释、图片 XObject 与嵌入附件",
       "version": "6.5.438",
       "license": "Apache-2.0",
@@ -108,34 +127,34 @@
         "repetitions": 5,
         "elapsedMs": {
           "samples": [
-            235.33,
-            252.56,
-            272.28,
-            214.79,
-            210.92
+            260.88,
+            247.42,
+            250.44,
+            252.44,
+            247.18
           ],
-          "min": 210.92,
-          "median": 235.33,
-          "max": 272.28
+          "min": 247.18,
+          "median": 250.44,
+          "max": 260.88
         },
         "maxRssKb": {
           "samples": [
-            111172,
-            111344,
-            112012,
-            111196,
-            110580
+            119356,
+            119072,
+            118380,
+            117868,
+            119460
           ],
-          "min": 110580,
-          "median": 111196,
-          "max": 112012
+          "min": 117868,
+          "median": 119072,
+          "max": 119460
         },
         "finalMemory": {
-          "elapsedMs": 210.9186,
-          "maxRssKb": 110580,
-          "rssBytes": 113233920,
-          "heapUsedBytes": 19707304,
-          "heapTotalBytes": 33775616
+          "elapsedMs": 247.17650000000003,
+          "maxRssKb": 119460,
+          "rssBytes": 116670464,
+          "heapUsedBytes": 21848552,
+          "heapTotalBytes": 35086336
         }
       },
       "analysis": {
@@ -223,6 +242,33 @@
           "contentCharacters": 0,
           "images": 1,
           "ocrAttempted": false
+        },
+        "mixed": {
+          "pages": 2,
+          "scannedPages": [
+            2
+          ]
+        },
+        "layout": {
+          "readingOrderCorrect": true,
+          "tableRows": [
+            [
+              "指标",
+              "数值"
+            ],
+            [
+              "请求量",
+              "100次"
+            ],
+            [
+              "耗时",
+              "15毫秒"
+            ]
+          ],
+          "linkUrls": [
+            "https://example.com/requests",
+            "https://example.com/latency"
+          ]
         }
       },
       "documents": {
@@ -345,7 +391,7 @@
               "severity": "warning",
               "code": "MULTI_COLUMN_LAYOUT",
               "page": 1,
-              "message": "检测到多栏布局；已按左栏后右栏重排，但复杂分栏仍需人工复核。"
+              "message": "检测到多栏布局，已从左到右按栏重排，请人工复核阅读顺序。"
             },
             {
               "severity": "warning",
@@ -469,7 +515,7 @@
               "severity": "error",
               "code": "SCANNED_PDF_UNSUPPORTED",
               "page": 1,
-              "message": "未检测到文本层，疑似扫描型 PDF；首版不执行 OCR，请人工录入或提供文本版本。"
+              "message": "该页只有图片，无法提取文本。首版不执行 OCR，请人工录入或提供文本版本。"
             }
           ],
           "ocrAttempted": false,
@@ -492,6 +538,112 @@
             "attachments": [],
             "multiColumnBlocks": 0
           }
+        },
+        "mixed": {
+          "source": "mixed-scan.pdf",
+          "pages": 2,
+          "text": "混合文档样例\n第一页含有文字，下一页是只有位图的扫描页。",
+          "markdown": "# 混合文档样例\n\n第一页含有文字，下一页是只有位图的扫描页。",
+          "fidelity": "unsupported",
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "SCANNED_PDF_UNSUPPORTED",
+              "page": 2,
+              "message": "该页只有图片，无法提取文本。首版不执行 OCR，请人工录入或提供文本版本。"
+            }
+          ],
+          "ocrAttempted": false,
+          "structure": {
+            "headings": [
+              {
+                "text": "混合文档样例",
+                "level": 1,
+                "uncertain": false
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "page": 2,
+                "name": "img_p1_1",
+                "width": 892,
+                "height": 1262,
+                "kind": 3,
+                "byteLength": 4502816,
+                "sha256": "63b674069007de0e37c729ba4af4c06bf03b0009feb2e2c386b03af388d46b8f"
+              }
+            ],
+            "links": [],
+            "attachments": [],
+            "multiColumnBlocks": 0
+          }
+        },
+        "layout": {
+          "source": "layout-and-links.pdf",
+          "pages": 1,
+          "text": "请求处理流程\n处理流程分三栏展示，下面的表格列出各项指标。\n请求进入网关\n完成鉴权\n请求到达服务\n执行业务逻辑\n服务返回响应\n记录耗时\n下表记录请求量与响应时间。\n指标 数值\n请求量 100次\n耗时 15毫秒\n查看指标说明\n查看指标说明",
+          "markdown": "# 请求处理流程\n\n处理流程分三栏展示，下面的表格列出各项指标。\n\n请求进入网关\n\n完成鉴权\n\n请求到达服务\n\n执行业务逻辑\n\n服务返回响应\n\n记录耗时\n\n下表记录请求量与响应时间。\n\n| 指标 | 数值 |\n| --- | --- |\n| 请求量 | 100次 |\n| 耗时 | 15毫秒 |\n\n[查看指标说明](https://example.com/requests)\n\n[查看指标说明](https://example.com/latency)",
+          "fidelity": "degraded",
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "code": "MULTI_COLUMN_LAYOUT",
+              "page": 1,
+              "message": "检测到多栏布局，已从左到右按栏重排，请人工复核阅读顺序。"
+            }
+          ],
+          "ocrAttempted": false,
+          "structure": {
+            "headings": [
+              {
+                "text": "请求处理流程",
+                "level": 1,
+                "uncertain": false
+              }
+            ],
+            "lists": [],
+            "tables": [
+              {
+                "page": 1,
+                "complex": false,
+                "rows": [
+                  [
+                    "指标",
+                    "数值"
+                  ],
+                  [
+                    "请求量",
+                    "100次"
+                  ],
+                  [
+                    "耗时",
+                    "15毫秒"
+                  ]
+                ],
+                "detection": {
+                  "reasons": [],
+                  "partialVerticalSegments": 0
+                }
+              }
+            ],
+            "images": [],
+            "links": [
+              {
+                "page": 1,
+                "text": "查看指标说明",
+                "url": "https://example.com/requests"
+              },
+              {
+                "page": 1,
+                "text": "查看指标说明",
+                "url": "https://example.com/latency"
+              }
+            ],
+            "attachments": [],
+            "multiColumnBlocks": 1
+          }
         }
       }
     },
@@ -499,9 +651,6 @@
       "id": "pdf-parse",
       "package": "pdf-parse",
       "module": "pdf-parse.mjs",
-      "runner": "runPdfParse",
-      "publishedAt": "2025-10-20T17:35:03.325Z",
-      "unpackedBytes": 21255998,
       "implementation": "高层文本、表格、图片与链接 API；内部固定依赖 pdfjs-dist@5.4.296",
       "compatibilityNote": "与顶层 pdfjs-dist@6.5.438 在同一进程加载会出现 API 与 Worker 版本冲突，因此独立进程测量。",
       "version": "2.4.5",
@@ -516,34 +665,34 @@
         "repetitions": 5,
         "elapsedMs": {
           "samples": [
-            301.73,
-            292.13,
-            295.8,
-            289.67,
-            288.37
+            383.23,
+            355.08,
+            409.44,
+            374.13,
+            359.79
           ],
-          "min": 288.37,
-          "median": 292.13,
-          "max": 301.73
+          "min": 355.08,
+          "median": 374.13,
+          "max": 409.44
         },
         "maxRssKb": {
           "samples": [
-            160516,
-            160132,
-            158900,
-            160532,
-            151280
+            158596,
+            161988,
+            163036,
+            178312,
+            162716
           ],
-          "min": 151280,
-          "median": 160132,
-          "max": 160532
+          "min": 158596,
+          "median": 162716,
+          "max": 178312
         },
         "finalMemory": {
-          "elapsedMs": 288.3684,
-          "maxRssKb": 151280,
-          "rssBytes": 154910720,
-          "heapUsedBytes": 18477264,
-          "heapTotalBytes": 25985024
+          "elapsedMs": 359.78790000000004,
+          "maxRssKb": 162716,
+          "rssBytes": 166621184,
+          "heapUsedBytes": 23818520,
+          "heapTotalBytes": 35160064
         }
       },
       "analysis": {
@@ -629,6 +778,31 @@
           "contentCharacters": 0,
           "images": 1,
           "ocrAttempted": false
+        },
+        "mixed": {
+          "pages": 2,
+          "scannedPages": []
+        },
+        "layout": {
+          "readingOrderCorrect": true,
+          "tableRows": [
+            [
+              "指标",
+              "数值"
+            ],
+            [
+              "请求量",
+              "100次"
+            ],
+            [
+              "耗时",
+              "15毫秒"
+            ]
+          ],
+          "linkUrls": [
+            "https://example.com/requests",
+            "https://example.com/latency"
+          ]
         }
       },
       "documents": {
@@ -781,6 +955,82 @@
             "links": [],
             "attachments": []
           }
+        },
+        "mixed": {
+          "source": "mixed-scan.pdf",
+          "pages": 2,
+          "text": "混合文档样例\n第一页含有文字，下一页是只有位图的扫描页。\n\n-- 1 of 2 --\n\n\n\n-- 2 of 2 --\n\n",
+          "markdown": null,
+          "ocrAttempted": false,
+          "limitations": [
+            "未暴露嵌入文件附件提取 API"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [],
+            "images": [
+              {
+                "page": 2,
+                "name": "img_p1_2",
+                "width": 892,
+                "height": 1262,
+                "kind": 3,
+                "byteLength": 37002,
+                "sha256": "de01c0a58c1bb9b61292183ec0f8dd83edb1fc90561c0a36bab9dd0dd030a8af"
+              }
+            ],
+            "links": [],
+            "attachments": []
+          }
+        },
+        "layout": {
+          "source": "layout-and-links.pdf",
+          "pages": 1,
+          "text": "请求处理流程\n处理流程分三栏展示，下面的表格列出各项指标。\n请求进入网关\n完成鉴权\n请求到达服务\n执行业务逻辑\n服务返回响应\n记录耗时\n下表记录请求量与响应时间。\n指标 数值\n请求量 100次\n耗时 15毫秒\n查看指标说明\n查看指标说明\n\n-- 1 of 1 --\n\n",
+          "markdown": null,
+          "ocrAttempted": false,
+          "limitations": [
+            "未暴露嵌入文件附件提取 API"
+          ],
+          "structure": {
+            "headings": [],
+            "lists": [],
+            "tables": [
+              {
+                "page": 1,
+                "index": 0,
+                "rows": [
+                  [
+                    "指标",
+                    "数值"
+                  ],
+                  [
+                    "请求量",
+                    "100次"
+                  ],
+                  [
+                    "耗时",
+                    "15毫秒"
+                  ]
+                ]
+              }
+            ],
+            "images": [],
+            "links": [
+              {
+                "page": 1,
+                "text": "查看指标说明",
+                "url": "https://example.com/requests"
+              },
+              {
+                "page": 1,
+                "text": "查看指标说明",
+                "url": "https://example.com/latency"
+              }
+            ],
+            "attachments": []
+          }
         }
       }
     },
@@ -788,9 +1038,6 @@
       "id": "pdf2md",
       "package": "@opendocsg/pdf2md",
       "module": "pdf2md.mjs",
-      "runner": "runPdf2md",
-      "publishedAt": "2026-12-07T03:03:30.447Z",
-      "unpackedBytes": 115097,
       "implementation": "基于 unpdf 的 Markdown 转换器；提供 documentParsed 底层文档回调",
       "version": "0.4.1",
       "license": "MIT",
@@ -805,34 +1052,34 @@
         "repetitions": 5,
         "elapsedMs": {
           "samples": [
-            130.01,
-            136.79,
-            134.8,
-            135.55,
-            130.71
+            146.98,
+            152.15,
+            144.11,
+            146.37,
+            150.43
           ],
-          "min": 130.01,
-          "median": 134.8,
-          "max": 136.79
+          "min": 144.11,
+          "median": 146.98,
+          "max": 152.15
         },
         "maxRssKb": {
           "samples": [
-            79460,
-            86392,
-            86448,
-            86148,
-            86268
+            89340,
+            89548,
+            81120,
+            80940,
+            89596
           ],
-          "min": 79460,
-          "median": 86268,
-          "max": 86448
+          "min": 80940,
+          "median": 89340,
+          "max": 89596
         },
         "finalMemory": {
-          "elapsedMs": 130.71429999999998,
-          "maxRssKb": 86268,
-          "rssBytes": 88338432,
-          "heapUsedBytes": 21921688,
-          "heapTotalBytes": 33751040
+          "elapsedMs": 150.4316,
+          "maxRssKb": 89596,
+          "rssBytes": 91746304,
+          "heapUsedBytes": 22200304,
+          "heapTotalBytes": 33488896
         }
       },
       "analysis": {
@@ -878,6 +1125,15 @@
           "contentCharacters": 0,
           "images": 0,
           "ocrAttempted": false
+        },
+        "mixed": {
+          "pages": 2,
+          "scannedPages": []
+        },
+        "layout": {
+          "readingOrderCorrect": true,
+          "tableRows": null,
+          "linkUrls": []
         }
       },
       "documents": {
@@ -1062,6 +1318,110 @@
             "links": [],
             "attachments": []
           }
+        },
+        "mixed": {
+          "source": "mixed-scan.pdf",
+          "pages": 2,
+          "text": "# 混合文档样例 \n\n## 第一页含有文字，下一页是只有位图的扫描页。 \n\n\n<!-- PAGE_BREAK -->\n\n",
+          "markdown": "# 混合文档样例 \n\n## 第一页含有文字，下一页是只有位图的扫描页。 \n\n\n<!-- PAGE_BREAK -->\n\n",
+          "ocrAttempted": false,
+          "limitations": [
+            "Markdown 输出不保留列表、表格、图片、链接目标或附件引用；嵌入附件只能通过 documentParsed 底层回调提取",
+            "启发式标题分级会把普通段落和列表误判为标题"
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "混合文档样例"
+              },
+              {
+                "level": 2,
+                "text": "第一页含有文字，下一页是只有位图的扫描页。"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
+        },
+        "layout": {
+          "source": "layout-and-links.pdf",
+          "pages": 1,
+          "text": "# 请求处理流程 \n\n## 处理流程分三栏展示，下面的表格列出各项指标。 \n\n## 请求进入网关 \n\n## 完成鉴权 \n\n## 请求到达服务 \n\n## 执行业务逻辑 \n\n## 服务返回响应 \n\n## 记录耗时 \n\n## 下表记录请求量与响应时间。 \n\n## 指标 数值 \n\n## 请求量 100次 \n\n## 耗时 15毫秒 \n\n## 查看指标说明 \n\n## 查看指标说明 \n\n\n",
+          "markdown": "# 请求处理流程 \n\n## 处理流程分三栏展示，下面的表格列出各项指标。 \n\n## 请求进入网关 \n\n## 完成鉴权 \n\n## 请求到达服务 \n\n## 执行业务逻辑 \n\n## 服务返回响应 \n\n## 记录耗时 \n\n## 下表记录请求量与响应时间。 \n\n## 指标 数值 \n\n## 请求量 100次 \n\n## 耗时 15毫秒 \n\n## 查看指标说明 \n\n## 查看指标说明 \n\n\n",
+          "ocrAttempted": false,
+          "limitations": [
+            "Markdown 输出不保留列表、表格、图片、链接目标或附件引用；嵌入附件只能通过 documentParsed 底层回调提取",
+            "启发式标题分级会把普通段落和列表误判为标题"
+          ],
+          "structure": {
+            "headings": [
+              {
+                "level": 1,
+                "text": "请求处理流程"
+              },
+              {
+                "level": 2,
+                "text": "处理流程分三栏展示，下面的表格列出各项指标。"
+              },
+              {
+                "level": 2,
+                "text": "请求进入网关"
+              },
+              {
+                "level": 2,
+                "text": "完成鉴权"
+              },
+              {
+                "level": 2,
+                "text": "请求到达服务"
+              },
+              {
+                "level": 2,
+                "text": "执行业务逻辑"
+              },
+              {
+                "level": 2,
+                "text": "服务返回响应"
+              },
+              {
+                "level": 2,
+                "text": "记录耗时"
+              },
+              {
+                "level": 2,
+                "text": "下表记录请求量与响应时间。"
+              },
+              {
+                "level": 2,
+                "text": "指标 数值"
+              },
+              {
+                "level": 2,
+                "text": "请求量 100次"
+              },
+              {
+                "level": 2,
+                "text": "耗时 15毫秒"
+              },
+              {
+                "level": 2,
+                "text": "查看指标说明"
+              },
+              {
+                "level": 2,
+                "text": "查看指标说明"
+              }
+            ],
+            "lists": [],
+            "tables": [],
+            "images": [],
+            "links": [],
+            "attachments": []
+          }
         }
       }
     }
@@ -1072,12 +1432,16 @@
       "basic": 1669,
       "columns": 1505,
       "complexTable": 1084,
-      "scan": 895
+      "scan": 895,
+      "mixed": 1073,
+      "layout": 1183
     },
     "selectedBasicPreserved": true,
     "selectedColumnsDegraded": true,
     "selectedComplexTableDegraded": true,
     "selectedScanUnsupported": true,
+    "selectedMixedUnsupported": true,
+    "selectedLayoutDegraded": true,
     "ocrAttempted": false,
     "comparedParsers": 3
   }

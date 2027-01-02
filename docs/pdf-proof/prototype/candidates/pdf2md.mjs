@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import pdf2md from '@opendocsg/pdf2md';
-import { extractAttachments, runFixtureSet } from '../lib/shared.mjs';
+import { extractAttachments } from '../lib/shared.mjs';
 
 function structureFromMarkdown(markdown, attachments) {
   const headings = [...markdown.matchAll(/^(#{1,6})(?:[ \t]+(.*))?$/gm)].map((match) => ({
@@ -40,7 +40,7 @@ function structureFromMarkdown(markdown, attachments) {
   return { headings, lists, tables, images, links, attachments };
 }
 
-async function extractDocument(file) {
+export async function extractDocument(file) {
   const bytes = await readFile(file);
   let attachmentsPromise = Promise.resolve([]);
   const markdown = await pdf2md(new Uint8Array(bytes), {
@@ -61,8 +61,4 @@ async function extractDocument(file) {
     ],
     structure: structureFromMarkdown(markdown, attachments),
   };
-}
-
-export async function runPdf2md(fixtures) {
-  return runFixtureSet(fixtures, '@opendocsg/pdf2md', extractDocument);
 }

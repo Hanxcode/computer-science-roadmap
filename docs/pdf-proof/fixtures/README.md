@@ -6,6 +6,8 @@
 - `degraded-columns.pdf`：内容流中逐行交错的双栏中文页面。
 - `degraded-complex-table.pdf`：包含跨列合并表头的复杂表格。
 - `scan-only.pdf`：由合成中文页面栅格化得到的纯图片 PDF，没有文本层。
+- `mixed-scan.pdf` 的第一页含可提取文字，第二页复用相同扫描位图。
+- `layout-and-links.pdf` 同页包括三栏正文、两列网格表格及两个同名异址链接。
 
 所有文件由 `../prototype/generate-fixtures.mjs` 生成，使用 `@expo-google-fonts/noto-sans-sc@0.4.4` 提供的 Noto Sans SC Regular 静态 TrueType 字体子集（SIL Open Font License 1.1）。文档日期、标题、附件与图形均为合成值。`manifest.json` 记录固定字节数与 SHA-256。
 

@@ -57,6 +57,28 @@
       ],
       "bytes": 25417,
       "sha256": "3419e9e2347136aace0aaf493321f737aa4ff780831af2b9c419dcee3933de9f"
+    },
+    {
+      "id": "mixed",
+      "file": "mixed-scan.pdf",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "scanned-second-page"
+      ],
+      "bytes": 30804,
+      "sha256": "6388bd988921cba8fbccd8ee326bc0eb70a1efd8fad01a377d5486fb28a90ecb"
+    },
+    {
+      "id": "layout",
+      "file": "layout-and-links.pdf",
+      "features": [
+        "three-columns",
+        "two-column-table",
+        "same-label-links"
+      ],
+      "bytes": 14818,
+      "sha256": "9da6299f7789124a3296a0724e1c4920a97eb492f3913e40bd1d4bc0734b84a2"
     }
   ]
 }

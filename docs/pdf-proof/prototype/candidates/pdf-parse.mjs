@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { PDFParse } from 'pdf-parse';
-import { runFixtureSet, sha256 } from '../lib/shared.mjs';
+import { sha256 } from '../lib/shared.mjs';
 
-async function extractDocument(file) {
+export async function extractDocument(file) {
   const bytes = await readFile(file);
   const parser = new PDFParse({ data: bytes });
   try {
@@ -44,8 +44,4 @@ async function extractDocument(file) {
   } finally {
     await parser.destroy();
   }
-}
-
-export async function runPdfParse(fixtures) {
-  return runFixtureSet(fixtures, 'pdf-parse', extractDocument);
 }

@@ -275,7 +275,7 @@ async function createDegradedComplexTable() {
   );
 }
 
-async function createScanOnly() {
+async function createScan(mixed = false) {
   const source = await pdfBuffer(
     (document) => {
       document.fillColor('#111827');
@@ -288,10 +288,43 @@ async function createScanOnly() {
   const image = await rasterize(source, 1.5);
   return pdfBuffer(
     (document) => {
+      if (mixed) {
+        writeText(document, '混合文档样例', 50, 50, 24);
+        writeText(document, '第一页含有文字，下一页是只有位图的扫描页。', 50, 105);
+        document.addPage();
+      }
       document.image(image, 0, 0, { width: 595.28, height: 841.89 });
     },
-    { title: '扫描型 PDF 合成样例' },
+    { title: mixed ? '混合文档样例' : '扫描型 PDF 合成样例' },
   );
+}
+
+function createLayout() {
+  return pdfBuffer((document) => {
+    writeText(document, '请求处理流程', 50, 50, 24);
+    writeText(document, '处理流程分三栏展示，下面的表格列出各项指标。', 50, 96);
+    const columns = [
+      ['请求进入网关', '完成鉴权'],
+      ['请求到达服务', '执行业务逻辑'],
+      ['服务返回响应', '记录耗时'],
+    ];
+    columns.forEach((column, x) => {
+      column.forEach((line, y) => writeText(document, line, 50 + x * 170, 140 + y * 24));
+    });
+    writeText(document, '下表记录请求量与响应时间。', 50, 210);
+    const rows = [['指标', '数值'], ['请求量', '100次'], ['耗时', '15毫秒']];
+    const edges = [50, 310, 510];
+    for (const x of edges) document.moveTo(x, 250).lineTo(x, 340).stroke();
+    for (let y = 250; y <= 340; y += 30) document.moveTo(50, y).lineTo(510, y).stroke();
+    rows.forEach((row, y) => {
+      row.forEach((cell, x) => writeText(document, cell, edges[x] + 8, 258 + y * 30));
+    });
+    for (const [index, path] of ['requests', 'latency'].entries()) {
+      const top = 370 + index * 35;
+      const width = writeText(document, '查看指标说明', 50, top);
+      document.link(50, top, width, 16, 'https://example.com/' + path);
+    }
+  }, { title: '请求处理流程' });
 }
 
 async function main() {
@@ -313,8 +346,16 @@ async function main() {
       features: ['chinese-heading', 'paragraph', 'complex-table', 'merged-header'],
     },
     {
-      id: 'scan', file: 'scan-only.pdf', generate: createScanOnly,
+      id: 'scan', file: 'scan-only.pdf', generate: createScan,
       features: ['chinese-heading', 'paragraph', 'scanned-image-only'],
+    },
+    {
+      id: 'mixed', file: 'mixed-scan.pdf', generate: () => createScan(true),
+      features: ['chinese-heading', 'paragraph', 'scanned-second-page'],
+    },
+    {
+      id: 'layout', file: 'layout-and-links.pdf', generate: createLayout,
+      features: ['three-columns', 'two-column-table', 'same-label-links'],
     },
   ];
   const fixtures = [];

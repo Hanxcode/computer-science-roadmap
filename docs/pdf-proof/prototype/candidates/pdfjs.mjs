@@ -1,21 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { extractAttachments, runFixtureSet, sha256 } from '../lib/shared.mjs';
+import { extractAttachments, median, sha256 } from '../lib/shared.mjs';
 
 const MIN_BODY_SAMPLE_LENGTH = 12;
 const HEADING_STRONG_RATIO = 1.25;
 const HEADING_UNCERTAIN_RATIO = 1.12;
 const TOP_HEADING_RATIO = 1.75;
-
-function median(values) {
-  const sorted = [...values].sort((left, right) => left - right);
-  if (sorted.length === 0) return 0;
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1
-    ? sorted[middle]
-    : (sorted[middle - 1] + sorted[middle]) / 2;
-}
 
 function overlap(rectangle, item) {
   const [left, bottom, right, top] = rectangle;
@@ -79,33 +70,35 @@ function toLines(items) {
     });
 }
 
-function isColumnLine(line, pageWidth) {
-  return (
-    line.cells.length === 2 &&
-    line.cells[0].x < pageWidth * 0.45 &&
-    line.cells[1].x > pageWidth * 0.5
-  );
+function isGridRow(line, grid) {
+  if (line.cells.length < 2) return false;
+  const left = line.cells[0].x;
+  const right = line.cells.at(-1).x;
+  return grid.vertical.some(({ x, yMin, yMax }) =>
+    x > left && x < right && yMin < line.y && yMax > line.y);
 }
 
-function reconstructColumns(pageLines, pageWidth) {
+function reconstructColumns(pageLines) {
   const ordered = [];
   let multiColumnBlocks = 0;
   let index = 0;
   while (index < pageLines.length) {
-    if (!isColumnLine(pageLines[index], pageWidth)) {
+    const first = pageLines[index];
+    const count = first.cells.length;
+    if (count < 2 || first.gridRow) {
       ordered.push(pageLines[index]);
       index += 1;
       continue;
     }
     let end = index;
-    while (end < pageLines.length && isColumnLine(pageLines[end], pageWidth)) end += 1;
+    while (end < pageLines.length && !pageLines[end].gridRow && pageLines[end].cells.length === count) end += 1;
     if (end - index < 2) {
       ordered.push(...pageLines.slice(index, end));
       index = end;
       continue;
     }
     multiColumnBlocks += 1;
-    for (let column = 0; column < 2; column += 1) {
+    for (let column = 0; column < count; column += 1) {
       for (const line of pageLines.slice(index, end)) {
         const cell = line.cells[column];
         ordered.push({
@@ -341,19 +334,19 @@ function extractTables(lines, pageGridSegments) {
   const tableAt = new Map();
   let index = 0;
   while (index < lines.length) {
-    if (lines[index].cells.length < 3) {
+    if (!lines[index].gridRow) {
       index += 1;
       continue;
     }
     const start = index;
     const rowLines = [];
-    while (index < lines.length && lines[index].page === lines[start].page && lines[index].cells.length >= 3) {
+    while (index < lines.length && lines[index].page === lines[start].page && lines[index].gridRow) {
       rowLines.push(lines[index]);
       index += 1;
     }
     if (rowLines.length < 2) continue;
 
-    const rows = rowLines.map((line) => line.cells.map((cell) => cell.text));
+    const rows = rowLines.map((line) => line.cells.map(renderCell));
     const geometry = detectGridGeometry(rowLines, pageGridSegments.get(rowLines[0].page));
     const reasons = [];
     if (new Set(rows.map((row) => row.length)).size > 1) {
@@ -376,20 +369,17 @@ function extractTables(lines, pageGridSegments) {
   return { tables, tableAt };
 }
 
-function replaceLinkText(line, links) {
-  const link = links.find(
-    (item) => item.page === line.page && item.text && line.text.includes(item.text),
-  );
-  return link ? line.text.replace(link.text, `[${link.text}](${link.url})`) : line.text;
+function renderCell(cell) {
+  return cell.url ? `[${cell.text}](${cell.url})` : cell.text;
 }
 
-function renderListLine(line, classification, links) {
-  const rendered = replaceLinkText(line, links);
+function renderListLine(line, classification) {
+  const rendered = renderCell(line.cells[0]);
   if (classification.ordered) return rendered.replace(/^(\d+)\.\s*/, '$1. ');
   return rendered.replace(/^•\s*/, '- ');
 }
 
-function renderMarkdown(lines, tableAt, links, classifications) {
+function renderMarkdown(lines, tableAt, classifications) {
   const blocks = [];
   let index = 0;
   while (index < lines.length) {
@@ -418,7 +408,7 @@ function renderMarkdown(lines, tableAt, links, classifications) {
     const line = lines[index];
     const classification = classifications[index];
     if (classification.kind === 'heading') {
-      blocks.push(`${'#'.repeat(classification.level)} ${replaceLinkText(line, links)}`);
+      blocks.push(`${'#'.repeat(classification.level)} ${renderCell(line.cells[0])}`);
       index += 1;
       continue;
     }
@@ -430,13 +420,13 @@ function renderMarkdown(lines, tableAt, links, classifications) {
         classifications[index].kind === 'list' &&
         classifications[index].ordered === ordered
       ) {
-        items.push(renderListLine(lines[index], classifications[index], links));
+        items.push(renderListLine(lines[index], classifications[index]));
         index += 1;
       }
       blocks.push(items.join('\n'));
       continue;
     }
-    blocks.push(replaceLinkText(line, links));
+    blocks.push(line.cells.map(renderCell).join(' '));
     index += 1;
   }
   return blocks.join('\n\n');
@@ -452,7 +442,7 @@ async function collectPageContent(document) {
 
   for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
     const page = await document.getPage(pageNumber);
-    const viewport = page.getViewport({ scale: 1 });
+    const visuals = await extractPageVisuals(page);
     const textContent = await page.getTextContent();
     const pageLines = toLines(
       textContent.items
@@ -465,18 +455,18 @@ async function collectPageContent(document) {
           height: item.height || Math.hypot(item.transform[2], item.transform[3]),
           fontName: item.fontName,
         })),
-    ).map((line) => ({ ...line, page: pageNumber, pageWidth: viewport.width }));
-    const columns = reconstructColumns(pageLines, viewport.width);
+    ).map((line) => ({ ...line, page: pageNumber, gridRow: isGridRow(line, visuals.gridSegments) }));
+    const columns = reconstructColumns(pageLines);
     multiColumnBlocks += columns.multiColumnBlocks;
     if (columns.multiColumnBlocks > 0) {
       diagnostics.push({
         severity: 'warning',
         code: 'MULTI_COLUMN_LAYOUT',
         page: pageNumber,
-        message: '检测到多栏布局；已按左栏后右栏重排，但复杂分栏仍需人工复核。',
+        message: '检测到多栏布局，已从左到右按栏重排，请人工复核阅读顺序。',
       });
     }
-    lines.push(...columns.ordered.map((line) => ({ ...line, page: pageNumber })));
+    lines.push(...columns.ordered);
 
     const annotations = await page.getAnnotations({ intent: 'display' });
     for (const annotation of annotations) {
@@ -484,6 +474,11 @@ async function collectPageContent(document) {
       const matchingCell = pageLines
         .flatMap((line) => line.cells)
         .find((cell) => overlap(annotation.rect, cell));
+      if (matchingCell && !matchingCell.url) matchingCell.url = annotation.url;
+      else diagnostics.push({
+        severity: 'warning', code: 'LINK_UNCERTAIN', page: pageNumber,
+        message: '无法将链接目标与可见文字一一匹配，请人工复核。',
+      });
       links.push({
         page: pageNumber,
         text: matchingCell?.text ?? '',
@@ -491,7 +486,14 @@ async function collectPageContent(document) {
       });
     }
 
-    const visuals = await extractPageVisuals(page);
+    if (!pageLines.length && visuals.images.length) {
+      diagnostics.push({
+        severity: 'error',
+        code: 'SCANNED_PDF_UNSUPPORTED',
+        page: pageNumber,
+        message: '该页只有图片，无法提取文本。首版不执行 OCR，请人工录入或提供文本版本。',
+      });
+    }
     images.push(...visuals.images);
     pageGridSegments.set(pageNumber, visuals.gridSegments);
   }
@@ -499,7 +501,7 @@ async function collectPageContent(document) {
   return { lines, links, images, diagnostics, pageGridSegments, multiColumnBlocks };
 }
 
-async function extractDocument(document) {
+async function analyzeLayout(document) {
   const content = await collectPageContent(document);
   const { lines, links, images, pageGridSegments, multiColumnBlocks } = content;
   const diagnostics = [...content.diagnostics];
@@ -542,28 +544,17 @@ async function extractDocument(document) {
   }
 
   const text = lines.map((line) => line.text).join('\n');
-  if (!text.trim()) {
-    diagnostics.push(
-      images.length > 0
-        ? {
-            severity: 'error',
-            code: 'SCANNED_PDF_UNSUPPORTED',
-            page: 1,
-            message: '未检测到文本层，疑似扫描型 PDF；首版不执行 OCR，请人工录入或提供文本版本。',
-          }
-        : {
-            severity: 'error',
-            code: 'EMPTY_DOCUMENT',
-            page: 1,
-            message: 'PDF 没有可导入的文本或可提取内容。',
-          },
-    );
+  if (!text.trim() && !images.length) {
+    diagnostics.push({
+      severity: 'error', code: 'EMPTY_DOCUMENT', page: 1,
+      message: 'PDF 没有可导入的文本或可提取内容。',
+    });
   }
 
   return {
     pages: document.numPages,
     text,
-    markdown: renderMarkdown(lines, tableAt, links, classifications),
+    markdown: renderMarkdown(lines, tableAt, classifications),
     fidelity: diagnostics.some((item) => item.severity === 'error')
       ? 'unsupported'
       : diagnostics.length > 0
@@ -575,7 +566,7 @@ async function extractDocument(document) {
   };
 }
 
-async function extractPdfjsDocument(file) {
+export async function extractDocument(file) {
   const bytes = new Uint8Array(await readFile(file));
   const task = pdfjs.getDocument({
     data: bytes,
@@ -585,12 +576,8 @@ async function extractPdfjsDocument(file) {
   });
   try {
     const document = await task.promise;
-    return { source: basename(file), ...(await extractDocument(document)) };
+    return { source: basename(file), ...(await analyzeLayout(document)) };
   } finally {
     await task.destroy();
   }
-}
-
-export async function runPdfjs(fixtures) {
-  return runFixtureSet(fixtures, 'pdfjs-dist', extractPdfjsDocument);
 }

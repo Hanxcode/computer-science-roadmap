@@ -20,10 +20,11 @@ export async function extractAttachments(document) {
   return results;
 }
 
-export async function runFixtureSet(fixtures, candidate, extractDocument) {
-  const documents = {};
-  for (const [id, file] of Object.entries(fixtures)) {
-    documents[id] = await extractDocument(file);
-  }
-  return { candidate, documents };
+export function median(values) {
+  const sorted = [...values].sort((left, right) => left - right);
+  if (sorted.length === 0) return 0;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
 }

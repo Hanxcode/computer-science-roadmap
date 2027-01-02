@@ -2,26 +2,19 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { cpus, release, totalmem } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { getDocument, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { CANDIDATES } from './candidate-registry.mjs';
-import { sha256 } from './lib/shared.mjs';
+import { median, sha256 } from './lib/shared.mjs';
 
 const PROTOTYPE_DIR = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(PROTOTYPE_DIR, '..', 'fixtures');
 const EVIDENCE = join(PROTOTYPE_DIR, 'evidence', 'results.json');
 const executeFile = promisify(execFile);
 
-const fixtures = {
-  basic: join(FIXTURES, 'preserved-basic.pdf'),
-  columns: join(FIXTURES, 'degraded-columns.pdf'),
-  complexTable: join(FIXTURES, 'degraded-complex-table.pdf'),
-  scan: join(FIXTURES, 'scan-only.pdf'),
-};
-
-// Even a broken font can leave an extractable text layer. All four fixtures have
+// Even a broken font can leave an extractable text layer. All fixtures have
 // a Chinese title in the same region, with no borders or other graphics there.
 async function visibleTitlePixels(bytes) {
   const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: VerbosityLevel.ERRORS });
@@ -43,13 +36,17 @@ async function visibleTitlePixels(bytes) {
 }
 
 const renderedTitlePixels = {};
+const fixtures = {};
 const manifest = JSON.parse(await readFile(join(FIXTURES, 'manifest.json'), 'utf8'));
 assert.equal(manifest.synthetic, true);
 assert.deepEqual(
   manifest.fixtures.map((fixture) => fixture.id),
-  Object.keys(fixtures),
+  ['basic', 'columns', 'complexTable', 'scan', 'mixed', 'layout'],
 );
 for (const fixture of manifest.fixtures) {
+  assert.equal(basename(fixture.file), fixture.file);
+  assert.match(fixture.file, /\.pdf$/);
+  fixtures[fixture.id] = join(FIXTURES, fixture.file);
   const bytes = await readFile(fixtures[fixture.id]);
   assert.equal(bytes.byteLength, fixture.bytes);
   assert.equal(sha256(bytes), fixture.sha256);
@@ -63,6 +60,8 @@ assert.ok(
 assert.ok(manifest.fixtures[1].features.includes('multi-column'));
 assert.ok(manifest.fixtures[2].features.includes('complex-table'));
 assert.ok(manifest.fixtures[3].features.includes('scanned-image-only'));
+assert.ok(manifest.fixtures[4].features.includes('scanned-second-page'));
+assert.ok(manifest.fixtures[5].features.includes('same-label-links'));
 
 async function runCandidate(candidate) {
   const { stdout } = await executeFile(
@@ -74,24 +73,20 @@ async function runCandidate(candidate) {
 }
 
 function summarize(samples) {
-  const sorted = [...samples].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  const median =
-    sorted.length % 2 === 1
-      ? sorted[middle]
-      : (sorted[middle - 1] + sorted[middle]) / 2;
   return {
     samples,
-    min: sorted[0],
-    median: Number(median.toFixed(2)),
-    max: sorted.at(-1),
+    min: Math.min(...samples),
+    median: Number(median(samples).toFixed(2)),
+    max: Math.max(...samples),
   };
 }
 
 async function measureCandidate(candidate, repetitions = 5) {
   const runs = [];
   for (let index = 0; index < repetitions; index += 1) {
-    runs.push(await runCandidate(candidate));
+    const run = await runCandidate(candidate);
+    if (index > 0) assert.deepEqual(run.result, runs[0].result, candidate + ' returned inconsistent results');
+    runs.push(run);
   }
   return {
     result: runs.at(-1).result,
@@ -224,6 +219,25 @@ assert.ok(scan.structure.images.length >= 1);
 assert.deepEqual(scan.structure.links, []);
 assert.deepEqual(scan.structure.attachments, []);
 
+const { mixed, layout } = result.documents;
+assert.equal(mixed.pages, 2);
+assert.equal(mixed.fidelity, 'unsupported');
+assert.match(mixed.text, /第一页含有文字/);
+assert.ok(mixed.diagnostics.some((item) => item.page === 2 && item.code === 'SCANNED_PDF_UNSUPPORTED'));
+assert.equal(mixed.ocrAttempted, false);
+assert.equal(mixed.structure.images[0].sha256, scan.structure.images[0].sha256);
+
+assert.equal(layout.fidelity, 'degraded');
+assert.ok(layout.diagnostics.some((item) => item.code === 'MULTI_COLUMN_LAYOUT'));
+assert.match(layout.markdown, /请求进入网关\s+完成鉴权\s+请求到达服务\s+执行业务逻辑\s+服务返回响应\s+记录耗时/);
+assert.equal(layout.structure.tables.length, 1);
+assert.deepEqual(layout.structure.tables[0].rows, [['指标', '数值'], ['请求量', '100次'], ['耗时', '15毫秒']]);
+assert.match(layout.markdown, /\| 指标 \| 数值 \|\n\| --- \| --- \|/);
+assert.deepEqual(layout.markdown.match(/\[查看指标说明\]\([^)]+\)/g), [
+  '[查看指标说明](https://example.com/requests)',
+  '[查看指标说明](https://example.com/latency)',
+]);
+
 const comparisonCandidates = CANDIDATES.map(({ id }) => measuredCandidates[id].result);
 assert.equal(comparisonCandidates.length, 3);
 for (const candidate of comparisonCandidates) {
@@ -300,7 +314,7 @@ function inOrder(text, phrases) {
 }
 
 function analyzeCandidate(candidate) {
-  const { basic, columns, complexTable, scan } = candidate.documents;
+  const { basic, columns, complexTable, scan, mixed, layout } = candidate.documents;
   return {
     basic: {
       phrases: phraseCoverage(basic.text, basicPhrases),
@@ -331,6 +345,18 @@ function analyzeCandidate(candidate) {
       images: scan.structure.images.length,
       ocrAttempted: scan.ocrAttempted,
     },
+    mixed: {
+      pages: mixed.pages,
+      scannedPages: mixed.diagnostics?.filter((item) => item.code === 'SCANNED_PDF_UNSUPPORTED')
+        .map((item) => item.page) ?? [],
+    },
+    layout: {
+      readingOrderCorrect: inOrder(layout.text, [
+        '请求进入网关', '完成鉴权', '请求到达服务', '执行业务逻辑', '服务返回响应', '记录耗时',
+      ]),
+      tableRows: layout.structure.tables[0]?.rows ?? null,
+      linkUrls: layout.structure.links.map((link) => link.url),
+    },
   };
 }
 
@@ -342,6 +368,7 @@ for (const analysis of analyses) {
   assert.equal(analysis.columns.phrases.matched, columnPhrases.length);
   assert.equal(analysis.complexTable.phrases.matched, complexTablePhrases.length);
   assert.equal(analysis.scan.contentCharacters, 0);
+  assert.equal(analysis.mixed.pages, 2);
 }
 assert.equal(selectedAnalysis.columns.readingOrderCorrect, true);
 assert.equal(selectedAnalysis.complexTable.explicitComplexity, true);
@@ -419,6 +446,8 @@ const evidencePayload = {
     selectedColumnsDegraded: columns.fidelity === 'degraded',
     selectedComplexTableDegraded: complexTable.fidelity === 'degraded',
     selectedScanUnsupported: scan.fidelity === 'unsupported',
+    selectedMixedUnsupported: mixed.fidelity === 'unsupported',
+    selectedLayoutDegraded: layout.fidelity === 'degraded',
     ocrAttempted: false,
     comparedParsers: CANDIDATES.length,
   },
