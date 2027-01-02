@@ -93,6 +93,8 @@ PDF 解析方案与支持契约由隔离原型单独验证。运行 `npm run pro
 
 DOCX 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:docx` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据；运行 `npm run proof:docx:fixtures` 重新生成合成样例。共享导入核心直接依赖根项目锁定的 `fflate@0.8.4` 与 `@xmldom/xmldom@0.9.12`，不依赖原型目录的 `node_modules`。
 
+本地界面形态由工单 20 的一次性原型验证并选定为轻量本地 Web UI，理由、取舍与关键交互见 [ADR-0009](docs/adr/0009-local-ui-shape.md) 和 [验证报告](docs/local-ui-proof/README.md)。运行 `npm run proof:local-ui` 会在隔离原型目录安装验证脚本的 `@playwright/test` 与 Electron 桌面候选依赖，用同一共享导入核心和 Markdown、TXT、PDF、DOCX 合成样例比较轻量 Web UI 与桌面封装的启动、分发、维护、键盘与审阅证据并更新结果文件；确认写入只发生在隔离临时工作区，不影响根项目 `npm ci` 与 `npm run verify`。运行前需已安装根项目依赖与 Playwright Chromium（与 `npm run verify` 相同）。
+
 ## 部署
 
 推送到 `main` 后，GitHub Actions 会验证并发布站点到：

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>导入审阅原型（一次性）</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#review">跳到导入审阅</a>
+    <header class="page-header">
+      <p class="eyebrow">工单 20 · 一次性本地界面形态验证</p>
+      <h1>导入审阅原型</h1>
+      <p class="lede">复用共享导入核心与真实四类格式合成样例。所有确认写入只发生在隔离临时工作区，不修改仓库内容。</p>
+    </header>
+    <main id="review">
+      <section class="panel" aria-labelledby="select-title">
+        <h2 id="select-title">1. 选择原始文件</h2>
+        <label for="file-input" class="field-label">选择包含原始文件的文件夹（Markdown、TXT、PDF、DOCX 以及 Markdown 相对附件）</label>
+        <input id="file-input" type="file" webkitdirectory multiple>
+        <p class="help">浏览器只会把所选文件夹内的文件字节发送给本机 127.0.0.1 原型服务。伴随图片等附件会保留相对路径，不作为独立导入来源。</p>
+        <p id="upload-status" class="status-line" role="status" aria-live="polite">尚未选择文件夹。</p>
+      </section>
+
+      <section class="panel" aria-labelledby="batch-title">
+        <h2 id="batch-title">2. 批次预览与确认</h2>
+        <p id="batch-summary" class="batch-summary" role="status" aria-live="polite">尚未选择文件。</p>
+        <p id="action-status" class="status-line" role="status" aria-live="polite"></p>
+        <ol id="file-list" class="file-list" aria-label="逐文件导入计划"></ol>
+        <div class="batch-actions">
+          <button id="apply-batch" type="button" disabled>确认应用批次</button>
+          <p id="batch-hint" class="help"></p>
+        </div>
+        <div id="apply-result" class="result" role="status" aria-live="polite" tabindex="-1"></div>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

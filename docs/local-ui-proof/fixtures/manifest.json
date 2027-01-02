@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "generatedBy": "docs/local-ui-proof/prototype/generate-fixtures.mjs",
+  "description": "工单 20 本地界面原型合成样例：Markdown、TXT、PDF、DOCX 与相对附件，唯一冲突与阻断样例。",
+  "files": [
+    {
+      "file": "blocked-docx.docx",
+      "path": "selection/blocked-docx.docx",
+      "role": "source",
+      "format": "docx",
+      "features": [
+        "unsupported-revision",
+        "unsupported-equation",
+        "unsupported-footnote"
+      ],
+      "origin": "docs/docx-proof/fixtures/unsupported-content.docx",
+      "bytes": 5448,
+      "sha256": "7fb4fc1c7be5e60cd5df8dc8a313200271b0fc5da1a6be90ff07d76d10595583"
+    },
+    {
+      "file": "conflict-demo.md",
+      "path": "selection/conflict-demo.md",
+      "role": "source",
+      "format": "markdown",
+      "features": [
+        "target-conflict"
+      ],
+      "origin": "synthetic",
+      "bytes": 116,
+      "sha256": "c6c61e5b03711a17657e4c045caf579af1be381c7c103ccc4a0771b819fd84b1"
+    },
+    {
+      "file": "diagram.png",
+      "path": "selection/diagram.png",
+      "role": "companion",
+      "format": "png",
+      "features": [
+        "relative-markdown-attachment"
+      ],
+      "origin": "synthetic",
+      "bytes": 68,
+      "sha256": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460"
+    },
+    {
+      "file": "docx-demo.docx",
+      "path": "selection/docx-demo.docx",
+      "role": "source",
+      "format": "docx",
+      "features": [
+        "preserved-basic-docx",
+        "inline-image"
+      ],
+      "origin": "docs/docx-proof/fixtures/preserved-basic.docx",
+      "bytes": 6505,
+      "sha256": "2f687faa5112a7e09e7ae3a36f96a3b467179efa98bd8c7b374ef6fdfec72382"
+    },
+    {
+      "file": "markdown-demo.md",
+      "path": "selection/markdown-demo.md",
+      "role": "source",
+      "format": "markdown",
+      "features": [
+        "chinese-heading",
+        "paragraph",
+        "list",
+        "simple-table",
+        "relative-image"
+      ],
+      "origin": "synthetic",
+      "bytes": 307,
+      "sha256": "b3466ac4c19c8e959fb9d4968e12f4d2c7350915b9a4160d1d99cb86455a4968"
+    },
+    {
+      "file": "pdf-demo.pdf",
+      "path": "selection/pdf-demo.pdf",
+      "role": "source",
+      "format": "pdf",
+      "features": [
+        "preserved-basic-text-pdf",
+        "embedded-image",
+        "embedded-text-attachment"
+      ],
+      "origin": "docs/pdf-proof/fixtures/preserved-basic.pdf",
+      "bytes": 33331,
+      "sha256": "cff6d7b6c955806136bc55632cc50d478968e34fa8e6797868d60bdf046c0e76"
+    },
+    {
+      "file": "text-demo.txt",
+      "path": "selection/text-demo.txt",
+      "role": "source",
+      "format": "txt",
+      "features": [
+        "chinese-heading",
+        "paragraph"
+      ],
+      "origin": "synthetic",
+      "bytes": 113,
+      "sha256": "e3c1f3bbfe7611d576906aedd46ef5358fdc890f26e650d6e265b9d9a00e7a7d"
+    }
+  ]
+}

@@ -17,6 +17,8 @@
     "proof:pdf:fixtures": "npm ci --prefix docs/pdf-proof/prototype --no-audit --no-fund && node docs/pdf-proof/prototype/generate-fixtures.mjs",
     "proof:docx": "npm ci --prefix docs/docx-proof/prototype --no-audit --no-fund && node docs/docx-proof/prototype/verify.mjs",
     "proof:docx:fixtures": "npm ci --prefix docs/docx-proof/prototype --no-audit --no-fund && node docs/docx-proof/prototype/generate-fixtures.mjs",
+    "proof:local-ui": "npm ci --prefix docs/local-ui-proof/prototype --no-audit --no-fund && node docs/local-ui-proof/prototype/verify.mjs",
+    "proof:local-ui:fixtures": "node docs/local-ui-proof/prototype/generate-fixtures.mjs",
     "verify": "npm run test:content && npm run test:import && npm run check && npm run build && npm run test:links && npm run test:e2e"
   },
   "dependencies": {

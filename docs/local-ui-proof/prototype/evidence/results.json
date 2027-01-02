@@ -1,0 +1,1112 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-02T07:39:25.242Z",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "totalMemoryBytes": 16944848896
+  },
+  "fixtures": {
+    "synthetic": true,
+    "manifestSha256": "1062b8f66511e905bae0f4513e42092b3a61eb8e1bff6f85834da148120169e6",
+    "count": 7,
+    "files": [
+      {
+        "file": "blocked-docx.docx",
+        "role": "source",
+        "format": "docx",
+        "features": [
+          "unsupported-revision",
+          "unsupported-equation",
+          "unsupported-footnote"
+        ],
+        "bytes": 5448,
+        "sha256": "7fb4fc1c7be5e60cd5df8dc8a313200271b0fc5da1a6be90ff07d76d10595583"
+      },
+      {
+        "file": "conflict-demo.md",
+        "role": "source",
+        "format": "markdown",
+        "features": [
+          "target-conflict"
+        ],
+        "bytes": 116,
+        "sha256": "c6c61e5b03711a17657e4c045caf579af1be381c7c103ccc4a0771b819fd84b1"
+      },
+      {
+        "file": "diagram.png",
+        "role": "companion",
+        "format": "png",
+        "features": [
+          "relative-markdown-attachment"
+        ],
+        "bytes": 68,
+        "sha256": "431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460"
+      },
+      {
+        "file": "docx-demo.docx",
+        "role": "source",
+        "format": "docx",
+        "features": [
+          "preserved-basic-docx",
+          "inline-image"
+        ],
+        "bytes": 6505,
+        "sha256": "2f687faa5112a7e09e7ae3a36f96a3b467179efa98bd8c7b374ef6fdfec72382"
+      },
+      {
+        "file": "markdown-demo.md",
+        "role": "source",
+        "format": "markdown",
+        "features": [
+          "chinese-heading",
+          "paragraph",
+          "list",
+          "simple-table",
+          "relative-image"
+        ],
+        "bytes": 307,
+        "sha256": "b3466ac4c19c8e959fb9d4968e12f4d2c7350915b9a4160d1d99cb86455a4968"
+      },
+      {
+        "file": "pdf-demo.pdf",
+        "role": "source",
+        "format": "pdf",
+        "features": [
+          "preserved-basic-text-pdf",
+          "embedded-image",
+          "embedded-text-attachment"
+        ],
+        "bytes": 33331,
+        "sha256": "cff6d7b6c955806136bc55632cc50d478968e34fa8e6797868d60bdf046c0e76"
+      },
+      {
+        "file": "text-demo.txt",
+        "role": "source",
+        "format": "txt",
+        "features": [
+          "chinese-heading",
+          "paragraph"
+        ],
+        "bytes": 113,
+        "sha256": "e3c1f3bbfe7611d576906aedd46ef5358fdc890f26e650d6e265b9d9a00e7a7d"
+      }
+    ]
+  },
+  "proof": {
+    "baselineCommit": "b1ec705f64912390f9779bf5198c1de41e7f6856",
+    "sharedCoreEntryPoints": [
+      "previewImportBatch(files, { workspace })",
+      "applyImportBatch(batch, decisions, { workspace })",
+      "previewImport(file, { workspace, publishAttachments, id, slug })",
+      "applyImport(plan, { workspace, confirm })"
+    ],
+    "confirmedWritesOnlyInIsolatedTempWorkspace": true,
+    "sharedCoreConstraint": {
+      "previewImportBatchAcceptsOnly": [
+        "workspace"
+      ],
+      "unsupportedBatchOptions": [
+        "publishAttachments",
+        "id",
+        "slug",
+        "overwrite",
+        "original",
+        "per-entry options"
+      ],
+      "observedImpact": "逐项审批附件或解决目标冲突必须改用单文件 previewImport 重新预览，并以 applyImport 单独应用；批次 applyImportBatch 只能应用重新调用 previewImportBatch 生成的批次。",
+      "formalUiImpact": "工单 22 需在不复制解析/写入逻辑的前提下扩展共享核心批次契约（例如允许逐项 PreviewOptions 或从独立计划组合批次），并补充相应核心测试。"
+    }
+  },
+  "candidates": {
+    "web": {
+      "shape": "lightweight local web UI served on 127.0.0.1 with ephemeral port, opened in Chromium",
+      "runtime": "Chromium 161.0.8219.4",
+      "startup": {
+        "totalReadyMs": {
+          "samples": [
+            866.07,
+            807.96,
+            794.06,
+            767.21,
+            831.9
+          ],
+          "min": 767.21,
+          "median": 807.96,
+          "max": 866.07
+        },
+        "serverReadyMs": {
+          "samples": [
+            416.77,
+            402.66,
+            408.76,
+            402.07,
+            396.4
+          ],
+          "min": 396.4,
+          "median": 402.66,
+          "max": 416.77
+        },
+        "windowReadyMs": {
+          "samples": [
+            449.28,
+            405.29,
+            385.3,
+            365.14,
+            435.49
+          ],
+          "min": 365.14,
+          "median": 405.29,
+          "max": 449.28
+        }
+      },
+      "distribution": {
+        "runtimeDependenciesAdded": [],
+        "addedRuntimePackages": 0,
+        "usesExistingRootNodeModules": true,
+        "rootDependencyManifest": {
+          "dependencies": 3,
+          "devDependencies": 18
+        },
+        "source": {
+          "files": 5,
+          "bytes": 40296,
+          "lines": 1259
+        },
+        "installedFootprintBytes": 0
+      },
+      "maintenance": {
+        "wrapperSource": {
+          "files": 5,
+          "bytes": 40296,
+          "lines": 1259
+        },
+        "addedRuntimeDependencies": 0,
+        "notes": "重用户已安装的 Node.js 24 与浏览器；共享核心及解析依赖沿用根项目锁文件。"
+      },
+      "flows": {
+        "batch": {
+          "batch": {
+            "summary": "已阻断 · 共 6 个文件：4 个可确认，2 个阻断",
+            "sourceOrder": [
+              "blocked-docx.docx",
+              "conflict-demo.md",
+              "docx-demo.docx",
+              "markdown-demo.md",
+              "pdf-demo.pdf",
+              "text-demo.txt"
+            ],
+            "entries": [
+              {
+                "source": "blocked-docx.docx",
+                "state": "blocked",
+                "status": "blocked",
+                "fidelity": "unsupported",
+                "target": "src/content/points/blocked-docx.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "UNSUPPORTED_REVISION",
+                  "UNSUPPORTED_REVISION",
+                  "UNSUPPORTED_EQUATION",
+                  "UNSUPPORTED_FOOTNOTE"
+                ],
+                "attachments": [],
+                "previewChars": 91
+              },
+              {
+                "source": "conflict-demo.md",
+                "state": "blocked",
+                "status": "blocked",
+                "fidelity": "preserved",
+                "target": "src/content/points/conflict-demo.md",
+                "conflicts": [
+                  "src/content/points/conflict-demo.md"
+                ],
+                "diagnosticCodes": [
+                  "ID_DUPLICATE",
+                  "SLUG_DUPLICATE",
+                  "TARGET_CONFLICT"
+                ],
+                "attachments": [],
+                "previewChars": 42
+              },
+              {
+                "source": "docx-demo.docx",
+                "state": "confirmable",
+                "status": "warning",
+                "fidelity": "degraded",
+                "target": "src/content/points/docx-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "ATTACHMENT_PRIVATE"
+                ],
+                "attachments": [
+                  {
+                    "label": "image1.png · 598 字节 · 仅本机，未公开 public/attachments/file-3affe95a9028e7bc584f333b.png",
+                    "checked": false
+                  }
+                ],
+                "previewChars": 503
+              },
+              {
+                "source": "markdown-demo.md",
+                "state": "confirmable",
+                "status": "warning",
+                "fidelity": "degraded",
+                "target": "src/content/points/markdown-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "ATTACHMENT_PRIVATE"
+                ],
+                "attachments": [
+                  {
+                    "label": "diagram.png · 68 字节 · 仅本机，未公开 public/attachments/file-1d48beb848f6220ed5b101d6.png",
+                    "checked": false
+                  }
+                ],
+                "previewChars": 139
+              },
+              {
+                "source": "pdf-demo.pdf",
+                "state": "confirmable",
+                "status": "warning",
+                "fidelity": "degraded",
+                "target": "src/content/points/pdf-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "ATTACHMENT_PRIVATE",
+                  "ATTACHMENT_PRIVATE"
+                ],
+                "attachments": [
+                  {
+                    "label": "page-1-image-1.png · 7692 字节 · 仅本机，未公开 public/attachments/file-09da672132648a2cc811882c.png",
+                    "checked": false
+                  },
+                  {
+                    "label": "algorithm-checklist.txt · 66 字节 · 仅本机，未公开 public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+                    "checked": false
+                  }
+                ],
+                "previewChars": 377
+              },
+              {
+                "source": "text-demo.txt",
+                "state": "confirmable",
+                "status": "ready",
+                "fidelity": "preserved",
+                "target": "src/content/points/text-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [],
+                "attachments": [],
+                "previewChars": 43
+              }
+            ]
+          },
+          "keyboard": {
+            "initialTabOrder": [
+              {
+                "focus": {
+                  "tag": "a",
+                  "id": "",
+                  "type": "",
+                  "name": "",
+                  "label": "跳到导入审阅"
+                },
+                "outline": {
+                  "outlineStyle": "solid",
+                  "outlineWidth": "3px",
+                  "outlineColor": "rgb(11, 59, 140)",
+                  "boxShadow": "none"
+                }
+              },
+              {
+                "focus": {
+                  "tag": "input",
+                  "id": "file-input",
+                  "type": "file",
+                  "name": "",
+                  "label": ""
+                },
+                "outline": {
+                  "outlineStyle": "solid",
+                  "outlineWidth": "3px",
+                  "outlineColor": "rgb(11, 59, 140)",
+                  "boxShadow": "none"
+                }
+              }
+            ],
+            "steps": [
+              {
+                "action": "confirm docx-demo.docx",
+                "selector": "#decision-2-confirmed",
+                "tabs": 7,
+                "focus": "decision-2-confirmed",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "confirm markdown-demo.md",
+                "selector": "#decision-3-confirmed",
+                "tabs": 4,
+                "focus": "decision-3-confirmed",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "confirm pdf-demo.pdf",
+                "selector": "#decision-4-confirmed",
+                "tabs": 4,
+                "focus": "decision-4-confirmed",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "confirm text-demo.txt",
+                "selector": "#decision-5-confirmed",
+                "tabs": 5,
+                "focus": "decision-5-confirmed",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "skip blocked-docx.docx",
+                "selector": "#decision-0-skipped",
+                "tabs": 6,
+                "focus": "decision-0-skipped",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "skip conflict-demo.md",
+                "selector": "#decision-1-skipped",
+                "tabs": 3,
+                "focus": "decision-1-skipped",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "apply batch",
+                "selector": "#apply-batch",
+                "tabs": 19,
+                "focus": "apply-batch",
+                "outline": "solid 3px"
+              }
+            ],
+            "focusAfterApply": "apply-result"
+          },
+          "result": {
+            "status": "applied",
+            "text": "批次已应用：写入 4 个文件：src/content/points/docx-demo.md、src/content/points/markdown-demo.md、src/content/points/pdf-demo.md、src/content/points/text-demo.md",
+            "written": [
+              "src/content/points/docx-demo.md",
+              "src/content/points/markdown-demo.md",
+              "src/content/points/pdf-demo.md",
+              "src/content/points/text-demo.md"
+            ],
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "src/content/points/conflict-demo.md",
+              "src/content/points/docx-demo.md",
+              "src/content/points/markdown-demo.md",
+              "src/content/points/pdf-demo.md",
+              "src/content/points/text-demo.md"
+            ],
+            "contentValid": true,
+            "privateAttachmentsWritten": false,
+            "focusAfterApply": "apply-result"
+          }
+        },
+        "approval": {
+          "keyboard": {
+            "steps": [
+              {
+                "action": "approve diagram.png attachment",
+                "selector": "#attachment-3-0",
+                "tabs": 14,
+                "focus": "attachment-3-0",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "open per-file re-preview details",
+                "selector": "#summary-3",
+                "tabs": 1,
+                "focus": "summary-3",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "re-preview markdown with approved attachment",
+                "selector": "#repreview-3",
+                "tabs": 4,
+                "focus": "repreview-3",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "apply re-previewed markdown plan",
+                "selector": "#apply-plan-3",
+                "tabs": 2,
+                "focus": "apply-plan-3",
+                "outline": "solid 3px"
+              }
+            ],
+            "focusAfterRepreview": "repreview-3",
+            "focusAfterApply": "file-result-3"
+          },
+          "approval": {
+            "initialIntegrity": "0904318986751c06d8e187342c65cca3501e9d8ec222c40963e82e512ef22b43",
+            "updatedIntegrity": "fed10f159f87893a460c4b203535b7d25cb814ac0e7a757c7ab18ab5c941a038",
+            "statusBefore": "warning",
+            "statusAfter": "ready",
+            "diagnosticsBefore": [
+              "ATTACHMENT_PRIVATE"
+            ],
+            "diagnosticsAfter": [],
+            "attachmentLabelAfter": "diagram.png · 68 字节 · 已批准公开 public/attachments/file-1d48beb848f6220ed5b101d6.png",
+            "previewUrlRewritten": true,
+            "batchApplyDisabledAfterRepreview": true,
+            "batchStaleHint": "已按单文件共享核心重新预览；共享批次预览接口目前只接收工作区，请应用该文件，或重新选择文件夹生成新批次。",
+            "resultText": "已应用此文件，写入 3 个文件：src/content/points/markdown-demo.md、public/attachments/file-1d48beb848f6220ed5b101d6.png、src/content/attachments/file-1d48beb848f6220ed5b101d6.json",
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "public/attachments/file-1d48beb848f6220ed5b101d6.png",
+              "src/content/attachments/file-1d48beb848f6220ed5b101d6.json",
+              "src/content/points/conflict-demo.md",
+              "src/content/points/markdown-demo.md"
+            ],
+            "attachmentSha256MatchesFixture": true,
+            "contentValid": true,
+            "originalsWritten": false
+          }
+        },
+        "conflict": {
+          "keyboard": {
+            "steps": [
+              {
+                "action": "open per-file re-preview details for conflict",
+                "selector": "#summary-1",
+                "tabs": 7,
+                "focus": "summary-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "enter replacement point id",
+                "selector": "#id-1",
+                "tabs": 1,
+                "focus": "id-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "enter replacement slug",
+                "selector": "#slug-1",
+                "tabs": 1,
+                "focus": "slug-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "re-preview conflict with new id and slug",
+                "selector": "#repreview-1",
+                "tabs": 2,
+                "focus": "repreview-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "apply resolved conflict plan",
+                "selector": "#apply-plan-1",
+                "tabs": 2,
+                "focus": "apply-plan-1",
+                "outline": "solid 3px"
+              }
+            ],
+            "focusAfterApply": "file-result-1"
+          },
+          "conflict": {
+            "initialIntegrity": "3bf34281989cf771fdf14984430fe61719dce50f0b7897deec48dd5a8e6e5df2",
+            "updatedIntegrity": "b57b2c5467cea578c61d5ff073d4dc216d700743923392a4f520a756d5e088f7",
+            "initialDiagnostics": [
+              "ID_DUPLICATE",
+              "SLUG_DUPLICATE",
+              "TARGET_CONFLICT"
+            ],
+            "initialConflicts": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "statusBefore": "blocked",
+            "statusAfter": "ready",
+            "targetAfter": "src/content/points/conflict-resolved.md",
+            "conflictsAfter": [],
+            "resultText": "已应用此文件，写入 1 个文件：src/content/points/conflict-resolved.md",
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "src/content/points/conflict-demo.md",
+              "src/content/points/conflict-resolved.md"
+            ],
+            "seededPointUnchanged": true,
+            "contentValid": true,
+            "focusAfterApply": "file-result-1"
+          }
+        },
+        "overwrite": {
+          "keyboard": {
+            "steps": [
+              {
+                "action": "open per-file re-preview details for overwrite",
+                "selector": "#summary-1",
+                "tabs": 7,
+                "focus": "summary-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "enter existing point id",
+                "selector": "#id-1",
+                "tabs": 1,
+                "focus": "id-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "enter existing slug",
+                "selector": "#slug-1",
+                "tabs": 1,
+                "focus": "slug-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "explicitly check overwrite",
+                "selector": "#overwrite-1",
+                "tabs": 1,
+                "focus": "overwrite-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "re-preview conflict with explicit overwrite",
+                "selector": "#repreview-1",
+                "tabs": 1,
+                "focus": "repreview-1",
+                "outline": "solid 3px"
+              },
+              {
+                "action": "apply explicitly overwritten plan",
+                "selector": "#apply-plan-1",
+                "tabs": 2,
+                "focus": "apply-plan-1",
+                "outline": "solid 3px"
+              }
+            ],
+            "focusAfterApply": "file-result-1"
+          },
+          "overwrite": {
+            "initialIntegrity": "ca7c98ae43ae04621653b908188a381c4425e60a248c31673920f5bb4926d037",
+            "updatedIntegrity": "558311b517116d2a792fb9cf1645287de4856d48af3cc9179841a5a56e2b1cfa",
+            "statusBefore": "blocked",
+            "statusAfter": "ready",
+            "initialDiagnostics": [
+              "ID_DUPLICATE",
+              "SLUG_DUPLICATE",
+              "TARGET_CONFLICT"
+            ],
+            "diagnosticsAfter": [],
+            "resultText": "已应用此文件，写入 1 个文件：src/content/points/conflict-demo.md",
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "seededPointOverwritten": true,
+            "contentValid": true,
+            "focusAfterApply": "file-result-1"
+          }
+        }
+      }
+    },
+    "desktop": {
+      "shape": "Electron desktop wrapper loading the same local web UI and shared core server",
+      "runtime": "Electron 45.8.3 (Chromium 156.0.8078.159, Node 24.24.0)",
+      "startup": {
+        "totalReadyMs": {
+          "samples": [
+            706.36,
+            694.11,
+            717.66,
+            721.51,
+            704.35
+          ],
+          "min": 694.11,
+          "median": 706.36,
+          "max": 721.51
+        }
+      },
+      "distribution": {
+        "runtimeDependenciesAdded": [
+          "electron@45.8.3"
+        ],
+        "runtimePackageCount": 13,
+        "transitiveRuntimePackageCount": 12,
+        "testHarnessPackages": [
+          "@playwright/test",
+          "playwright",
+          "playwright-core"
+        ],
+        "electronBinary": {
+          "version": "45.8.3",
+          "bytes": 376418163,
+          "files": 83
+        },
+        "prototypeNodeModules": {
+          "bytes": 408967518,
+          "files": 767
+        },
+        "source": {
+          "files": 1,
+          "bytes": 1583,
+          "lines": 56
+        },
+        "extraSourceLines": 56
+      },
+      "maintenance": {
+        "wrapperSource": {
+          "files": 1,
+          "bytes": 1583,
+          "lines": 56
+        },
+        "addedRuntimeDependencies": 1,
+        "runtimePackageCount": 13,
+        "transitiveRuntimePackageCount": 12,
+        "notes": "仅增加桌面壳与同一服务复用；Electron 二进制体积与升级维护由原型目录承担。原型目录另含仅用于验证的 Playwright 测试依赖。"
+      },
+      "flows": {
+        "batch": {
+          "batch": {
+            "summary": "已阻断 · 共 6 个文件：4 个可确认，2 个阻断",
+            "sourceOrder": [
+              "blocked-docx.docx",
+              "conflict-demo.md",
+              "docx-demo.docx",
+              "markdown-demo.md",
+              "pdf-demo.pdf",
+              "text-demo.txt"
+            ],
+            "entries": [
+              {
+                "source": "blocked-docx.docx",
+                "state": "blocked",
+                "status": "blocked",
+                "fidelity": "unsupported",
+                "target": "src/content/points/blocked-docx.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "UNSUPPORTED_REVISION",
+                  "UNSUPPORTED_REVISION",
+                  "UNSUPPORTED_EQUATION",
+                  "UNSUPPORTED_FOOTNOTE"
+                ],
+                "attachments": [],
+                "previewChars": 91
+              },
+              {
+                "source": "conflict-demo.md",
+                "state": "blocked",
+                "status": "blocked",
+                "fidelity": "preserved",
+                "target": "src/content/points/conflict-demo.md",
+                "conflicts": [
+                  "src/content/points/conflict-demo.md"
+                ],
+                "diagnosticCodes": [
+                  "ID_DUPLICATE",
+                  "SLUG_DUPLICATE",
+                  "TARGET_CONFLICT"
+                ],
+                "attachments": [],
+                "previewChars": 42
+              },
+              {
+                "source": "docx-demo.docx",
+                "state": "confirmable",
+                "status": "warning",
+                "fidelity": "degraded",
+                "target": "src/content/points/docx-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "ATTACHMENT_PRIVATE"
+                ],
+                "attachments": [
+                  {
+                    "label": "image1.png · 598 字节 · 仅本机，未公开 public/attachments/file-3affe95a9028e7bc584f333b.png",
+                    "checked": false
+                  }
+                ],
+                "previewChars": 503
+              },
+              {
+                "source": "markdown-demo.md",
+                "state": "confirmable",
+                "status": "warning",
+                "fidelity": "degraded",
+                "target": "src/content/points/markdown-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "ATTACHMENT_PRIVATE"
+                ],
+                "attachments": [
+                  {
+                    "label": "diagram.png · 68 字节 · 仅本机，未公开 public/attachments/file-1d48beb848f6220ed5b101d6.png",
+                    "checked": false
+                  }
+                ],
+                "previewChars": 139
+              },
+              {
+                "source": "pdf-demo.pdf",
+                "state": "confirmable",
+                "status": "warning",
+                "fidelity": "degraded",
+                "target": "src/content/points/pdf-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [
+                  "ATTACHMENT_PRIVATE",
+                  "ATTACHMENT_PRIVATE"
+                ],
+                "attachments": [
+                  {
+                    "label": "page-1-image-1.png · 7692 字节 · 仅本机，未公开 public/attachments/file-09da672132648a2cc811882c.png",
+                    "checked": false
+                  },
+                  {
+                    "label": "algorithm-checklist.txt · 66 字节 · 仅本机，未公开 public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+                    "checked": false
+                  }
+                ],
+                "previewChars": 377
+              },
+              {
+                "source": "text-demo.txt",
+                "state": "confirmable",
+                "status": "ready",
+                "fidelity": "preserved",
+                "target": "src/content/points/text-demo.md",
+                "conflicts": [],
+                "diagnosticCodes": [],
+                "attachments": [],
+                "previewChars": 43
+              }
+            ]
+          },
+          "keyboard": {
+            "initialTabOrder": [
+              {
+                "focus": {
+                  "tag": "a",
+                  "id": "",
+                  "type": "",
+                  "name": "",
+                  "label": "跳到导入审阅"
+                },
+                "outline": {
+                  "outlineStyle": "solid",
+                  "outlineWidth": "2.4px",
+                  "outlineColor": "rgb(11, 59, 140)",
+                  "boxShadow": "none"
+                }
+              },
+              {
+                "focus": {
+                  "tag": "input",
+                  "id": "file-input",
+                  "type": "file",
+                  "name": "",
+                  "label": ""
+                },
+                "outline": {
+                  "outlineStyle": "solid",
+                  "outlineWidth": "2.4px",
+                  "outlineColor": "rgb(11, 59, 140)",
+                  "boxShadow": "none"
+                }
+              }
+            ],
+            "steps": [
+              {
+                "action": "confirm docx-demo.docx",
+                "selector": "#decision-2-confirmed",
+                "tabs": 7,
+                "focus": "decision-2-confirmed",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "confirm markdown-demo.md",
+                "selector": "#decision-3-confirmed",
+                "tabs": 4,
+                "focus": "decision-3-confirmed",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "confirm pdf-demo.pdf",
+                "selector": "#decision-4-confirmed",
+                "tabs": 4,
+                "focus": "decision-4-confirmed",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "confirm text-demo.txt",
+                "selector": "#decision-5-confirmed",
+                "tabs": 5,
+                "focus": "decision-5-confirmed",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "skip blocked-docx.docx",
+                "selector": "#decision-0-skipped",
+                "tabs": 5,
+                "focus": "decision-0-skipped",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "skip conflict-demo.md",
+                "selector": "#decision-1-skipped",
+                "tabs": 3,
+                "focus": "decision-1-skipped",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "apply batch",
+                "selector": "#apply-batch",
+                "tabs": 19,
+                "focus": "apply-batch",
+                "outline": "solid 2.4px"
+              }
+            ],
+            "focusAfterApply": "apply-result"
+          },
+          "result": {
+            "status": "applied",
+            "text": "批次已应用：写入 4 个文件：src/content/points/docx-demo.md、src/content/points/markdown-demo.md、src/content/points/pdf-demo.md、src/content/points/text-demo.md",
+            "written": [
+              "src/content/points/docx-demo.md",
+              "src/content/points/markdown-demo.md",
+              "src/content/points/pdf-demo.md",
+              "src/content/points/text-demo.md"
+            ],
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "src/content/points/conflict-demo.md",
+              "src/content/points/docx-demo.md",
+              "src/content/points/markdown-demo.md",
+              "src/content/points/pdf-demo.md",
+              "src/content/points/text-demo.md"
+            ],
+            "contentValid": true,
+            "privateAttachmentsWritten": false,
+            "focusAfterApply": "apply-result"
+          }
+        },
+        "approval": {
+          "keyboard": {
+            "steps": [
+              {
+                "action": "approve diagram.png attachment",
+                "selector": "#attachment-3-0",
+                "tabs": 14,
+                "focus": "attachment-3-0",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "open per-file re-preview details",
+                "selector": "#summary-3",
+                "tabs": 1,
+                "focus": "summary-3",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "re-preview markdown with approved attachment",
+                "selector": "#repreview-3",
+                "tabs": 4,
+                "focus": "repreview-3",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "apply re-previewed markdown plan",
+                "selector": "#apply-plan-3",
+                "tabs": 2,
+                "focus": "apply-plan-3",
+                "outline": "solid 2.4px"
+              }
+            ],
+            "focusAfterRepreview": "repreview-3",
+            "focusAfterApply": "file-result-3"
+          },
+          "approval": {
+            "initialIntegrity": "0e4013b49f10033e64dd3d491cbccd308d56ca1b63a32c9d1028afa7a9f7d8a0",
+            "updatedIntegrity": "7aeb4ee9e24c5dc9ffe78d20da0421d26bbdaf184634495413f6d2e728484a3a",
+            "statusBefore": "warning",
+            "statusAfter": "ready",
+            "diagnosticsBefore": [
+              "ATTACHMENT_PRIVATE"
+            ],
+            "diagnosticsAfter": [],
+            "attachmentLabelAfter": "diagram.png · 68 字节 · 已批准公开 public/attachments/file-1d48beb848f6220ed5b101d6.png",
+            "previewUrlRewritten": true,
+            "batchApplyDisabledAfterRepreview": true,
+            "batchStaleHint": "已按单文件共享核心重新预览；共享批次预览接口目前只接收工作区，请应用该文件，或重新选择文件夹生成新批次。",
+            "resultText": "已应用此文件，写入 3 个文件：src/content/points/markdown-demo.md、public/attachments/file-1d48beb848f6220ed5b101d6.png、src/content/attachments/file-1d48beb848f6220ed5b101d6.json",
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "public/attachments/file-1d48beb848f6220ed5b101d6.png",
+              "src/content/attachments/file-1d48beb848f6220ed5b101d6.json",
+              "src/content/points/conflict-demo.md",
+              "src/content/points/markdown-demo.md"
+            ],
+            "attachmentSha256MatchesFixture": true,
+            "contentValid": true,
+            "originalsWritten": false
+          }
+        },
+        "conflict": {
+          "keyboard": {
+            "steps": [
+              {
+                "action": "open per-file re-preview details for conflict",
+                "selector": "#summary-1",
+                "tabs": 7,
+                "focus": "summary-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "enter replacement point id",
+                "selector": "#id-1",
+                "tabs": 1,
+                "focus": "id-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "enter replacement slug",
+                "selector": "#slug-1",
+                "tabs": 1,
+                "focus": "slug-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "re-preview conflict with new id and slug",
+                "selector": "#repreview-1",
+                "tabs": 2,
+                "focus": "repreview-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "apply resolved conflict plan",
+                "selector": "#apply-plan-1",
+                "tabs": 2,
+                "focus": "apply-plan-1",
+                "outline": "solid 2.4px"
+              }
+            ],
+            "focusAfterApply": "file-result-1"
+          },
+          "conflict": {
+            "initialIntegrity": "ce6d941d0ab4c5f5c63f9c3845f0e2c02e43834561a18d3549d896d9c31f6666",
+            "updatedIntegrity": "0586cdede7cf8161abfee985762fb5bd62813aebe9116e0a8c39463e5f6cf3f1",
+            "initialDiagnostics": [
+              "ID_DUPLICATE",
+              "SLUG_DUPLICATE",
+              "TARGET_CONFLICT"
+            ],
+            "initialConflicts": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "statusBefore": "blocked",
+            "statusAfter": "ready",
+            "targetAfter": "src/content/points/conflict-resolved.md",
+            "conflictsAfter": [],
+            "resultText": "已应用此文件，写入 1 个文件：src/content/points/conflict-resolved.md",
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "src/content/points/conflict-demo.md",
+              "src/content/points/conflict-resolved.md"
+            ],
+            "seededPointUnchanged": true,
+            "contentValid": true,
+            "focusAfterApply": "file-result-1"
+          }
+        },
+        "overwrite": {
+          "keyboard": {
+            "steps": [
+              {
+                "action": "open per-file re-preview details for overwrite",
+                "selector": "#summary-1",
+                "tabs": 7,
+                "focus": "summary-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "enter existing point id",
+                "selector": "#id-1",
+                "tabs": 1,
+                "focus": "id-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "enter existing slug",
+                "selector": "#slug-1",
+                "tabs": 1,
+                "focus": "slug-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "explicitly check overwrite",
+                "selector": "#overwrite-1",
+                "tabs": 1,
+                "focus": "overwrite-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "re-preview conflict with explicit overwrite",
+                "selector": "#repreview-1",
+                "tabs": 1,
+                "focus": "repreview-1",
+                "outline": "solid 2.4px"
+              },
+              {
+                "action": "apply explicitly overwritten plan",
+                "selector": "#apply-plan-1",
+                "tabs": 2,
+                "focus": "apply-plan-1",
+                "outline": "solid 2.4px"
+              }
+            ],
+            "focusAfterApply": "file-result-1"
+          },
+          "overwrite": {
+            "initialIntegrity": "5037337aa15e0fe3dc6713ad1d9cdfa8c78602073ad44aa48fe40ff5685d134d",
+            "updatedIntegrity": "31a527af87697084f215b25a1e494635a3b6a97c3f7b89a1eecb9340383d55bc",
+            "statusBefore": "blocked",
+            "statusAfter": "ready",
+            "initialDiagnostics": [
+              "ID_DUPLICATE",
+              "SLUG_DUPLICATE",
+              "TARGET_CONFLICT"
+            ],
+            "diagnosticsAfter": [],
+            "resultText": "已应用此文件，写入 1 个文件：src/content/points/conflict-demo.md",
+            "workspaceFilesBefore": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "workspaceFilesAfter": [
+              "src/content/points/conflict-demo.md"
+            ],
+            "seededPointOverwritten": true,
+            "contentValid": true,
+            "focusAfterApply": "file-result-1"
+          }
+        }
+      }
+    }
+  }
+}

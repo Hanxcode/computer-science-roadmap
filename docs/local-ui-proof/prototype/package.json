@@ -1,0 +1,15 @@
+{
+  "name": "local-ui-proof-prototype",
+  "private": true,
+  "type": "module",
+  "description": "一次性本地界面形态验证原型（非生产依赖）",
+  "scripts": {
+    "fixtures": "node generate-fixtures.mjs",
+    "postinstall": "node node_modules/electron/install.js",
+    "proof": "node verify.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "electron": "45.8.3"
+  }
+}
