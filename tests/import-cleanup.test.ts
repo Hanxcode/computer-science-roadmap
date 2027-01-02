@@ -246,7 +246,7 @@ test('report and delete handle fully referenced and fully unreferenced workspace
 
 test('delete rejects tampered, unconfirmed or cross-workspace reports without changing files', async (t) => {
   const site = await workspace(t);
-  const orphan = await site.addAttachment(attachment('file-orphan', '.txt'));
+  await site.addAttachment(attachment('file-orphan', '.txt'));
   const report = await reportUnreferencedAttachments({ workspace: site.root });
   const before = await snapshot(site.root);
   const tampered = { ...report, attachments: report.attachments.map((item) => ({ ...item, filename: '改名.txt' })) };
