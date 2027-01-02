@@ -69,7 +69,7 @@ npm run --silent import -- preview "../笔记/事务隔离.md" --slug transactio
 
 ### 导入限制
 
-单个原始文件与单个附件不超过 1 MiB；DOCX 解压后的 OOXML 总量不超过 4 MiB；单次批量最多 10 个文件；`public/attachments/`（含公开留存原件）与 `originals/` 中附件和留存原件的总量不超过 64 MiB，元数据 JSON 不计入。限制在读取、解析或写入前检查：超限计划返回带文件名、行号（适用时）、`limitBytes` 与 `actualBytes` 的阻断诊断（`SOURCE_TOO_LARGE`、`ATTACHMENT_TOO_LARGE`、`DOCX_EXPANDED_TOO_LARGE` 或 `ATTACHMENT_TOTAL_TOO_LARGE`），CLI 退出码为 2；批次数量超限直接失败且不解析任何文件。应用前会在工作区锁内按实际确认的写入复核附件总量，共享附件只计一次，跳过条目和已有同内容附件不计新增字节，失败时不留下部分写入。限制依据、GitHub 官方约束和四格式实测见 [ADR-0010](docs/adr/0010-import-file-batch-and-attachment-limits.md) 与 [实测报告](docs/import-limits-proof/README.md)。
+单个原始文件与单个附件不超过 1 MiB；DOCX 解压后的全部条目（含 XML 与嵌入媒体）总量不超过 4 MiB；单次批量最多 10 个文件；`public/attachments/`（含公开留存原件）与 `originals/` 中附件和留存原件的总量不超过 64 MiB，元数据 JSON 不计入。限制在读取、解析或写入前检查：超限计划返回带文件名、行号（适用时）、`limitBytes` 与 `actualBytes` 的阻断诊断（`SOURCE_TOO_LARGE`、`ATTACHMENT_TOO_LARGE`、`DOCX_EXPANDED_TOO_LARGE` 或 `ATTACHMENT_TOTAL_TOO_LARGE`），CLI 退出码为 2；批次数量超限直接失败且不解析任何文件。应用前会在工作区锁内按实际确认的写入复核附件总量，共享附件只计一次，跳过条目和已有同内容附件不计新增字节，失败时不留下部分写入。限制依据、GitHub 官方约束和四格式实测见 [ADR-0010](docs/adr/0010-import-file-batch-and-attachment-limits.md) 与 [实测报告](docs/import-limits-proof/README.md)。
 
 ### 无引用附件检查与清理
 

@@ -7,9 +7,9 @@ import { strToU8, zipSync } from 'fflate';
 import sharp from 'sharp';
 import { applyImport } from './import-document/core/apply.ts';
 import { previewImportBatch } from './import-document/core/batch.ts';
-import { IMPORT_LIMITS } from './import-document/core/limits.ts';
 import { previewImport } from './import-document/core/preview.ts';
 import { readMarkdown } from './import-document/readers/markdown.ts';
+import { IMPORT_LIMITS } from './import-document/limits.ts';
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const ROOT = dirname(dirname(SCRIPT));
@@ -588,7 +588,9 @@ async function main() {
       const summary: Record<string, unknown> = {};
       for (const key of ['draftPreviewMs', 'approvedPreviewMs', 'applyMs', 'elapsedMs', 'maxRSSKiB', 'workspaceBytes', 'attachmentBytes']) {
         const values = numeric(key);
-        if (values.length) summary[`median${key[0].toUpperCase()}${key.slice(1)}`] = median(values);
+        if (values.length) {
+          summary[`median${key[0].toUpperCase()}${key.slice(1)}`] = Math.round(median(values));
+        }
       }
       const last = runs.at(-1) ?? {};
       cases.push({
@@ -621,8 +623,32 @@ async function main() {
     await runCase('single-docx', 'DOCX at the single-file limit with an approved embedded noise PNG', 3, () => ({
       action: 'single', source: docxSource, slug: 'measure-docx',
     }));
-    await runCase('single-docx-expanded-limit', 'Text-heavy DOCX at the allowed expanded OOXML budget', 3, () => ({
+    await runCase('single-docx-expanded-limit', 'Text-heavy DOCX just below the expanded DOCX budget (all ZIP entries)', 3, () => ({
       action: 'single', source: docxXmlSource, slug: 'measure-docx-xml',
+    }));
+    await runCase('fixture-pdf-basic', 'Fixed Chinese PDF fixture with headings, lists, table, image, embedded attachment and link', 3, () => ({
+      action: 'single', source: join(ROOT, 'docs/pdf-proof/fixtures/preserved-basic.pdf'),
+      slug: 'fixture-pdf-basic',
+    }));
+    await runCase('fixture-pdf-columns', 'Fixed Chinese PDF fixture with multi-column layout', 3, () => ({
+      action: 'single', source: join(ROOT, 'docs/pdf-proof/fixtures/degraded-columns.pdf'),
+      slug: 'fixture-pdf-columns',
+    }));
+    await runCase('fixture-pdf-layout', 'Fixed Chinese PDF fixture with three columns, table and repeated link labels', 3, () => ({
+      action: 'single', source: join(ROOT, 'docs/pdf-proof/fixtures/layout-and-links.pdf'),
+      slug: 'fixture-pdf-layout',
+    }));
+    await runCase('fixture-docx-basic', 'Fixed Chinese DOCX fixture with headings, lists, table, image, links and formatting', 3, () => ({
+      action: 'single', source: join(ROOT, 'docs/docx-proof/fixtures/preserved-basic.docx'),
+      slug: 'fixture-docx-basic',
+    }));
+    await runCase('fixture-docx-layout', 'Fixed Chinese DOCX fixture with floating image and text box', 3, () => ({
+      action: 'single', source: join(ROOT, 'docs/docx-proof/fixtures/degraded-layout.docx'),
+      slug: 'fixture-docx-layout',
+    }));
+    await runCase('fixture-docx-complex-table', 'Fixed Chinese DOCX fixture with merged-cell complex table', 3, () => ({
+      action: 'single', source: join(ROOT, 'docs/docx-proof/fixtures/degraded-complex-table.docx'),
+      slug: 'fixture-docx-complex-table',
     }));
     for (const item of overSources) {
       await runCase(`reject-source-${item.id}`, `${item.id.toUpperCase()} one byte above the single-file limit is rejected before reading`, 3, () => ({

@@ -3,7 +3,7 @@ import {
   commitPlans,
   requireConfirmablePlan,
 } from './apply.ts';
-import { IMPORT_LIMITS, ImportLimitError } from './limits.ts';
+import { IMPORT_LIMITS, ImportLimitError } from '../limits.ts';
 import { digest, freeze, seal, type Diagnostic, type ImportPlan } from './plan.ts';
 import { previewImport, type PreviewOptions } from './preview.ts';
 import { workspaceId } from './workspace.ts';
@@ -53,6 +53,16 @@ export interface BatchApplyOptions {
   workspace?: string;
 }
 
+function assertBatchCount(count: number): void {
+  if (count <= IMPORT_LIMITS.maxBatchFiles) return;
+  throw new ImportLimitError(
+    'BATCH_TOO_LARGE',
+    `单次批量最多导入 ${IMPORT_LIMITS.maxBatchFiles} 个文件，本次包含 ${count} 个。`,
+    IMPORT_LIMITS.maxBatchFiles,
+    count,
+  );
+}
+
 function batchStatus(entries: readonly BatchEntry[]): BatchData['status'] {
   if (entries.some((entry) => entry.state === 'blocked')) return 'blocked';
   if (entries.some((entry) => entry.plan.status === 'warning')) return 'warning';
@@ -83,14 +93,7 @@ export async function previewImportBatch(
   options: BatchPreviewOptions = {},
 ): Promise<ImportBatch> {
   if (!files.length) throw new Error('请至少提供一个原始文件。');
-  if (files.length > IMPORT_LIMITS.maxBatchFiles) {
-    throw new ImportLimitError(
-      'BATCH_TOO_LARGE',
-      `单次批量最多导入 ${IMPORT_LIMITS.maxBatchFiles} 个文件，本次选择了 ${files.length} 个。`,
-      IMPORT_LIMITS.maxBatchFiles,
-      files.length,
-    );
-  }
+  assertBatchCount(files.length);
   const previewOptions: PreviewOptions = { workspace: options.workspace };
   const previews: { index: number; source: string; plan: ImportPlan }[] = [];
   for (const [index, file] of files.entries()) {
@@ -196,14 +199,7 @@ export async function applyImportBatch(
   options: BatchApplyOptions = {},
 ): Promise<BatchApplyResult> {
   const entries = verifyBatch(input);
-  if (entries.length > IMPORT_LIMITS.maxBatchFiles) {
-    throw new ImportLimitError(
-      'BATCH_TOO_LARGE',
-      `单次批量最多导入 ${IMPORT_LIMITS.maxBatchFiles} 个文件，此批次包含 ${entries.length} 个。`,
-      IMPORT_LIMITS.maxBatchFiles,
-      entries.length,
-    );
-  }
+  assertBatchCount(entries.length);
   const resolved = verifyDecisions(entries, decisions);
   const confirmed = resolved.filter(({ decision }) => decision.state === 'confirmed');
   if (!confirmed.length) {

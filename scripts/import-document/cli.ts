@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { DIFFICULTIES } from '../../src/lib/point-taxonomy.ts';
 import { IMPORT_LIMITS } from './limits.ts';
 
+const MIB = 1024 * 1024;
 const help = `node scripts/import-document/cli.ts preview <文件> [预览选项] [--workspace <目录>]
 node scripts/import-document/cli.ts apply <计划.json|-> (--confirm <integrity> | --skip) [--workspace <目录>]
 node scripts/import-document/cli.ts batch-preview <文件> <文件>... [--workspace <目录>]
@@ -25,7 +26,7 @@ batch-preview 为每个文件生成独立计划、诊断和状态，输出包含
 batch-apply 要求为批次中的每个文件明确选择确认或跳过；阻断文件不能确认，只能修正后重新预览或跳过。
 unreferenced-report 只读报告没有有效引用的附件及其元数据，不修改或删除任何文件。
 unreferenced-delete 读取同一份无引用附件报告，核对 integrity 后原子删除报告中仍无引用的附件元数据与公开文件。
-限制：单个原始文件与单个附件不超过 ${IMPORT_LIMITS.maxFileBytes} 字节（1 MiB）；DOCX 解压后内容不超过 ${IMPORT_LIMITS.maxDocxExpandedBytes} 字节（4 MiB）；单次批量最多 ${IMPORT_LIMITS.maxBatchFiles} 个文件；仓库附件与留存原件总量不超过 ${IMPORT_LIMITS.maxAttachmentTotalBytes} 字节（64 MiB）。超限计划以 SOURCE_TOO_LARGE、ATTACHMENT_TOO_LARGE、DOCX_EXPANDED_TOO_LARGE 或 ATTACHMENT_TOTAL_TOO_LARGE 诊断阻断；批次数量超过上限时直接失败。
+限制：单个原始文件与单个附件不超过 ${IMPORT_LIMITS.maxFileBytes} 字节（${IMPORT_LIMITS.maxFileBytes / MIB} MiB）；DOCX 解压后全部条目不超过 ${IMPORT_LIMITS.maxDocxExpandedBytes} 字节（${IMPORT_LIMITS.maxDocxExpandedBytes / MIB} MiB）；单次批量最多 ${IMPORT_LIMITS.maxBatchFiles} 个文件；仓库附件与留存原件总量不超过 ${IMPORT_LIMITS.maxAttachmentTotalBytes} 字节（${IMPORT_LIMITS.maxAttachmentTotalBytes / MIB} MiB）。超限计划以 SOURCE_TOO_LARGE、ATTACHMENT_TOO_LARGE、DOCX_EXPANDED_TOO_LARGE 或 ATTACHMENT_TOTAL_TOO_LARGE 诊断阻断；批次数量超过上限时直接失败。
 退出码：0 就绪、已写入、已跳过或已删除，1 预览有警告，2 已阻断、参数错误或应用失败。`;
 
 async function readJson(file: string) {

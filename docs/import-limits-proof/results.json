@@ -4,7 +4,7 @@
   "command": "npm run proof:import-limits",
   "note": "Large synthetic fixtures are generated only in the OS temporary directory and deleted afterwards; only this summary is stored in the repository.",
   "environment": {
-    "timestamp": "2027-01-02T08:04:57.000Z",
+    "timestamp": "2027-01-02T08:13:45.990Z",
     "node": "v24.15.0",
     "platform": "win32",
     "arch": "x64",
@@ -69,11 +69,11 @@
         }
       ],
       "summary": {
-        "medianDraftPreviewMs": 3394.5959000000003,
-        "medianApprovedPreviewMs": 8521.3203,
-        "medianApplyMs": 5252.002,
-        "medianElapsedMs": 17163.145200000003,
-        "medianMaxRSSKiB": 1047148,
+        "medianDraftPreviewMs": 3429,
+        "medianApprovedPreviewMs": 8599,
+        "medianApplyMs": 5283,
+        "medianElapsedMs": 17273,
+        "medianMaxRSSKiB": 1060256,
         "medianWorkspaceBytes": 1311194,
         "medianAttachmentBytes": 262144
       },
@@ -87,13 +87,13 @@
           "markdownBytes": 1048635,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 262144,
-          "draftPreviewMs": 3403.8087,
-          "approvedPreviewMs": 8517.320500000002,
-          "applyMs": 5289.406400000002,
-          "elapsedMs": 17210.547300000002,
-          "baselineRssKiB": 114336,
-          "rssAfterDraftKiB": 737936,
-          "maxRSSKiB": 1017952,
+          "draftPreviewMs": 3390.8226,
+          "approvedPreviewMs": 8598.6196,
+          "applyMs": 5283.757399999999,
+          "elapsedMs": 17273.2156,
+          "baselineRssKiB": 114840,
+          "rssAfterDraftKiB": 730020,
+          "maxRSSKiB": 1018156,
           "workspaceBytes": 1311194,
           "attachmentBytes": 262144,
           "files": [
@@ -125,13 +125,13 @@
           "markdownBytes": 1048635,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 262144,
-          "draftPreviewMs": 3394.5959000000003,
-          "approvedPreviewMs": 8521.3203,
-          "applyMs": 5217.8348000000005,
-          "elapsedMs": 17133.7619,
-          "baselineRssKiB": 114788,
-          "rssAfterDraftKiB": 740664,
-          "maxRSSKiB": 1047148,
+          "draftPreviewMs": 3429.0887000000002,
+          "approvedPreviewMs": 8627.9597,
+          "applyMs": 5282.760900000001,
+          "elapsedMs": 17339.8223,
+          "baselineRssKiB": 113844,
+          "rssAfterDraftKiB": 734896,
+          "maxRSSKiB": 1106448,
           "workspaceBytes": 1311194,
           "attachmentBytes": 262144,
           "files": [
@@ -163,13 +163,13 @@
           "markdownBytes": 1048635,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 262144,
-          "draftPreviewMs": 3367.7893,
-          "approvedPreviewMs": 8543.3409,
-          "applyMs": 5252.002,
-          "elapsedMs": 17163.145200000003,
-          "baselineRssKiB": 114012,
-          "rssAfterDraftKiB": 735348,
-          "maxRSSKiB": 1058624,
+          "draftPreviewMs": 3436.4849,
+          "approvedPreviewMs": 8541.6605,
+          "applyMs": 5241.009199999999,
+          "elapsedMs": 17219.1688,
+          "baselineRssKiB": 115284,
+          "rssAfterDraftKiB": 731628,
+          "maxRSSKiB": 1060256,
           "workspaceBytes": 1311194,
           "attachmentBytes": 262144,
           "files": [
@@ -207,11 +207,11 @@
         }
       ],
       "summary": {
-        "medianDraftPreviewMs": 14.910500000000013,
+        "medianDraftPreviewMs": 15,
         "medianApprovedPreviewMs": 0,
-        "medianApplyMs": 17.60250000000002,
-        "medianElapsedMs": 32.71119999999996,
-        "medianMaxRSSKiB": 124252,
+        "medianApplyMs": 17,
+        "medianElapsedMs": 32,
+        "medianMaxRSSKiB": 123796,
         "medianWorkspaceBytes": 1048976,
         "medianAttachmentBytes": 0
       },
@@ -225,13 +225,13 @@
           "markdownBytes": 1048496,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 14.910500000000013,
+          "draftPreviewMs": 14.588499999999954,
           "approvedPreviewMs": 0,
-          "applyMs": 17.797799999999995,
-          "elapsedMs": 32.71119999999996,
-          "baselineRssKiB": 114504,
-          "rssAfterDraftKiB": 120148,
-          "maxRSSKiB": 124252,
+          "applyMs": 17.751700000000028,
+          "elapsedMs": 32.34249999999997,
+          "baselineRssKiB": 113876,
+          "rssAfterDraftKiB": 119764,
+          "maxRSSKiB": 123416,
           "workspaceBytes": 1048976,
           "attachmentBytes": 0,
           "files": [
@@ -253,13 +253,13 @@
           "markdownBytes": 1048496,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 15.526200000000017,
+          "draftPreviewMs": 15.72380000000004,
           "approvedPreviewMs": 0,
-          "applyMs": 17.358599999999967,
-          "elapsedMs": 32.887,
-          "baselineRssKiB": 114088,
-          "rssAfterDraftKiB": 120612,
-          "maxRSSKiB": 124252,
+          "applyMs": 17.484299999999962,
+          "elapsedMs": 33.210500000000025,
+          "baselineRssKiB": 113960,
+          "rssAfterDraftKiB": 120212,
+          "maxRSSKiB": 123796,
           "workspaceBytes": 1048976,
           "attachmentBytes": 0,
           "files": [
@@ -281,13 +281,13 @@
           "markdownBytes": 1048496,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 14.764299999999992,
+          "draftPreviewMs": 14.776099999999985,
           "approvedPreviewMs": 0,
-          "applyMs": 17.60250000000002,
-          "elapsedMs": 32.3689,
-          "baselineRssKiB": 114280,
-          "rssAfterDraftKiB": 120060,
-          "maxRSSKiB": 123732,
+          "applyMs": 17.102800000000002,
+          "elapsedMs": 31.88130000000001,
+          "baselineRssKiB": 114024,
+          "rssAfterDraftKiB": 120452,
+          "maxRSSKiB": 124188,
           "workspaceBytes": 1048976,
           "attachmentBytes": 0,
           "files": [
@@ -323,11 +323,11 @@
         }
       ],
       "summary": {
-        "medianDraftPreviewMs": 586.1737,
-        "medianApprovedPreviewMs": 1489.3568,
-        "medianApplyMs": 1039.4831999999997,
-        "medianElapsedMs": 3118.1144999999997,
-        "medianMaxRSSKiB": 506936,
+        "medianDraftPreviewMs": 585,
+        "medianApprovedPreviewMs": 1484,
+        "medianApplyMs": 1038,
+        "medianElapsedMs": 3107,
+        "medianMaxRSSKiB": 508132,
         "medianWorkspaceBytes": 829286,
         "medianAttachmentBytes": 347358
       },
@@ -341,13 +341,13 @@
           "markdownBytes": 481437,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 347358,
-          "draftPreviewMs": 580.5245,
-          "approvedPreviewMs": 1498.0956,
-          "applyMs": 1039.4831999999997,
-          "elapsedMs": 3118.1144999999997,
-          "baselineRssKiB": 114412,
-          "rssAfterDraftKiB": 313736,
-          "maxRSSKiB": 507628,
+          "draftPreviewMs": 580.2399,
+          "approvedPreviewMs": 1489.0767999999998,
+          "applyMs": 1037.6589,
+          "elapsedMs": 3106.9894,
+          "baselineRssKiB": 115340,
+          "rssAfterDraftKiB": 314964,
+          "maxRSSKiB": 508132,
           "workspaceBytes": 829286,
           "attachmentBytes": 347358,
           "files": [
@@ -379,13 +379,13 @@
           "markdownBytes": 481437,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 347358,
-          "draftPreviewMs": 586.1737,
-          "approvedPreviewMs": 1472.8816000000002,
-          "applyMs": 1034.4504000000002,
-          "elapsedMs": 3093.5179000000003,
-          "baselineRssKiB": 114032,
-          "rssAfterDraftKiB": 313764,
-          "maxRSSKiB": 506936,
+          "draftPreviewMs": 584.8399,
+          "approvedPreviewMs": 1477.6238000000003,
+          "applyMs": 1037.3613,
+          "elapsedMs": 3099.8365999999996,
+          "baselineRssKiB": 115364,
+          "rssAfterDraftKiB": 315892,
+          "maxRSSKiB": 509068,
           "workspaceBytes": 829286,
           "attachmentBytes": 347358,
           "files": [
@@ -417,13 +417,13 @@
           "markdownBytes": 481437,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 347358,
-          "draftPreviewMs": 593.5419999999999,
-          "approvedPreviewMs": 1489.3568,
-          "applyMs": 1040.1771000000003,
-          "elapsedMs": 3123.0879,
-          "baselineRssKiB": 115456,
-          "rssAfterDraftKiB": 312868,
-          "maxRSSKiB": 506404,
+          "draftPreviewMs": 586.8707,
+          "approvedPreviewMs": 1483.8161,
+          "applyMs": 1045.4015999999997,
+          "elapsedMs": 3116.0992,
+          "baselineRssKiB": 115224,
+          "rssAfterDraftKiB": 314764,
+          "maxRSSKiB": 507260,
           "workspaceBytes": 829286,
           "attachmentBytes": 347358,
           "files": [
@@ -469,11 +469,11 @@
         }
       ],
       "summary": {
-        "medianDraftPreviewMs": 25.154200000000003,
-        "medianApprovedPreviewMs": 23.26479999999998,
-        "medianApplyMs": 27.394100000000037,
-        "medianElapsedMs": 76.23849999999999,
-        "medianMaxRSSKiB": 142836,
+        "medianDraftPreviewMs": 26,
+        "medianApprovedPreviewMs": 23,
+        "medianApplyMs": 27,
+        "medianElapsedMs": 76,
+        "medianMaxRSSKiB": 145396,
         "medianWorkspaceBytes": 1012574,
         "medianAttachmentBytes": 1011650
       },
@@ -487,13 +487,13 @@
           "markdownBytes": 512,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 1011650,
-          "draftPreviewMs": 25.972199999999987,
-          "approvedPreviewMs": 23.130799999999965,
-          "applyMs": 27.394100000000037,
-          "elapsedMs": 76.5059,
-          "baselineRssKiB": 113924,
-          "rssAfterDraftKiB": 120860,
-          "maxRSSKiB": 143272,
+          "draftPreviewMs": 25.846000000000004,
+          "approvedPreviewMs": 22.706800000000044,
+          "applyMs": 27.34019999999998,
+          "elapsedMs": 75.9024,
+          "baselineRssKiB": 115512,
+          "rssAfterDraftKiB": 123456,
+          "maxRSSKiB": 145504,
           "workspaceBytes": 1012574,
           "attachmentBytes": 1011650,
           "files": [
@@ -525,13 +525,13 @@
           "markdownBytes": 512,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 1011650,
-          "draftPreviewMs": 25.154200000000003,
-          "approvedPreviewMs": 23.417100000000005,
-          "applyMs": 27.658500000000004,
-          "elapsedMs": 76.23849999999999,
-          "baselineRssKiB": 114032,
-          "rssAfterDraftKiB": 120936,
-          "maxRSSKiB": 142836,
+          "draftPreviewMs": 25.802300000000002,
+          "approvedPreviewMs": 23.168499999999995,
+          "applyMs": 27.308400000000006,
+          "elapsedMs": 76.28800000000001,
+          "baselineRssKiB": 115440,
+          "rssAfterDraftKiB": 123856,
+          "maxRSSKiB": 145396,
           "workspaceBytes": 1012574,
           "attachmentBytes": 1011650,
           "files": [
@@ -563,13 +563,13 @@
           "markdownBytes": 512,
           "attachmentCount": 1,
           "approvedAttachmentBytes": 1011650,
-          "draftPreviewMs": 24.987599999999986,
-          "approvedPreviewMs": 23.26479999999998,
-          "applyMs": 27.13810000000001,
-          "elapsedMs": 75.40249999999997,
-          "baselineRssKiB": 114168,
-          "rssAfterDraftKiB": 121120,
-          "maxRSSKiB": 142716,
+          "draftPreviewMs": 25.431700000000035,
+          "approvedPreviewMs": 22.409699999999987,
+          "applyMs": 26.90010000000001,
+          "elapsedMs": 74.75470000000001,
+          "baselineRssKiB": 114220,
+          "rssAfterDraftKiB": 122052,
+          "maxRSSKiB": 144356,
           "workspaceBytes": 1012574,
           "attachmentBytes": 1011650,
           "files": [
@@ -596,7 +596,7 @@
     },
     {
       "id": "single-docx-expanded-limit",
-      "description": "Text-heavy DOCX at the allowed expanded OOXML budget",
+      "description": "Text-heavy DOCX just below the expanded DOCX budget (all ZIP entries)",
       "repeats": 3,
       "sourceBytes": 138642,
       "markdownBytes": 3275148,
@@ -607,11 +607,11 @@
         }
       ],
       "summary": {
-        "medianDraftPreviewMs": 786.0303000000001,
+        "medianDraftPreviewMs": 779,
         "medianApprovedPreviewMs": 0,
-        "medianApplyMs": 42.77430000000004,
-        "medianElapsedMs": 828.8073999999999,
-        "medianMaxRSSKiB": 510572,
+        "medianApplyMs": 37,
+        "medianElapsedMs": 815,
+        "medianMaxRSSKiB": 511832,
         "medianWorkspaceBytes": 3275311,
         "medianAttachmentBytes": 0
       },
@@ -625,13 +625,13 @@
           "markdownBytes": 3275148,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 773.1528000000001,
+          "draftPreviewMs": 772.5416,
           "approvedPreviewMs": 0,
-          "applyMs": 35.75459999999998,
-          "elapsedMs": 808.9101,
-          "baselineRssKiB": 114076,
-          "rssAfterDraftKiB": 502344,
-          "maxRSSKiB": 510572,
+          "applyMs": 37.17100000000005,
+          "elapsedMs": 809.7155,
+          "baselineRssKiB": 114336,
+          "rssAfterDraftKiB": 503944,
+          "maxRSSKiB": 511852,
           "workspaceBytes": 3275311,
           "attachmentBytes": 0,
           "files": [
@@ -653,13 +653,13 @@
           "markdownBytes": 3275148,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 786.0303000000001,
+          "draftPreviewMs": 804.8779000000001,
           "approvedPreviewMs": 0,
-          "applyMs": 42.77430000000004,
-          "elapsedMs": 828.8073999999999,
-          "baselineRssKiB": 113992,
-          "rssAfterDraftKiB": 503900,
-          "maxRSSKiB": 512380,
+          "applyMs": 36.54410000000007,
+          "elapsedMs": 841.4246999999999,
+          "baselineRssKiB": 114156,
+          "rssAfterDraftKiB": 503296,
+          "maxRSSKiB": 510276,
           "workspaceBytes": 3275311,
           "attachmentBytes": 0,
           "files": [
@@ -681,13 +681,13 @@
           "markdownBytes": 3275148,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 791.4505000000001,
+          "draftPreviewMs": 778.6569999999999,
           "approvedPreviewMs": 0,
-          "applyMs": 43.78970000000004,
-          "elapsedMs": 835.2428,
-          "baselineRssKiB": 114076,
-          "rssAfterDraftKiB": 502404,
-          "maxRSSKiB": 510256,
+          "applyMs": 36.27879999999982,
+          "elapsedMs": 814.9401,
+          "baselineRssKiB": 114284,
+          "rssAfterDraftKiB": 504416,
+          "maxRSSKiB": 511832,
           "workspaceBytes": 3275311,
           "attachmentBytes": 0,
           "files": [
@@ -703,6 +703,839 @@
       ]
     },
     {
+      "id": "fixture-pdf-basic",
+      "description": "Fixed Chinese PDF fixture with headings, lists, table, image, embedded attachment and link",
+      "repeats": 3,
+      "sourceBytes": 33331,
+      "markdownBytes": 918,
+      "workspaceFiles": [
+        {
+          "path": "public/attachments/file-09da672132648a2cc811882c.png",
+          "bytes": 7692
+        },
+        {
+          "path": "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+          "bytes": 66
+        },
+        {
+          "path": "src/content/attachments/file-09da672132648a2cc811882c.json",
+          "bytes": 200
+        },
+        {
+          "path": "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json",
+          "bytes": 204
+        },
+        {
+          "path": "src/content/points/fixture-pdf-basic.md",
+          "bytes": 1300
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 115,
+        "medianApprovedPreviewMs": 38,
+        "medianApplyMs": 20,
+        "medianElapsedMs": 175,
+        "medianMaxRSSKiB": 148064,
+        "medianWorkspaceBytes": 9462,
+        "medianAttachmentBytes": 7758
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 33331,
+          "markdownBytes": 918,
+          "attachmentCount": 2,
+          "approvedAttachmentBytes": 7758,
+          "draftPreviewMs": 114.94820000000004,
+          "approvedPreviewMs": 39.50769999999994,
+          "applyMs": 20.815500000000043,
+          "elapsedMs": 175.28080000000006,
+          "baselineRssKiB": 114612,
+          "rssAfterDraftKiB": 140384,
+          "maxRSSKiB": 148064,
+          "workspaceBytes": 9462,
+          "attachmentBytes": 7758,
+          "files": [
+            {
+              "path": "public/attachments/file-09da672132648a2cc811882c.png",
+              "bytes": 7692
+            },
+            {
+              "path": "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+              "bytes": 66
+            },
+            {
+              "path": "src/content/attachments/file-09da672132648a2cc811882c.json",
+              "bytes": 200
+            },
+            {
+              "path": "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json",
+              "bytes": 204
+            },
+            {
+              "path": "src/content/points/fixture-pdf-basic.md",
+              "bytes": 1300
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-basic.md",
+            "public/attachments/file-09da672132648a2cc811882c.png",
+            "src/content/attachments/file-09da672132648a2cc811882c.json",
+            "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+            "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 33331,
+          "markdownBytes": 918,
+          "attachmentCount": 2,
+          "approvedAttachmentBytes": 7758,
+          "draftPreviewMs": 112.2971,
+          "approvedPreviewMs": 36.40429999999998,
+          "applyMs": 20.47829999999999,
+          "elapsedMs": 169.18870000000004,
+          "baselineRssKiB": 114408,
+          "rssAfterDraftKiB": 139900,
+          "maxRSSKiB": 147700,
+          "workspaceBytes": 9462,
+          "attachmentBytes": 7758,
+          "files": [
+            {
+              "path": "public/attachments/file-09da672132648a2cc811882c.png",
+              "bytes": 7692
+            },
+            {
+              "path": "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+              "bytes": 66
+            },
+            {
+              "path": "src/content/attachments/file-09da672132648a2cc811882c.json",
+              "bytes": 200
+            },
+            {
+              "path": "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json",
+              "bytes": 204
+            },
+            {
+              "path": "src/content/points/fixture-pdf-basic.md",
+              "bytes": 1300
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-basic.md",
+            "public/attachments/file-09da672132648a2cc811882c.png",
+            "src/content/attachments/file-09da672132648a2cc811882c.json",
+            "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+            "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 33331,
+          "markdownBytes": 918,
+          "attachmentCount": 2,
+          "approvedAttachmentBytes": 7758,
+          "draftPreviewMs": 117.81880000000001,
+          "approvedPreviewMs": 38.12859999999995,
+          "applyMs": 20.157500000000027,
+          "elapsedMs": 176.11400000000003,
+          "baselineRssKiB": 115168,
+          "rssAfterDraftKiB": 141240,
+          "maxRSSKiB": 149136,
+          "workspaceBytes": 9462,
+          "attachmentBytes": 7758,
+          "files": [
+            {
+              "path": "public/attachments/file-09da672132648a2cc811882c.png",
+              "bytes": 7692
+            },
+            {
+              "path": "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+              "bytes": 66
+            },
+            {
+              "path": "src/content/attachments/file-09da672132648a2cc811882c.json",
+              "bytes": 200
+            },
+            {
+              "path": "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json",
+              "bytes": 204
+            },
+            {
+              "path": "src/content/points/fixture-pdf-basic.md",
+              "bytes": 1300
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-basic.md",
+            "public/attachments/file-09da672132648a2cc811882c.png",
+            "src/content/attachments/file-09da672132648a2cc811882c.json",
+            "public/attachments/file-2fc8cce77af8c7b07044a5a0.txt",
+            "src/content/attachments/file-2fc8cce77af8c7b07044a5a0.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-pdf-columns",
+      "description": "Fixed Chinese PDF fixture with multi-column layout",
+      "repeats": 3,
+      "sourceBytes": 24122,
+      "markdownBytes": 532,
+      "workspaceFiles": [
+        {
+          "path": "src/content/points/fixture-pdf-columns.md",
+          "bytes": 770
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 88,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 10,
+        "medianElapsedMs": 98,
+        "medianMaxRSSKiB": 131432,
+        "medianWorkspaceBytes": 770,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MULTI_COLUMN_LAYOUT",
+            "HEADING_UNCERTAIN",
+            "HEADING_UNCERTAIN"
+          ],
+          "sourceBytes": 24122,
+          "markdownBytes": 532,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 91.33539999999999,
+          "approvedPreviewMs": 0,
+          "applyMs": 10.739700000000028,
+          "elapsedMs": 102.07739999999995,
+          "baselineRssKiB": 114396,
+          "rssAfterDraftKiB": 130912,
+          "maxRSSKiB": 131892,
+          "workspaceBytes": 770,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-pdf-columns.md",
+              "bytes": 770
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-columns.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MULTI_COLUMN_LAYOUT",
+            "HEADING_UNCERTAIN",
+            "HEADING_UNCERTAIN"
+          ],
+          "sourceBytes": 24122,
+          "markdownBytes": 532,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 84.84570000000002,
+          "approvedPreviewMs": 0,
+          "applyMs": 10.294300000000021,
+          "elapsedMs": 95.14260000000002,
+          "baselineRssKiB": 114660,
+          "rssAfterDraftKiB": 130604,
+          "maxRSSKiB": 131432,
+          "workspaceBytes": 770,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-pdf-columns.md",
+              "bytes": 770
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-columns.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MULTI_COLUMN_LAYOUT",
+            "HEADING_UNCERTAIN",
+            "HEADING_UNCERTAIN"
+          ],
+          "sourceBytes": 24122,
+          "markdownBytes": 532,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 87.53070000000002,
+          "approvedPreviewMs": 0,
+          "applyMs": 10.406799999999976,
+          "elapsedMs": 97.93970000000002,
+          "baselineRssKiB": 114480,
+          "rssAfterDraftKiB": 130256,
+          "maxRSSKiB": 131176,
+          "workspaceBytes": 770,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-pdf-columns.md",
+              "bytes": 770
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-columns.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-pdf-layout",
+      "description": "Fixed Chinese PDF fixture with three columns, table and repeated link labels",
+      "repeats": 3,
+      "sourceBytes": 14818,
+      "markdownBytes": 420,
+      "workspaceFiles": [
+        {
+          "path": "src/content/points/fixture-pdf-layout.md",
+          "bytes": 644
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 92,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 10,
+        "medianElapsedMs": 100,
+        "medianMaxRSSKiB": 130480,
+        "medianWorkspaceBytes": 644,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MULTI_COLUMN_LAYOUT"
+          ],
+          "sourceBytes": 14818,
+          "markdownBytes": 420,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 91.56119999999999,
+          "approvedPreviewMs": 0,
+          "applyMs": 11.024099999999976,
+          "elapsedMs": 102.58839999999998,
+          "baselineRssKiB": 114484,
+          "rssAfterDraftKiB": 129888,
+          "maxRSSKiB": 130784,
+          "workspaceBytes": 644,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-pdf-layout.md",
+              "bytes": 644
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-layout.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MULTI_COLUMN_LAYOUT"
+          ],
+          "sourceBytes": 14818,
+          "markdownBytes": 420,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 91.68920000000003,
+          "approvedPreviewMs": 0,
+          "applyMs": 8.717600000000004,
+          "elapsedMs": 100.40899999999999,
+          "baselineRssKiB": 114208,
+          "rssAfterDraftKiB": 129452,
+          "maxRSSKiB": 130352,
+          "workspaceBytes": 644,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-pdf-layout.md",
+              "bytes": 644
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-layout.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "MULTI_COLUMN_LAYOUT"
+          ],
+          "sourceBytes": 14818,
+          "markdownBytes": 420,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 89.29770000000002,
+          "approvedPreviewMs": 0,
+          "applyMs": 10.42689999999999,
+          "elapsedMs": 99.72670000000005,
+          "baselineRssKiB": 114036,
+          "rssAfterDraftKiB": 129568,
+          "maxRSSKiB": 130480,
+          "workspaceBytes": 644,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-pdf-layout.md",
+              "bytes": 644
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-pdf-layout.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-docx-basic",
+      "description": "Fixed Chinese DOCX fixture with headings, lists, table, image, links and formatting",
+      "repeats": 3,
+      "sourceBytes": 6505,
+      "markdownBytes": 1163,
+      "workspaceFiles": [
+        {
+          "path": "public/attachments/file-3affe95a9028e7bc584f333b.png",
+          "bytes": 598
+        },
+        {
+          "path": "src/content/attachments/file-3affe95a9028e7bc584f333b.json",
+          "bytes": 191
+        },
+        {
+          "path": "src/content/points/fixture-docx-basic.md",
+          "bytes": 1504
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 34,
+        "medianApprovedPreviewMs": 32,
+        "medianApplyMs": 16,
+        "medianElapsedMs": 82,
+        "medianMaxRSSKiB": 126428,
+        "medianWorkspaceBytes": 2293,
+        "medianAttachmentBytes": 598
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 6505,
+          "markdownBytes": 1163,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 598,
+          "draftPreviewMs": 33.53479999999996,
+          "approvedPreviewMs": 31.504400000000032,
+          "applyMs": 16.581999999999994,
+          "elapsedMs": 81.63029999999998,
+          "baselineRssKiB": 114456,
+          "rssAfterDraftKiB": 117916,
+          "maxRSSKiB": 126496,
+          "workspaceBytes": 2293,
+          "attachmentBytes": 598,
+          "files": [
+            {
+              "path": "public/attachments/file-3affe95a9028e7bc584f333b.png",
+              "bytes": 598
+            },
+            {
+              "path": "src/content/attachments/file-3affe95a9028e7bc584f333b.json",
+              "bytes": 191
+            },
+            {
+              "path": "src/content/points/fixture-docx-basic.md",
+              "bytes": 1504
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-basic.md",
+            "public/attachments/file-3affe95a9028e7bc584f333b.png",
+            "src/content/attachments/file-3affe95a9028e7bc584f333b.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 6505,
+          "markdownBytes": 1163,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 598,
+          "draftPreviewMs": 33.58639999999997,
+          "approvedPreviewMs": 31.607100000000003,
+          "applyMs": 15.144299999999987,
+          "elapsedMs": 80.34709999999995,
+          "baselineRssKiB": 113972,
+          "rssAfterDraftKiB": 117676,
+          "maxRSSKiB": 126428,
+          "workspaceBytes": 2293,
+          "attachmentBytes": 598,
+          "files": [
+            {
+              "path": "public/attachments/file-3affe95a9028e7bc584f333b.png",
+              "bytes": 598
+            },
+            {
+              "path": "src/content/attachments/file-3affe95a9028e7bc584f333b.json",
+              "bytes": 191
+            },
+            {
+              "path": "src/content/points/fixture-docx-basic.md",
+              "bytes": 1504
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-basic.md",
+            "public/attachments/file-3affe95a9028e7bc584f333b.png",
+            "src/content/attachments/file-3affe95a9028e7bc584f333b.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "ready",
+          "fidelity": "preserved",
+          "diagnosticCodes": [],
+          "sourceBytes": 6505,
+          "markdownBytes": 1163,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 598,
+          "draftPreviewMs": 33.649400000000014,
+          "approvedPreviewMs": 33.66699999999997,
+          "applyMs": 15.699900000000014,
+          "elapsedMs": 83.02530000000002,
+          "baselineRssKiB": 114228,
+          "rssAfterDraftKiB": 117756,
+          "maxRSSKiB": 126188,
+          "workspaceBytes": 2293,
+          "attachmentBytes": 598,
+          "files": [
+            {
+              "path": "public/attachments/file-3affe95a9028e7bc584f333b.png",
+              "bytes": 598
+            },
+            {
+              "path": "src/content/attachments/file-3affe95a9028e7bc584f333b.json",
+              "bytes": 191
+            },
+            {
+              "path": "src/content/points/fixture-docx-basic.md",
+              "bytes": 1504
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-basic.md",
+            "public/attachments/file-3affe95a9028e7bc584f333b.png",
+            "src/content/attachments/file-3affe95a9028e7bc584f333b.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-docx-layout",
+      "description": "Fixed Chinese DOCX fixture with floating image and text box",
+      "repeats": 3,
+      "sourceBytes": 6293,
+      "markdownBytes": 457,
+      "workspaceFiles": [
+        {
+          "path": "public/attachments/file-30c01ee136b79d110c68559c.png",
+          "bytes": 562
+        },
+        {
+          "path": "src/content/attachments/file-30c01ee136b79d110c68559c.json",
+          "bytes": 191
+        },
+        {
+          "path": "src/content/points/fixture-docx-layout.md",
+          "bytes": 764
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 28,
+        "medianApprovedPreviewMs": 20,
+        "medianApplyMs": 15,
+        "medianElapsedMs": 63,
+        "medianMaxRSSKiB": 125368,
+        "medianWorkspaceBytes": 1517,
+        "medianAttachmentBytes": 562
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "FLOATING_IMAGE",
+            "TEXT_BOX"
+          ],
+          "sourceBytes": 6293,
+          "markdownBytes": 457,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 562,
+          "draftPreviewMs": 27.572000000000003,
+          "approvedPreviewMs": 19.98689999999999,
+          "applyMs": 15.392899999999997,
+          "elapsedMs": 62.96100000000001,
+          "baselineRssKiB": 114548,
+          "rssAfterDraftKiB": 117412,
+          "maxRSSKiB": 124728,
+          "workspaceBytes": 1517,
+          "attachmentBytes": 562,
+          "files": [
+            {
+              "path": "public/attachments/file-30c01ee136b79d110c68559c.png",
+              "bytes": 562
+            },
+            {
+              "path": "src/content/attachments/file-30c01ee136b79d110c68559c.json",
+              "bytes": 191
+            },
+            {
+              "path": "src/content/points/fixture-docx-layout.md",
+              "bytes": 764
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-layout.md",
+            "public/attachments/file-30c01ee136b79d110c68559c.png",
+            "src/content/attachments/file-30c01ee136b79d110c68559c.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "FLOATING_IMAGE",
+            "TEXT_BOX"
+          ],
+          "sourceBytes": 6293,
+          "markdownBytes": 457,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 562,
+          "draftPreviewMs": 28.386000000000024,
+          "approvedPreviewMs": 19.504099999999994,
+          "applyMs": 15.281200000000013,
+          "elapsedMs": 63.18020000000001,
+          "baselineRssKiB": 115680,
+          "rssAfterDraftKiB": 118792,
+          "maxRSSKiB": 125840,
+          "workspaceBytes": 1517,
+          "attachmentBytes": 562,
+          "files": [
+            {
+              "path": "public/attachments/file-30c01ee136b79d110c68559c.png",
+              "bytes": 562
+            },
+            {
+              "path": "src/content/attachments/file-30c01ee136b79d110c68559c.json",
+              "bytes": 191
+            },
+            {
+              "path": "src/content/points/fixture-docx-layout.md",
+              "bytes": 764
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-layout.md",
+            "public/attachments/file-30c01ee136b79d110c68559c.png",
+            "src/content/attachments/file-30c01ee136b79d110c68559c.json"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "FLOATING_IMAGE",
+            "TEXT_BOX"
+          ],
+          "sourceBytes": 6293,
+          "markdownBytes": 457,
+          "attachmentCount": 1,
+          "approvedAttachmentBytes": 562,
+          "draftPreviewMs": 27.464099999999974,
+          "approvedPreviewMs": 19.786399999999958,
+          "applyMs": 15.648199999999974,
+          "elapsedMs": 62.9076,
+          "baselineRssKiB": 115280,
+          "rssAfterDraftKiB": 118584,
+          "maxRSSKiB": 125368,
+          "workspaceBytes": 1517,
+          "attachmentBytes": 562,
+          "files": [
+            {
+              "path": "public/attachments/file-30c01ee136b79d110c68559c.png",
+              "bytes": 562
+            },
+            {
+              "path": "src/content/attachments/file-30c01ee136b79d110c68559c.json",
+              "bytes": 191
+            },
+            {
+              "path": "src/content/points/fixture-docx-layout.md",
+              "bytes": 764
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-layout.md",
+            "public/attachments/file-30c01ee136b79d110c68559c.png",
+            "src/content/attachments/file-30c01ee136b79d110c68559c.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-docx-complex-table",
+      "description": "Fixed Chinese DOCX fixture with merged-cell complex table",
+      "repeats": 3,
+      "sourceBytes": 5065,
+      "markdownBytes": 238,
+      "workspaceFiles": [
+        {
+          "path": "src/content/points/fixture-docx-complex-table.md",
+          "bytes": 475
+        }
+      ],
+      "summary": {
+        "medianDraftPreviewMs": 23,
+        "medianApprovedPreviewMs": 0,
+        "medianApplyMs": 11,
+        "medianElapsedMs": 33,
+        "medianMaxRSSKiB": 116476,
+        "medianWorkspaceBytes": 475,
+        "medianAttachmentBytes": 0
+      },
+      "runs": [
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "COMPLEX_TABLE"
+          ],
+          "sourceBytes": 5065,
+          "markdownBytes": 238,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 22.48689999999999,
+          "approvedPreviewMs": 0,
+          "applyMs": 11.483400000000017,
+          "elapsedMs": 33.9726,
+          "baselineRssKiB": 114716,
+          "rssAfterDraftKiB": 116188,
+          "maxRSSKiB": 116476,
+          "workspaceBytes": 475,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-docx-complex-table.md",
+              "bytes": 475
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-complex-table.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "COMPLEX_TABLE"
+          ],
+          "sourceBytes": 5065,
+          "markdownBytes": 238,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 22.603399999999965,
+          "approvedPreviewMs": 0,
+          "applyMs": 10.820500000000038,
+          "elapsedMs": 33.42660000000001,
+          "baselineRssKiB": 115308,
+          "rssAfterDraftKiB": 117284,
+          "maxRSSKiB": 117536,
+          "workspaceBytes": 475,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-docx-complex-table.md",
+              "bytes": 475
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-complex-table.md"
+          ]
+        },
+        {
+          "action": "single",
+          "status": "warning",
+          "fidelity": "degraded",
+          "diagnosticCodes": [
+            "COMPLEX_TABLE"
+          ],
+          "sourceBytes": 5065,
+          "markdownBytes": 238,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 23.028500000000008,
+          "approvedPreviewMs": 0,
+          "applyMs": 10.385500000000036,
+          "elapsedMs": 33.416300000000035,
+          "baselineRssKiB": 114336,
+          "rssAfterDraftKiB": 116020,
+          "maxRSSKiB": 116320,
+          "workspaceBytes": 475,
+          "attachmentBytes": 0,
+          "files": [
+            {
+              "path": "src/content/points/fixture-docx-complex-table.md",
+              "bytes": 475
+            }
+          ],
+          "written": [
+            "src/content/points/fixture-docx-complex-table.md"
+          ]
+        }
+      ]
+    },
+    {
       "id": "reject-source-markdown",
       "description": "MARKDOWN one byte above the single-file limit is rejected before reading",
       "repeats": 3,
@@ -710,11 +1543,11 @@
       "markdownBytes": 0,
       "workspaceFiles": [],
       "summary": {
-        "medianDraftPreviewMs": 11.204999999999984,
+        "medianDraftPreviewMs": 11,
         "medianApprovedPreviewMs": 0,
         "medianApplyMs": 0,
-        "medianElapsedMs": 11.206399999999974,
-        "medianMaxRSSKiB": 114888,
+        "medianElapsedMs": 11,
+        "medianMaxRSSKiB": 114956,
         "medianWorkspaceBytes": 0,
         "medianAttachmentBytes": 0
       },
@@ -730,13 +1563,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 11.204999999999984,
+          "draftPreviewMs": 10.869399999999985,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 11.206399999999974,
-          "baselineRssKiB": 113928,
-          "rssAfterDraftKiB": 114856,
-          "maxRSSKiB": 114856,
+          "elapsedMs": 10.871000000000038,
+          "baselineRssKiB": 113804,
+          "rssAfterDraftKiB": 114612,
+          "maxRSSKiB": 114616,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -753,13 +1586,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 11.941699999999969,
+          "draftPreviewMs": 10.679700000000025,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 11.943399999999997,
-          "baselineRssKiB": 114216,
-          "rssAfterDraftKiB": 114888,
-          "maxRSSKiB": 114888,
+          "elapsedMs": 10.681500000000028,
+          "baselineRssKiB": 114036,
+          "rssAfterDraftKiB": 114956,
+          "maxRSSKiB": 114956,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -776,13 +1609,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 10.388100000000009,
+          "draftPreviewMs": 11.111899999999991,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 10.389499999999998,
-          "baselineRssKiB": 114580,
-          "rssAfterDraftKiB": 115288,
-          "maxRSSKiB": 115292,
+          "elapsedMs": 11.11360000000002,
+          "baselineRssKiB": 114232,
+          "rssAfterDraftKiB": 114980,
+          "maxRSSKiB": 115044,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -798,11 +1631,11 @@
       "markdownBytes": 0,
       "workspaceFiles": [],
       "summary": {
-        "medianDraftPreviewMs": 8.627700000000004,
+        "medianDraftPreviewMs": 9,
         "medianApprovedPreviewMs": 0,
         "medianApplyMs": 0,
-        "medianElapsedMs": 8.629400000000032,
-        "medianMaxRSSKiB": 114732,
+        "medianElapsedMs": 9,
+        "medianMaxRSSKiB": 115408,
         "medianWorkspaceBytes": 0,
         "medianAttachmentBytes": 0
       },
@@ -818,13 +1651,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 9.04159999999996,
+          "draftPreviewMs": 8.946199999999976,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 9.043199999999956,
-          "baselineRssKiB": 113744,
-          "rssAfterDraftKiB": 114220,
-          "maxRSSKiB": 114236,
+          "elapsedMs": 8.947699999999998,
+          "baselineRssKiB": 114576,
+          "rssAfterDraftKiB": 115404,
+          "maxRSSKiB": 115404,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -841,13 +1674,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 8.627700000000004,
+          "draftPreviewMs": 8.939599999999984,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 8.629400000000032,
-          "baselineRssKiB": 114212,
-          "rssAfterDraftKiB": 114948,
-          "maxRSSKiB": 114976,
+          "elapsedMs": 8.941399999999987,
+          "baselineRssKiB": 114732,
+          "rssAfterDraftKiB": 115456,
+          "maxRSSKiB": 115528,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -864,13 +1697,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 8.602300000000014,
+          "draftPreviewMs": 8.32220000000001,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 8.604200000000048,
-          "baselineRssKiB": 114192,
-          "rssAfterDraftKiB": 114712,
-          "maxRSSKiB": 114732,
+          "elapsedMs": 8.32370000000003,
+          "baselineRssKiB": 114392,
+          "rssAfterDraftKiB": 115404,
+          "maxRSSKiB": 115408,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -886,11 +1719,11 @@
       "markdownBytes": 0,
       "workspaceFiles": [],
       "summary": {
-        "medianDraftPreviewMs": 10.569799999999987,
+        "medianDraftPreviewMs": 11,
         "medianApprovedPreviewMs": 0,
         "medianApplyMs": 0,
-        "medianElapsedMs": 10.571499999999958,
-        "medianMaxRSSKiB": 115140,
+        "medianElapsedMs": 11,
+        "medianMaxRSSKiB": 115248,
         "medianWorkspaceBytes": 0,
         "medianAttachmentBytes": 0
       },
@@ -906,13 +1739,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 11.614600000000053,
+          "draftPreviewMs": 10.850999999999999,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 11.616200000000049,
-          "baselineRssKiB": 115524,
-          "rssAfterDraftKiB": 116420,
-          "maxRSSKiB": 116420,
+          "elapsedMs": 10.85250000000002,
+          "baselineRssKiB": 114588,
+          "rssAfterDraftKiB": 115340,
+          "maxRSSKiB": 115356,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -929,13 +1762,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 10.396400000000028,
+          "draftPreviewMs": 11.161600000000021,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 10.3981,
-          "baselineRssKiB": 113720,
-          "rssAfterDraftKiB": 114720,
-          "maxRSSKiB": 114728,
+          "elapsedMs": 11.163299999999992,
+          "baselineRssKiB": 113896,
+          "rssAfterDraftKiB": 114676,
+          "maxRSSKiB": 114692,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -952,13 +1785,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 10.569799999999987,
+          "draftPreviewMs": 10.127499999999998,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 10.571499999999958,
-          "baselineRssKiB": 114444,
-          "rssAfterDraftKiB": 115120,
-          "maxRSSKiB": 115140,
+          "elapsedMs": 10.128999999999962,
+          "baselineRssKiB": 114360,
+          "rssAfterDraftKiB": 115228,
+          "maxRSSKiB": 115248,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -974,11 +1807,11 @@
       "markdownBytes": 0,
       "workspaceFiles": [],
       "summary": {
-        "medianDraftPreviewMs": 10.921100000000024,
+        "medianDraftPreviewMs": 11,
         "medianApprovedPreviewMs": 0,
         "medianApplyMs": 0,
-        "medianElapsedMs": 10.922500000000014,
-        "medianMaxRSSKiB": 115548,
+        "medianElapsedMs": 11,
+        "medianMaxRSSKiB": 115272,
         "medianWorkspaceBytes": 0,
         "medianAttachmentBytes": 0
       },
@@ -994,13 +1827,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 10.921100000000024,
+          "draftPreviewMs": 10.513900000000035,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 10.922500000000014,
-          "baselineRssKiB": 114200,
-          "rssAfterDraftKiB": 114856,
-          "maxRSSKiB": 114856,
+          "elapsedMs": 10.515600000000006,
+          "baselineRssKiB": 114108,
+          "rssAfterDraftKiB": 114812,
+          "maxRSSKiB": 114812,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -1017,13 +1850,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 10.816300000000012,
+          "draftPreviewMs": 11.096799999999973,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 10.817900000000009,
-          "baselineRssKiB": 114752,
-          "rssAfterDraftKiB": 115548,
-          "maxRSSKiB": 115548,
+          "elapsedMs": 11.098799999999983,
+          "baselineRssKiB": 114880,
+          "rssAfterDraftKiB": 115640,
+          "maxRSSKiB": 115668,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -1040,13 +1873,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 11.200400000000002,
+          "draftPreviewMs": 10.971699999999998,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 11.201999999999998,
-          "baselineRssKiB": 115004,
-          "rssAfterDraftKiB": 115984,
-          "maxRSSKiB": 115984,
+          "elapsedMs": 10.973299999999995,
+          "baselineRssKiB": 114600,
+          "rssAfterDraftKiB": 115272,
+          "maxRSSKiB": 115272,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -1062,11 +1895,11 @@
       "markdownBytes": 0,
       "workspaceFiles": [],
       "summary": {
-        "medianDraftPreviewMs": 11.430999999999983,
+        "medianDraftPreviewMs": 11,
         "medianApprovedPreviewMs": 0,
         "medianApplyMs": 0,
-        "medianElapsedMs": 11.432500000000005,
-        "medianMaxRSSKiB": 115308,
+        "medianElapsedMs": 11,
+        "medianMaxRSSKiB": 115404,
         "medianWorkspaceBytes": 0,
         "medianAttachmentBytes": 0
       },
@@ -1082,13 +1915,13 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 11.196300000000008,
+          "draftPreviewMs": 11.548200000000008,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 11.198000000000036,
-          "baselineRssKiB": 114056,
-          "rssAfterDraftKiB": 114840,
-          "maxRSSKiB": 114856,
+          "elapsedMs": 11.549900000000036,
+          "baselineRssKiB": 114160,
+          "rssAfterDraftKiB": 115392,
+          "maxRSSKiB": 115392,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -1105,36 +1938,36 @@
           "markdownBytes": 0,
           "attachmentCount": 0,
           "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 13.600600000000043,
+          "draftPreviewMs": 11.187800000000038,
           "approvedPreviewMs": 0,
           "applyMs": 0,
-          "elapsedMs": 13.602200000000039,
+          "elapsedMs": 11.189700000000016,
+          "baselineRssKiB": 114172,
+          "rssAfterDraftKiB": 115408,
+          "maxRSSKiB": 115408,
+          "workspaceBytes": 0,
+          "attachmentBytes": 0,
+          "files": [],
+          "written": []
+        },
+        {
+          "action": "single",
+          "status": "blocked",
+          "fidelity": "unsupported",
+          "diagnosticCodes": [
+            "DOCX_EXPANDED_TOO_LARGE"
+          ],
+          "sourceBytes": 155892,
+          "markdownBytes": 0,
+          "attachmentCount": 0,
+          "approvedAttachmentBytes": 0,
+          "draftPreviewMs": 10.918000000000006,
+          "approvedPreviewMs": 0,
+          "applyMs": 0,
+          "elapsedMs": 10.919600000000003,
           "baselineRssKiB": 114284,
-          "rssAfterDraftKiB": 115308,
-          "maxRSSKiB": 115308,
-          "workspaceBytes": 0,
-          "attachmentBytes": 0,
-          "files": [],
-          "written": []
-        },
-        {
-          "action": "single",
-          "status": "blocked",
-          "fidelity": "unsupported",
-          "diagnosticCodes": [
-            "DOCX_EXPANDED_TOO_LARGE"
-          ],
-          "sourceBytes": 155892,
-          "markdownBytes": 0,
-          "attachmentCount": 0,
-          "approvedAttachmentBytes": 0,
-          "draftPreviewMs": 11.430999999999983,
-          "approvedPreviewMs": 0,
-          "applyMs": 0,
-          "elapsedMs": 11.432500000000005,
-          "baselineRssKiB": 115504,
-          "rssAfterDraftKiB": 116564,
-          "maxRSSKiB": 116564,
+          "rssAfterDraftKiB": 115380,
+          "maxRSSKiB": 115404,
           "workspaceBytes": 0,
           "attachmentBytes": 0,
           "files": [],
@@ -1147,8 +1980,8 @@
       "description": "Batch preview at the batch count limit with Markdown, TXT, PDF and DOCX files",
       "repeats": 3,
       "summary": {
-        "medianElapsedMs": 7758.2679,
-        "medianMaxRSSKiB": 1028728
+        "medianElapsedMs": 7726,
+        "medianMaxRSSKiB": 1033428
       },
       "runs": [
         {
@@ -1187,9 +2020,9 @@
               "ATTACHMENT_PRIVATE"
             ]
           ],
-          "elapsedMs": 7814.3988,
-          "baselineRssKiB": 113932,
-          "maxRSSKiB": 1016908
+          "elapsedMs": 7726.317599999999,
+          "baselineRssKiB": 115144,
+          "maxRSSKiB": 952696
         },
         {
           "action": "batch",
@@ -1227,9 +2060,9 @@
               "ATTACHMENT_PRIVATE"
             ]
           ],
-          "elapsedMs": 7712.983,
-          "baselineRssKiB": 114008,
-          "maxRSSKiB": 1030016
+          "elapsedMs": 7726.0169000000005,
+          "baselineRssKiB": 113984,
+          "maxRSSKiB": 1041032
         },
         {
           "action": "batch",
@@ -1267,9 +2100,9 @@
               "ATTACHMENT_PRIVATE"
             ]
           ],
-          "elapsedMs": 7758.2679,
-          "baselineRssKiB": 114584,
-          "maxRSSKiB": 1028728
+          "elapsedMs": 7674.708,
+          "baselineRssKiB": 114388,
+          "maxRSSKiB": 1033428
         }
       ]
     },
@@ -1278,42 +2111,42 @@
       "description": "Batch one above the batch count limit is rejected before reading files",
       "repeats": 3,
       "summary": {
-        "medianElapsedMs": 0.14620000000002165,
-        "medianMaxRSSKiB": 114048
+        "medianElapsedMs": 0,
+        "medianMaxRSSKiB": 114152
       },
       "runs": [
         {
           "action": "batch-over",
-          "elapsedMs": 0.14620000000002165,
-          "baselineRssKiB": 113940,
-          "maxRSSKiB": 113940,
+          "elapsedMs": 0.18240000000002965,
+          "baselineRssKiB": 115904,
+          "maxRSSKiB": 115928,
           "rejected": true,
           "errorCode": "BATCH_TOO_LARGE",
           "errorLimit": 10,
           "errorActual": 11,
-          "errorMessage": "单次批量最多导入 10 个文件，本次选择了 11 个。"
+          "errorMessage": "单次批量最多导入 10 个文件，本次包含 11 个。"
         },
         {
           "action": "batch-over",
-          "elapsedMs": 0.27309999999999945,
-          "baselineRssKiB": 114032,
-          "maxRSSKiB": 114048,
+          "elapsedMs": 0.16859999999996944,
+          "baselineRssKiB": 114140,
+          "maxRSSKiB": 114152,
           "rejected": true,
           "errorCode": "BATCH_TOO_LARGE",
           "errorLimit": 10,
           "errorActual": 11,
-          "errorMessage": "单次批量最多导入 10 个文件，本次选择了 11 个。"
+          "errorMessage": "单次批量最多导入 10 个文件，本次包含 11 个。"
         },
         {
           "action": "batch-over",
-          "elapsedMs": 0.1453999999999951,
-          "baselineRssKiB": 115228,
-          "maxRSSKiB": 115300,
+          "elapsedMs": 0.22169999999999845,
+          "baselineRssKiB": 113968,
+          "maxRSSKiB": 114052,
           "rejected": true,
           "errorCode": "BATCH_TOO_LARGE",
           "errorLimit": 10,
           "errorActual": 11,
-          "errorMessage": "单次批量最多导入 10 个文件，本次选择了 11 个。"
+          "errorMessage": "单次批量最多导入 10 个文件，本次包含 11 个。"
         }
       ]
     },
@@ -1323,8 +2156,8 @@
       "repeats": 1,
       "sourceBytes": 2097152,
       "summary": {
-        "medianElapsedMs": 5600.6019,
-        "medianMaxRSSKiB": 894128
+        "medianElapsedMs": 5513,
+        "medianMaxRSSKiB": 914132
       },
       "runs": [
         {
@@ -1332,9 +2165,9 @@
           "sourceBytes": 2097152,
           "markdownChars": 980984,
           "diagnostics": 0,
-          "elapsedMs": 5600.6019,
-          "baselineRssKiB": 115704,
-          "maxRSSKiB": 894128
+          "elapsedMs": 5512.6143999999995,
+          "baselineRssKiB": 114420,
+          "maxRSSKiB": 914132
         }
       ]
     }

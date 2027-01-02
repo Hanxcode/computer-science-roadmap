@@ -61,11 +61,17 @@ export function lineForPlaceholder(markdown: string, placeholder: string): numbe
   return offset < 0 ? 1 : markdown.slice(0, offset).split('\n').length;
 }
 
-export function failedConversion(source: string, encoding: string, code: string, message: string): Conversion {
+export function failedConversion(
+  source: string,
+  encoding: string,
+  code: string,
+  message: string,
+  details: Partial<Diagnostic> = {},
+): Conversion {
   const title = basename(source, extname(source)) || source;
   return {
     markdown: '', title, summary: title, encoding, references: [],
-    diagnostics: [{ severity: 'error', code, source, message }],
+    diagnostics: [{ severity: 'error', code, source, message, ...details }],
   };
 }
 

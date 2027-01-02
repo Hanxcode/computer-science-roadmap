@@ -3,8 +3,9 @@ import { readFile, stat } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { BASE_PATH } from '../../../site.config.mjs';
 import { attachmentSchema, MIME_BY_EXTENSION } from '../../../src/content/schemas.ts';
+import { IMPORT_LIMITS } from '../limits.ts';
 import { localReference, rewriteReferences } from '../readers/markdown.ts';
-import { IMPORT_LIMITS, limitDiagnostic } from './limits.ts';
+import { fileTooLargeMessage, limitDiagnostic } from './limits.ts';
 import { digest, type Conversion, type Diagnostic, type PlannedAttachment } from './plan.ts';
 import { attachmentEntry } from './workspace.ts';
 
@@ -47,7 +48,7 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
         diagnostics.push(limitDiagnostic(
           'ATTACHMENT_TOO_LARGE',
           source,
-          `附件 ${filename} 大小为 ${item.bytes.length} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+          fileTooLargeMessage(`附件 ${filename}`, item.bytes.length),
           IMPORT_LIMITS.maxFileBytes,
           item.bytes.length,
           { line },
@@ -64,7 +65,7 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
           diagnostics.push(limitDiagnostic(
             'ATTACHMENT_TOO_LARGE',
             source,
-            `附件 ${filename} 大小为 ${info.size} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+            fileTooLargeMessage(`附件 ${filename}`, info.size),
             IMPORT_LIMITS.maxFileBytes,
             info.size,
             { line },

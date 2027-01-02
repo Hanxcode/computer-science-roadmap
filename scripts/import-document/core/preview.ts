@@ -4,16 +4,19 @@ import { attachmentSchema, knowledgePointSchema, type KnowledgePointData } from 
 import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import { URL_SLUG_PATTERN } from '../../../src/lib/content-integrity.ts';
 import type { Difficulty } from '../../../src/lib/point-taxonomy.ts';
+import { IMPORT_LIMITS } from '../limits.ts';
 import { readDocx } from '../readers/docx.ts';
 import { readMarkdown } from '../readers/markdown.ts';
 import { readPdf } from '../readers/pdf.ts';
 import { readText } from '../readers/text.ts';
 import { attachmentFiles, prepareAttachments } from './attachments.ts';
 import {
-  IMPORT_LIMITS, attachmentTotalAfter, isAttachmentPath, limitDiagnostic, scanAttachmentUsage,
+  attachmentTotalAfter, attachmentTotalMessage, fileTooLargeMessage, limitDiagnostic, scanAttachmentUsage,
+  type CountedWrite,
 } from './limits.ts';
 import {
-  digest, originalPath, seal, type Baseline, type Conversion, type Diagnostic, type ImportPlan, type Original,
+  digest, failedConversion, originalPath, seal,
+  type Baseline, type Conversion, type Diagnostic, type ImportPlan, type Original,
 } from './plan.ts';
 import { baselineFor, checkPoints, newPointPath, readWorkspace, workspaceId } from './workspace.ts';
 
@@ -53,13 +56,11 @@ async function convert(file: string, format: string): Promise<Conversion & { byt
   try {
     const size = (await stat(file)).size;
     if (size > IMPORT_LIMITS.maxFileBytes) {
-      const failure = unsupported(
-        'SOURCE_TOO_LARGE',
-        `原始文件 ${source} 大小为 ${size} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+      return failedConversion(
+        source, 'unknown', 'SOURCE_TOO_LARGE',
+        fileTooLargeMessage(`原始文件 ${source}`, size),
+        { limitBytes: IMPORT_LIMITS.maxFileBytes, actualBytes: size },
       );
-      failure.diagnostics[0].limitBytes = IMPORT_LIMITS.maxFileBytes;
-      failure.diagnostics[0].actualBytes = size;
-      return failure;
     }
     const bytes = await readFile(file);
     const result = await reader.read(bytes, file, source);
@@ -165,7 +166,8 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
           message: '原始文件目标已存在，请更换知识点 ID。' });
       }
     }
-    for (const { path, content } of attachmentFiles(approved)) {
+    const attachmentChanges = attachmentFiles(approved);
+    for (const { path, content } of attachmentChanges) {
       const current = await baselineFor(workspace, path);
       baseline.push(current);
       if (current.digest && current.digest !== digest(content)) {
@@ -179,25 +181,25 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
         baseline.push(await baselineFor(workspace, path));
       }
     }
-    const writes = approved.map((item) => {
-      if (!item.base64) throw new Error('缺失已批准附件的内容，请重新预览。');
-      const content = Buffer.from(item.base64, 'base64');
-      const previous = baseline.find((entry) => entry.path === item.path);
-      return { path: item.path, content, digest: previous?.digest ?? null };
-    });
-    if (original.visibility !== 'local') {
-      const content = Buffer.from(original.base64, 'base64');
+    const writes: CountedWrite[] = attachmentChanges.map(({ path, content }) => ({
+      path, content, digest: baseline.find((entry) => entry.path === path)?.digest ?? null,
+    }));
+    if (original.visibility !== 'local' && conversion.bytes) {
       const originalPathValue = original.path;
       const previous = baseline.find((entry) => entry.path === originalPathValue);
-      writes.push({ path: originalPathValue, content, digest: previous?.digest ?? null });
+      writes.push({
+        path: originalPathValue,
+        content: conversion.bytes,
+        digest: previous?.digest ?? null,
+      });
     }
     const usage = await scanAttachmentUsage(workspace);
-    const projected = attachmentTotalAfter(usage, writes.filter((write) => isAttachmentPath(write.path)));
+    const projected = attachmentTotalAfter(usage, writes);
     if (projected > IMPORT_LIMITS.maxAttachmentTotalBytes) {
       diagnostics.push(limitDiagnostic(
         'ATTACHMENT_TOTAL_TOO_LARGE',
         source,
-        `仓库附件与留存原件总量将达到 ${projected} 字节，超过上限 ${IMPORT_LIMITS.maxAttachmentTotalBytes} 字节（当前 ${usage.total} 字节，本次变化 ${projected - usage.total} 字节）。`,
+        attachmentTotalMessage(usage.total, projected),
         IMPORT_LIMITS.maxAttachmentTotalBytes,
         projected,
       ));

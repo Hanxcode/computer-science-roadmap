@@ -3,7 +3,9 @@ import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import type { ContentSnapshot } from '../../../src/lib/content-integrity.ts';
 import { digest, originalPath, planStatus, type ImportPlan } from './plan.ts';
 import { attachmentFiles } from './attachments.ts';
-import { assertAttachmentTotal, assertPlanFileLimits, scanAttachmentUsage } from './limits.ts';
+import {
+  assertAttachmentTotal, assertPlanFileLimits, isAttachmentPath, scanAttachmentUsage,
+} from './limits.ts';
 import { withWorkspaceLock, writeTransaction, type FileChange } from './transaction.ts';
 import { baselineFor, checkPoints, newPointPath, readWorkspace, workspaceId } from './workspace.ts';
 
@@ -157,9 +159,13 @@ export async function commitPlans(
     const prepared = preparePlanChanges(plans, snapshot);
     await validatePlanBaselines(workspace, plans);
     const writes = writesFromChanges(prepared.changes);
-    assertAttachmentTotal(await scanAttachmentUsage(workspace), writes);
-    await writeTransaction(workspace, writes, warnings);
     const writePaths = new Set(writes.map(({ path }) => path));
+    const involvedSources = plans
+      .filter((_, index) => prepared.byPlan[index].some(({ path }) =>
+        writePaths.has(path) && isAttachmentPath(path)))
+      .map(({ source }) => source);
+    assertAttachmentTotal(await scanAttachmentUsage(workspace), writes, involvedSources);
+    await writeTransaction(workspace, writes, warnings);
     return {
       writes,
       writtenByPlan: prepared.byPlan.map((changes) => writesFromChanges(changes)

@@ -5,12 +5,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { unzipSync } from 'fflate';
 import { applyImport } from '../scripts/import-document/core/apply.ts';
 import { applyImportBatch, previewImportBatch, type ImportBatch } from '../scripts/import-document/core/batch.ts';
-import { IMPORT_LIMITS, ImportLimitError } from '../scripts/import-document/core/limits.ts';
-import { digest, type ImportPlan } from '../scripts/import-document/core/plan.ts';
+import { digest, originalPath, seal, type ImportPlan } from '../scripts/import-document/core/plan.ts';
 import { previewImport } from '../scripts/import-document/core/preview.ts';
-import { attachmentEntry, readWorkspace } from '../scripts/import-document/core/workspace.ts';
+import {
+  attachmentEntry, readWorkspace, workspaceId,
+} from '../scripts/import-document/core/workspace.ts';
+import { IMPORT_LIMITS, ImportLimitError } from '../scripts/import-document/limits.ts';
 import { validateContent } from '../src/lib/content-integrity.ts';
 import { makeDocx, paragraph, textRun } from './helpers/docx-fixtures.ts';
 
@@ -75,6 +78,19 @@ async function approvedAttachmentPlan(source: string, workspace: string, slug: s
   const attachment = draft.attachments[0];
   assert.ok(attachment, JSON.stringify(draft.diagnostics));
   return previewImport(source, { workspace, slug, publishAttachments: [attachment.id] });
+}
+
+function expandedSize(bytes: Buffer): number {
+  return Object.values(unzipSync(bytes)).reduce((total, part) => total + part.length, 0);
+}
+
+function docxWithExpandedSize(size: number): Buffer {
+  const base = makeDocx(paragraph(textRun('大文档') + textRun('')));
+  const fillerLength = size - expandedSize(base);
+  assert.ok(fillerLength >= 0);
+  const bytes = makeDocx(paragraph(textRun('大文档') + textRun('a'.repeat(fillerLength))));
+  assert.equal(expandedSize(bytes), size);
+  return bytes;
 }
 
 function asBatch(plans: readonly ImportPlan[]): ImportBatch {
@@ -207,25 +223,33 @@ test('single attachment limit accepts exactly the limit and blocks one byte more
   assert.deepEqual(await readdir(workspace), []);
 });
 
-test('DOCX archives expanding past the OOXML budget block before DOM parsing', async (t) => {
+test('DOCX expanded budget accepts exactly the limit and blocks one byte more before DOM parsing', async (t) => {
   const { directory, workspace } = await tempWorkspace(t);
-  const source = join(directory, '超大.docx');
-  const body = paragraph(textRun('大'.repeat(IMPORT_LIMITS.maxDocxExpandedBytes))) +
-    paragraph(textRun('正文'));
-  const bytes = makeDocx(body);
-  assert.ok(bytes.length < IMPORT_LIMITS.maxFileBytes);
-  await writeFile(source, bytes);
+  const allowed = join(directory, '达到上限.docx');
+  const allowedBytes = docxWithExpandedSize(IMPORT_LIMITS.maxDocxExpandedBytes);
+  assert.ok(allowedBytes.length < IMPORT_LIMITS.maxFileBytes);
+  await writeFile(allowed, allowedBytes);
+  const ok = await previewImport(allowed, { workspace, slug: 'docx-expanded-allowed' });
+  assert.equal(ok.status, 'ready', JSON.stringify(ok.diagnostics));
+  assert.equal(ok.fidelity, 'preserved');
+  assert.deepEqual(ok.diagnostics, []);
+  assert.equal(ok.markdown, '大文档' + 'a'.repeat(IMPORT_LIMITS.maxDocxExpandedBytes - expandedSize(
+    makeDocx(paragraph(textRun('大文档') + textRun(''))),
+  )));
 
-  const plan = await previewImport(source, { workspace, slug: 'docx-expanded' });
-  assert.equal(plan.status, 'blocked');
-  assert.equal(plan.fidelity, 'unsupported');
-  assert.equal(plan.markdown, '');
-  const diagnostic = plan.diagnostics.find(({ code }) => code === 'DOCX_EXPANDED_TOO_LARGE');
+  const over = join(directory, '超过上限.docx');
+  const overBytes = docxWithExpandedSize(IMPORT_LIMITS.maxDocxExpandedBytes + 1);
+  await writeFile(over, overBytes);
+  const blocked = await previewImport(over, { workspace, slug: 'docx-expanded-over' });
+  assert.equal(blocked.status, 'blocked');
+  assert.equal(blocked.fidelity, 'unsupported');
+  assert.equal(blocked.markdown, '');
+  const diagnostic = blocked.diagnostics.find(({ code }) => code === 'DOCX_EXPANDED_TOO_LARGE');
   assert.ok(diagnostic);
   assert.equal(diagnostic.severity, 'error');
-  assert.equal(diagnostic.source, '超大.docx');
+  assert.equal(diagnostic.source, '超过上限.docx');
   assert.equal(diagnostic.limitBytes, IMPORT_LIMITS.maxDocxExpandedBytes);
-  assert.ok((diagnostic.actualBytes ?? 0) > IMPORT_LIMITS.maxDocxExpandedBytes);
+  assert.equal(diagnostic.actualBytes, IMPORT_LIMITS.maxDocxExpandedBytes + 1);
   assert.deepEqual(await readdir(workspace), []);
 });
 
@@ -377,6 +401,8 @@ test('batch apply rejects combined confirmed attachments above the total limit w
     assert.equal(error.code, 'ATTACHMENT_TOTAL_TOO_LARGE');
     assert.equal(error.limit, IMPORT_LIMITS.maxAttachmentTotalBytes);
     assert.equal(error.actual, existing + contentA.length + contentB.length);
+    assert.match(error.message, /甲\.md/);
+    assert.match(error.message, /乙\.md/);
     return true;
   });
 
@@ -439,6 +465,95 @@ test('plans saved before limits keep their version-one shape and still apply', a
   });
   assert.deepEqual(applied, { status: 'applied', written: [plan.target] });
   assert.equal(validateContent(await readWorkspace(workspace)).ok, true);
+});
+
+test('a legacy version-one plan with an oversized approved attachment is rejected at apply without writes', async (t) => {
+  const { workspace } = await tempWorkspace(t);
+  const bytes = Buffer.from('a'.repeat(IMPORT_LIMITS.maxFileBytes + 1));
+  const id = 'attachment:file-' + digest(digest(bytes) + '.txt').slice(0, 24);
+  const data = {
+    id,
+    filename: '资料.txt',
+    path: `public/attachments/${id.slice('attachment:'.length)}.txt`,
+    mimeType: 'text/plain',
+    size: bytes.length,
+  };
+  const metadata = attachmentEntry({ ...data, approved: true });
+  const target = 'src/content/points/legacy-over.md';
+  const plan = seal({
+    version: 1,
+    workspaceId: await workspaceId(workspace),
+    overwrite: false,
+    attachments: [{ ...data, approved: true, base64: bytes.toString('base64') }],
+    original: { visibility: 'local' },
+    source: '旧计划.md',
+    format: 'txt',
+    encoding: 'utf-8',
+    fidelity: 'preserved',
+    draft: {
+      id: 'point:legacy-over', slug: 'legacy-over', title: '旧计划', summary: '旧计划',
+      difficulty: '入门', prerequisites: [], related: [], attachmentIds: [id],
+    },
+    markdown: '# 旧计划\n\n正文。',
+    target,
+    baseline: [
+      { path: target, digest: null },
+      { path: data.path, digest: null },
+      { path: metadata.source, digest: null },
+    ],
+    references: [],
+    conflicts: [],
+    diagnostics: [],
+  });
+
+  await assert.rejects(applyImport(plan, { workspace, confirm: plan.integrity }), (error: unknown) => {
+    assert.ok(error instanceof ImportLimitError);
+    assert.equal(error.code, 'ATTACHMENT_TOO_LARGE');
+    assert.equal(error.limit, IMPORT_LIMITS.maxFileBytes);
+    assert.equal(error.actual, IMPORT_LIMITS.maxFileBytes + 1);
+    assert.match(error.message, /资料\.txt/);
+    return true;
+  });
+  assert.deepEqual(await readdir(workspace), []);
+});
+
+test('a legacy version-one plan with an oversized retained original is rejected at apply without writes', async (t) => {
+  const { workspace } = await tempWorkspace(t);
+  const bytes = Buffer.from('a'.repeat(IMPORT_LIMITS.maxFileBytes + 1));
+  const source = '旧原件.txt';
+  const target = 'src/content/points/legacy-original.md';
+  const retained = originalPath('repository', 'point:legacy-original', source);
+  const plan = seal({
+    version: 1,
+    workspaceId: await workspaceId(workspace),
+    overwrite: false,
+    attachments: [],
+    original: { visibility: 'repository', path: retained, base64: bytes.toString('base64') },
+    source,
+    format: 'txt',
+    encoding: 'utf-8',
+    fidelity: 'preserved',
+    draft: {
+      id: 'point:legacy-original', slug: 'legacy-original', title: '旧原件', summary: '旧原件',
+      difficulty: '入门', prerequisites: [], related: [],
+    },
+    markdown: '# 旧原件\n\n正文。',
+    target,
+    baseline: [{ path: target, digest: null }, { path: retained, digest: null }],
+    references: [],
+    conflicts: [],
+    diagnostics: [],
+  });
+
+  await assert.rejects(applyImport(plan, { workspace, confirm: plan.integrity }), (error: unknown) => {
+    assert.ok(error instanceof ImportLimitError);
+    assert.equal(error.code, 'SOURCE_TOO_LARGE');
+    assert.equal(error.limit, IMPORT_LIMITS.maxFileBytes);
+    assert.equal(error.actual, IMPORT_LIMITS.maxFileBytes + 1);
+    assert.match(error.message, /旧原件\.txt/);
+    return true;
+  });
+  assert.deepEqual(await readdir(workspace), []);
 });
 
 test('approved retained originals count toward the repository attachment total', async (t) => {

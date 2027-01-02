@@ -4,8 +4,6 @@ import { IMPORT_LIMITS, ImportLimitError, type ImportLimitCode } from '../limits
 import { digest, type Diagnostic, type ImportPlan } from './plan.ts';
 import { resolveTarget } from './workspace.ts';
 
-export { IMPORT_LIMITS, ImportLimitError, type ImportLimitCode } from '../limits.ts';
-
 export interface AttachmentUsage {
   total: number;
   files: ReadonlyMap<string, number>;
@@ -67,6 +65,14 @@ export function attachmentTotalAfter(
   return projected;
 }
 
+export function fileTooLargeMessage(subject: string, actualBytes: number): string {
+  return `${subject} 大小为 ${actualBytes} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`;
+}
+
+export function attachmentTotalMessage(current: number, projected: number): string {
+  return `仓库附件与留存原件总量将达到 ${projected} 字节，超过上限 ${IMPORT_LIMITS.maxAttachmentTotalBytes} 字节（当前 ${current} 字节，本次变化 ${projected - current} 字节）。`;
+}
+
 export function limitDiagnostic(
   code: ImportLimitCode,
   source: string,
@@ -92,7 +98,7 @@ export function assertPlanFileLimits(plans: readonly ImportPlan[]): void {
       if (!attachment.approved || attachment.size <= IMPORT_LIMITS.maxFileBytes) continue;
       throw new ImportLimitError(
         'ATTACHMENT_TOO_LARGE',
-        `附件 ${attachment.filename} 大小为 ${attachment.size} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+        fileTooLargeMessage(`附件 ${attachment.filename}`, attachment.size),
         IMPORT_LIMITS.maxFileBytes,
         attachment.size,
       );
@@ -102,7 +108,7 @@ export function assertPlanFileLimits(plans: readonly ImportPlan[]): void {
       if (bytes > IMPORT_LIMITS.maxFileBytes) {
         throw new ImportLimitError(
           'SOURCE_TOO_LARGE',
-          `留存原件 ${plan.source} 大小为 ${bytes} 字节，超过单文件上限 ${IMPORT_LIMITS.maxFileBytes} 字节。`,
+          fileTooLargeMessage(`留存原件 ${plan.source}`, bytes),
           IMPORT_LIMITS.maxFileBytes,
           bytes,
         );
@@ -111,13 +117,18 @@ export function assertPlanFileLimits(plans: readonly ImportPlan[]): void {
   }
 }
 
-export function assertAttachmentTotal(usage: AttachmentUsage, writes: readonly CountedWrite[]): void {
+export function assertAttachmentTotal(
+  usage: AttachmentUsage,
+  writes: readonly CountedWrite[],
+  sources: readonly string[] = [],
+): void {
   const projected = attachmentTotalAfter(usage, writes);
   if (projected <= IMPORT_LIMITS.maxAttachmentTotalBytes) return;
-  const added = projected - usage.total;
+  const involved = [...new Set(sources)];
+  const location = involved.length ? ` 涉及文件：${involved.join('、')}。` : '';
   throw new ImportLimitError(
     'ATTACHMENT_TOTAL_TOO_LARGE',
-    `仓库附件与留存原件总量将达到 ${projected} 字节，超过上限 ${IMPORT_LIMITS.maxAttachmentTotalBytes} 字节（当前 ${usage.total} 字节，本次变化 ${added} 字节）。`,
+    attachmentTotalMessage(usage.total, projected) + location,
     IMPORT_LIMITS.maxAttachmentTotalBytes,
     projected,
   );
