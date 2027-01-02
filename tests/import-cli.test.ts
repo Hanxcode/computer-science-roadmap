@@ -30,7 +30,7 @@ test('CLI help explains preview, original visibility, confirmation and exit stat
   const { status, stdout, stderr } = runCli('--help');
   assert.equal(status, 0, stderr);
   assert.match(stdout, /preview <文件>/);
-  assert.match(stdout, /Markdown、TXT 或普通文本型 PDF/);
+  assert.match(stdout, /Markdown、TXT、普通文本型 PDF 或 DOCX/);
   assert.match(stdout, /--overwrite.*--id/);
   assert.match(stdout, /repository.*公开仓库/);
   assert.match(stdout, /public.*公开附件/);

@@ -3,10 +3,13 @@ import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import sharp from 'sharp';
 import {
+  failedConversion as readerFailure,
+  lineForPlaceholder,
   summarize,
   type Conversion,
   type Diagnostic,
   type ExtractedReference,
+  type PendingExtracted,
 } from '../core/plan.ts';
 
 const MIN_BODY_SAMPLE_LENGTH = 12;
@@ -66,7 +69,6 @@ interface ExtractedPageImage extends PdfImage {
   bottom: number;
 }
 
-type PendingExtracted = Omit<ExtractedReference, 'line'>;
 
 interface VectorCandidate {
   left: number;
@@ -935,17 +937,6 @@ async function extractEmbeddedAttachments(document: PDFDocumentProxy, source: st
   return { pending, diagnostics };
 }
 
-function failedConversion(source: string, code: string, message: string): Conversion {
-  const title = basename(source, extname(source)) || source;
-  return {
-    markdown: '',
-    title,
-    summary: title,
-    encoding: 'pdf',
-    references: [],
-    diagnostics: [{ severity: 'error', code, source, message }],
-  };
-}
 
 export async function readPdf(bytes: Uint8Array, source: string): Promise<Conversion> {
   const titleFallback = basename(source, extname(source)) || source;
@@ -963,18 +954,18 @@ export async function readPdf(bytes: Uint8Array, source: string): Promise<Conver
     } catch (error) {
       const name = error instanceof Error ? error.name : '';
       if (name === 'PasswordException') {
-        return failedConversion(source, 'PDF_ENCRYPTED', 'PDF 已加密或需要密码，无法导入；请提供未加密的文本版 PDF。');
+        return readerFailure(source, 'pdf', 'PDF_ENCRYPTED', 'PDF 已加密或需要密码，无法导入；请提供未加密的文本版 PDF。');
       }
       if (name === 'InvalidPDFException') {
-        return failedConversion(source, 'PDF_INVALID', '无法打开 PDF，文件可能已损坏或不是有效的 PDF。');
+        return readerFailure(source, 'pdf', 'PDF_INVALID', '无法打开 PDF，文件可能已损坏或不是有效的 PDF。');
       }
-      return failedConversion(source, 'PDF_UNREADABLE', '无法读取 PDF 文档。');
+      return readerFailure(source, 'pdf', 'PDF_UNREADABLE', '无法读取 PDF 文档。');
     }
 
     const metadata = await document.getMetadata();
     const info = metadata.info as Record<string, unknown>;
     if (info.EncryptFilterName) {
-      return failedConversion(source, 'PDF_ENCRYPTED', 'PDF 已加密，无法导入；请提供未加密的文本版 PDF。');
+      return readerFailure(source, 'pdf', 'PDF_ENCRYPTED', 'PDF 已加密，无法导入；请提供未加密的文本版 PDF。');
     }
     const hasXfa = Boolean(info.IsXFAPresent);
     const hasForm = Boolean(info.IsAcroFormPresent) && !hasXfa;
@@ -1062,14 +1053,10 @@ export async function readPdf(bytes: Uint8Array, source: string): Promise<Conver
     const summary = summarize(firstText >= 0 ? lines[firstText].text : '', title);
 
     const pending = [...pendingImages, ...embedded.pending];
-    const lineFor = (placeholder: string) => {
-      const offset = markdown.indexOf(placeholder);
-      return offset < 0 ? 1 : markdown.slice(0, offset).split('\n').length;
-    };
     const references: ExtractedReference[] = pending
       .map((item) => ({
         ...item,
-        line: lineFor(item.placeholder),
+        line: lineForPlaceholder(markdown, item.placeholder),
       }))
       .sort((left, right) => left.line - right.line);
 

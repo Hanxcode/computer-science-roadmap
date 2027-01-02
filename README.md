@@ -21,7 +21,7 @@ npm run dev
 npm run --silent import -- preview "../笔记/事务隔离.md" --id point:tx --slug transaction-isolation
 ```
 
-Markdown 使用 UTF-8，相对图片和链接从原文件目录及其子目录解析。TXT 支持 UTF-8、带 BOM 的 UTF-16 LE/BE 和 GB18030。普通文本型 PDF 提取标题、段落、列表、带清晰网格的简单表格、多栏正文、外部链接、位图和嵌入文件；扫描型 PDF、加密、损坏、可编辑表单和 XFA 会被阻断，多栏、复杂表格、低置信标题、链接歧义和矢量插图会产生带页码的诊断。可用 `--title`、`--summary`、`--difficulty` 调整草稿，`--workspace` 指定目标项目。退出码 `0` 表示就绪，`1` 表示有警告，`2` 表示阻断或参数错误。诊断列出文件名和可定位的原文行号或 PDF 页码。
+Markdown 使用 UTF-8，相对图片和链接从原文件目录及其子目录解析。TXT 支持 UTF-8、带 BOM 的 UTF-16 LE/BE 和 GB18030。普通文本型 PDF 提取标题、段落、列表、带清晰网格的简单表格、多栏正文、外部链接、位图和嵌入文件；扫描型 PDF、加密、损坏、可编辑表单和 XFA 会被阻断，多栏、复杂表格、低置信标题、链接歧义和矢量插图会产生带页码的诊断。DOCX 按 [ADR-0008](docs/adr/0008-docx-parsing-contract.md) 提取中文标题层级、段落、嵌套列表、简单表格、超链接、基本文字格式和图片；浮动图片、文本框与复杂表格降级并报告定位到段落或表格的诊断，修订记录、公式、脚注、嵌入对象、批注、不支持的图形和损坏文件会被阻断，缺少图片或链接关系会产生降级诊断。可用 `--title`、`--summary`、`--difficulty` 调整草稿，`--workspace` 指定目标项目。退出码 `0` 表示就绪，`1` 表示有警告，`2` 表示阻断或参数错误。诊断列出文件名和可定位的原文行号、PDF 页码或 DOCX 段落/表格序号。
 
 在 PowerShell 中将计划存到项目外的临时目录，核对正文、目标路径、公开范围和诊断后，单独执行确认命令。
 
@@ -39,11 +39,11 @@ node scripts/import-document/cli.ts apply $plan --confirm '<integrity>'
 
 跳过时使用 `apply $plan --skip`。计划或目标变动后需要重新预览。新建时用 `--id` 和 `--slug` 选择空闲的 ID 和地址。更新时预览命令加 `--overwrite --id point:tx`，沿用原文件、规范地址、前置和关联关系。
 
-原件默认仅留在本机。预览时指定 `--original repository` 会批准将 Markdown、TXT 或 PDF 原件写入公开仓库的 `originals/`。指定 `--original public` 会批准将原件写入 `public/attachments/originals/` 供网站下载。这两种计划中都包含原件字节，请在本机保管计划文件。原件留存与从文档中提取附件的公开审批相互独立。
+原件默认仅留在本机。预览时指定 `--original repository` 会批准将 Markdown、TXT、PDF 或 DOCX 原件写入公开仓库的 `originals/`。指定 `--original public` 会批准将原件写入 `public/attachments/originals/` 供网站下载。这两种计划中都包含原件字节，请在本机保管计划文件。原件留存与从文档中提取附件的公开审批相互独立。
 
 ### 批量导入
 
-`batch-preview` 一次只读预览至少两个 Markdown、TXT 或普通文本型 PDF 文件，为每个文件保留独立计划、诊断和状态。批次预览只接受 `--workspace`，原件仅本地留存，附件保持非公开；需要公开原件或附件时先单独预览对应文件。
+`batch-preview` 一次只读预览至少两个 Markdown、TXT、普通文本型 PDF 或 DOCX 文件，为每个文件保留独立计划、诊断和状态。批次预览只接受 `--workspace`，原件仅本地留存，附件保持非公开；需要公开原件或附件时先单独预览对应文件。
 
 ```sh
 npm run --silent import -- batch-preview "../笔记/事务.md" "../笔记/索引.txt" --workspace .
@@ -59,7 +59,7 @@ node scripts/import-document/cli.ts batch-apply ../batch.json --confirm "0=<第 
 
 ### 文档附件
 
-预览列出每个 Markdown 相对引用或 PDF 提取出的位图、嵌入文件的来源行号或 PDF 页码和附件信息。默认仅保留图片说明、图注和链接文字，不写入公开目录。需要发布时，从 `attachments` 中复制对应的 `id`，为每项增加一次 `--publish-attachment` 后重新预览。核对改写后的链接，再用新计划的 `integrity` 确认。原件留存与附件公开分别选择。
+预览列出每个 Markdown 相对引用、PDF 提取出的位图与嵌入文件或 DOCX 提取出的图片的来源行号、PDF 页码或段落位置和附件信息。默认仅保留图片说明、图注和链接文字，不写入公开目录。需要发布时，从 `attachments` 中复制对应的 `id`，为每项增加一次 `--publish-attachment` 后重新预览。核对改写后的链接，再用新计划的 `integrity` 确认。原件留存与附件公开分别选择。
 
 ```sh
 npm run --silent import -- preview "../笔记/事务隔离.md" --slug transaction-isolation --publish-attachment "<附件 ID>"
@@ -77,7 +77,7 @@ npm run verify
 
 PDF 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:pdf` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据。导入工具按该契约支持普通文本型 PDF；扫描型 PDF 不执行 OCR，明确判定为不支持。
 
-DOCX 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:docx` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据；运行 `npm run proof:docx:fixtures` 重新生成合成样例。工单 18 按该契约将选定的 OOXML 结构适配层接入共享导入流程。
+DOCX 解析方案与支持契约由隔离原型单独验证。运行 `npm run proof:docx` 会安装原型依赖、解析固定合成中文样例、比较三个真实解析器并更新证据；运行 `npm run proof:docx:fixtures` 重新生成合成样例。共享导入核心直接依赖根项目锁定的 `fflate@0.8.4` 与 `@xmldom/xmldom@0.9.12`，不依赖原型目录的 `node_modules`。
 
 ## 部署
 

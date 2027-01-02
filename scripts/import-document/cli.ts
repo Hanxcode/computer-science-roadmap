@@ -8,7 +8,7 @@ node scripts/import-document/cli.ts apply <计划.json|-> (--confirm <integrity>
 node scripts/import-document/cli.ts batch-preview <文件> <文件>... [--workspace <目录>]
 node scripts/import-document/cli.ts batch-apply <批次.json|-> (--confirm <序号>=<integrity> | --skip <序号>)... [--workspace <目录>]
 
-preview 只读预览单个 Markdown、TXT 或普通文本型 PDF 文件，将导入计划以 JSON 输出到标准输出。
+preview 只读预览单个 Markdown、TXT、普通文本型 PDF 或 DOCX 文件，将导入计划以 JSON 输出到标准输出。
   --title <标题> --summary <简介> --difficulty <${DIFFICULTIES.join('|')}>
   --id <point:slug> --slug <slug>  指定新知识点的 ID 和地址，避开冲突。
   --overwrite --id <已有知识点 ID>  预览覆盖已有知识点。

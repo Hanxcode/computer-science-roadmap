@@ -130,6 +130,93 @@ test('confirmed PDF import renders text, tables, images and approved embedded fi
   }
 });
 
+test('confirmed DOCX import renders headings, formatting, tables, links, approved images and private fallbacks under the site base', async ({
+  page,
+}) => {
+  const basicSource = fileURLToPath(new URL('../docs/docx-proof/fixtures/preserved-basic.docx', import.meta.url));
+  const layoutSource = fileURLToPath(new URL('../docs/docx-proof/fixtures/degraded-layout.docx', import.meta.url));
+  const slug = 'import-docx-basic';
+  const layoutSlug = 'import-docx-layout';
+  const textBoxText = '文本框提示：注意区分稳定排序与非稳定排序。';
+  let imagePath = '';
+  const site = await createFixtureSite(async (workspace) => {
+    const draft = await previewImport(basicSource, { workspace, slug });
+    expect(draft.status).toBe('warning');
+    expect(draft.format).toBe('docx');
+    const image = draft.attachments.find(({ filename }) => filename === 'image1.png')!;
+    imagePath = image.path.replace(/^public\//, '');
+    const plan = await previewImport(basicSource, { workspace, slug, publishAttachments: [image.id] });
+    expect(plan.status).toBe('ready');
+    expect(plan.fidelity).toBe('preserved');
+    expect(plan.diagnostics).toEqual([]);
+    const applied = await applyImport(plan, { workspace, confirm: plan.integrity });
+    expect(applied.written).toHaveLength(3);
+
+    const layout = await previewImport(layoutSource, { workspace, slug: layoutSlug });
+    expect(layout.status).toBe('warning');
+    expect(layout.fidelity).toBe('degraded');
+    expect(layout.diagnostics.map(({ code }) => code)).toEqual([
+      'FLOATING_IMAGE', 'TEXT_BOX', 'ATTACHMENT_PRIVATE',
+    ]);
+    const layoutApplied = await applyImport(layout, { workspace, confirm: layout.integrity });
+    expect(layoutApplied.written).toEqual([layout.target]);
+
+    const originals = await glob(['originals/**', 'public/attachments/originals/**'], {
+      cwd: workspace,
+      dot: true,
+    });
+    expect(originals).toEqual([]);
+    const published = await glob('public/attachments/**', { cwd: workspace, dot: true });
+    expect(published).toEqual([image.path]);
+  });
+
+  try {
+    await page.goto(site.baseUrl + 'knowledge/' + slug + '/');
+    const article = page.getByRole('article');
+    await expect(article.getByRole('heading', { level: 1, name: '数据结构与算法导论' }).last()).toBeVisible();
+    await expect(article.getByRole('heading', { level: 2, name: '常见数据结构' })).toBeVisible();
+    await expect(article.getByRole('heading', { level: 2, name: '复杂度示例' })).toBeVisible();
+    await expect(article.locator('strong', { hasText: '输入规模' })).toHaveText('输入规模');
+    await expect(article.locator('em', { hasText: '增长趋势' })).toHaveText('增长趋势');
+    await expect(article.locator('u', { hasText: '最坏情况' })).toHaveText('最坏情况');
+    await expect(article.locator('del', { hasText: '平均情况' })).toHaveText('平均情况');
+    await expect(article.getByText('扩容时通常按倍数申请新空间。', { exact: true })).toBeVisible();
+    await expect(article.getByText('比较增长阶并解释结论。', { exact: true })).toBeVisible();
+    await expect(article.getByRole('cell', { name: 'O(1)' }).first()).toBeVisible();
+    const image = article.getByRole('img', { name: '数组与链表的存储方式' });
+    await expect(image).toHaveAttribute('src', BASE_PATH + '/' + imagePath);
+    await expect(image).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 360);
+    await expect(article.getByText('图一：数组与链表的存储方式', { exact: true })).toBeVisible();
+    await expect(article.getByRole('link', { name: '访问算法参考示例' }))
+      .toHaveAttribute('href', 'https://example.com/algorithms');
+    await expect(article.getByRole('link', { name: '复杂度说明' }))
+      .toHaveAttribute('href', 'https://example.com/complexity');
+    const html = await article.evaluate((element) => element.innerHTML);
+    expect(html).not.toContain('__docx__');
+    expect(html).not.toContain('file:///');
+    const original = await page.request.get(site.baseUrl + 'attachments/originals/' + slug + '.docx');
+    expect(original.status()).toBe(404);
+
+    await page.goto(site.baseUrl + 'knowledge/' + layoutSlug + '/');
+    await expect(article.getByRole('heading', { level: 1, name: '浮动图片与文本框' }).last()).toBeVisible();
+    const quote = article.locator('blockquote');
+    await expect(quote).toHaveCount(1);
+    await expect(quote).toHaveText(textBoxText);
+    const layoutText = await article.innerText();
+    expect(layoutText.split(textBoxText).length - 1).toBe(1);
+    await expect(article.getByRole('img', { name: '浮动的排序示意图' })).toHaveCount(0);
+    await expect(article.getByText('浮动的排序示意图', { exact: true })).toBeVisible();
+    await expect(article.getByText('图二：浮动的排序示意图', { exact: true })).toBeVisible();
+    const layoutHtml = await article.evaluate((element) => element.innerHTML);
+    expect(layoutHtml).not.toContain('__docx__');
+    const layoutOriginal = await page.request.get(site.baseUrl + 'attachments/originals/' + layoutSlug + '.docx');
+    expect(layoutOriginal.status()).toBe(404);
+  } finally {
+    await site.close();
+  }
+});
+
 test('only approved Markdown attachments render and download under the site base', async ({
   page,
 }, testInfo) => {

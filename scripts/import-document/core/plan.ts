@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { extname } from 'node:path';
+import { basename, extname } from 'node:path';
 import type { AttachmentData, KnowledgePointData } from '../../../src/content/schemas.ts';
 
 export interface Diagnostic {
@@ -9,6 +9,8 @@ export interface Diagnostic {
   source: string;
   line?: number;
   page?: number;
+  paragraph?: number;
+  table?: number;
 }
 
 export interface Baseline {
@@ -31,6 +33,8 @@ export interface ExtractedReference extends Reference {
 
 export type ConversionReference = Reference | ExtractedReference;
 
+export type PendingExtracted = Omit<ExtractedReference, 'line'>;
+
 export interface PlannedAttachment extends AttachmentData {
   approved: boolean;
   base64?: string;
@@ -48,6 +52,19 @@ export interface Conversion {
 export function summarize(paragraph: string, title: string): string {
   const text = paragraph.trim().replace(/\s+/g, ' ');
   return text.match(/^.{1,150}/u)?.[0] || title;
+}
+
+export function lineForPlaceholder(markdown: string, placeholder: string): number {
+  const offset = markdown.indexOf(placeholder);
+  return offset < 0 ? 1 : markdown.slice(0, offset).split('\n').length;
+}
+
+export function failedConversion(source: string, encoding: string, code: string, message: string): Conversion {
+  const title = basename(source, extname(source)) || source;
+  return {
+    markdown: '', title, summary: title, encoding, references: [],
+    diagnostics: [{ severity: 'error', code, source, message }],
+  };
 }
 
 export function binaryDiagnostic(text: string, source: string, title: string): Conversion | undefined {
@@ -72,7 +89,7 @@ export type Original = { visibility: 'local' } | {
 export function originalPath(visibility: 'repository' | 'public', id: string, source: string) {
   const directory = visibility === 'repository' ? 'originals' : 'public/attachments/originals';
   const extension = extname(source).toLowerCase();
-  if (!['repository', 'public'].includes(visibility) || !['.md', '.markdown', '.txt', '.pdf'].includes(extension)) {
+  if (!['repository', 'public'].includes(visibility) || !['.md', '.markdown', '.txt', '.pdf', '.docx'].includes(extension)) {
     throw new Error('原件留存选项无效，请重新预览。');
   }
   return `${directory}/${id.slice('point:'.length)}${extension}`;

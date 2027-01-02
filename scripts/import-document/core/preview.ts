@@ -4,6 +4,7 @@ import { attachmentSchema, knowledgePointSchema, type KnowledgePointData } from 
 import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import { URL_SLUG_PATTERN } from '../../../src/lib/content-integrity.ts';
 import type { Difficulty } from '../../../src/lib/point-taxonomy.ts';
+import { readDocx } from '../readers/docx.ts';
 import { readMarkdown } from '../readers/markdown.ts';
 import { readPdf } from '../readers/pdf.ts';
 import { readText } from '../readers/text.ts';
@@ -32,6 +33,7 @@ const FORMATS: Record<string, {
   markdown: { read: (bytes, file) => readMarkdown(bytes, file), attachments: true },
   txt: { read: (bytes, _file, source) => readText(bytes, source), attachments: false },
   pdf: { read: (bytes, _file, source) => readPdf(bytes, source), attachments: true },
+  docx: { read: (bytes, _file, source) => readDocx(bytes, source), attachments: true },
 };
 
 async function convert(file: string, format: string): Promise<Conversion & { bytes?: Buffer }> {
@@ -43,7 +45,7 @@ async function convert(file: string, format: string): Promise<Conversion & { byt
   });
   const reader = FORMATS[format];
   if (!reader) {
-    return unsupported('FORMAT_UNSUPPORTED', '当前支持 Markdown、TXT 和普通文本型 PDF 文件。');
+    return unsupported('FORMAT_UNSUPPORTED', '当前支持 Markdown、TXT、普通文本型 PDF 和 DOCX 文件。');
   }
   try {
     const bytes = await readFile(file);
