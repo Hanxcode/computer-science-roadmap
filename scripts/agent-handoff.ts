@@ -9,10 +9,12 @@ import { checkDependencies, git, verifyDelivery } from './agent-evidence.ts';
 interface Assignment {
   ticket: string;
   owner: string;
+  previousOwner?: string;
   base: string;
   paths: string[];
   progress?: string;
   verified?: string;
+  verifiedAt?: string;
   next?: string;
 }
 
@@ -119,7 +121,11 @@ function main() {
       requireOwner(active, ticket, values.from ?? '');
       if (active.owner === owner) throw new Error('接手人须使用新的写入者标识');
       verifyExit(active.owner, values['confirmed-exit'] === true);
-      return save(db, { ...active, owner });
+      return save(db, {
+        ...active, previousOwner: active.owner, owner,
+        verified: active.verified ?? '没有已记录的验证',
+        next: active.next ?? '核对已有改动与测试，补做验证后再继续',
+      });
     }
     requireOwner(active, ticket, owner);
     if (action === 'note') {
@@ -127,16 +133,18 @@ function main() {
       if (!progress?.trim() || !verified?.trim() || !next?.trim()) {
         throw new Error('交接需提供 --progress、--verified 和 --next');
       }
-      return save(db, { ...active, progress, verified, next });
+      return save(db, { ...active, progress, verified, verifiedAt: git('rev-parse', 'HEAD'), next });
     }
     if (action === 'check' || action === 'finish') {
       const current = describe(active);
       checkScope(active, [...current.changes, ...paths]);
       if (action === 'finish') {
         const evidence = verifyDelivery(ticket, active.base);
+        const remoteHead = git('ls-remote', 'origin', 'refs/heads/main').split('\t')[0];
         if (git('rev-parse', 'HEAD') !== current.head || git('status', '--porcelain')) {
           throw new Error('工作区版本已改变或存在未提交的修改，请先核对');
         }
+        if (remoteHead !== current.head) throw new Error('请先核对远端并推送结单记录至 origin/main');
         db.exec('DELETE FROM assignment WHERE id = 1');
         db.exec('COMMIT');
         return { ...current, evidence };

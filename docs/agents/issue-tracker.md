@@ -24,7 +24,7 @@ For numbered implementation tickets in `.scratch/computer-science-roadmap/issues
 
 1. Run `npm run agent -- status`. With no assignment, claim the committed, ready ticket before editing. Use the actual Orca dispatch ID (`ctx_…`) as owner, or a unique session label for a local writer. Repeat `--path` for each file or directory. The ticket file is included automatically.
 2. Run `check` with your owner and intended paths before editing, then again before commit and push. A nonzero result means read-only until the coordinator resolves it. Inspect the base, HEAD, pending changes and untracked files. Preserve work already present.
-3. Use `note` after each verified milestone and before yielding. Include the relevant files, tests, last verified revision and next action. Keep the same short summary on the Orca task. Local assignment data lives in the worktree's Git metadata and survives process exit.
+3. Use `note` after each verified milestone and before yielding. Include the relevant files, tests and next action. The command records the current HEAD as `verifiedAt`. Identify uncommitted changes in the note. Keep the same short summary on the Orca task, including both owners when handing off. Local assignment data lives in the worktree's Git metadata until release.
 
 ```sh
 npm run agent -- claim 24 --owner local-24 --path tests
@@ -40,7 +40,7 @@ For a replacement, stop any automatic continuation and confirm the previous writ
 
 ### Release a ticket
 
-Run `npm run verify` and both reviews, commit the implementation, push and verify the corresponding Actions run and Pages deployment. For prototype tickets include `**Proof:** search` (replace `search` with the proof name), rerun the proof and commit its current samples and results. Mark `done`, check every acceptance item, and append the final implementation SHA in backticks and the successful Actions URL under `## Comments`. Commit and push that record.
+Run `npm run verify` and both reviews, commit the implementation, push and verify the corresponding Actions run and Pages deployment. A verification-only ticket must specify `**Deployment:** optional` before claim. For prototype tickets include `**Proof:** search` (replace `search` with the proof name), rerun the proof and commit its current samples and results. Preserve the claimed requirements and checklist. Mark `done`, check every acceptance item, and append the final implementation SHA in backticks and the successful Actions URL under `## Comments`. Commit and push that record to `origin/main`.
 
 Run `npm run agent -- finish 24 --owner local-24` with the actual ticket and owner. The command checks the committed checklist, dependency evidence, implementation revision, successful verification and deployment, and clean worktree. For dependencies with an outdated CI link, it also checks the exact closing push to `main`. Only on success report completion to Orca and start the next ticket. On failure keep the assignment and correct the reported gap.
 
