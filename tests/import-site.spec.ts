@@ -1,4 +1,5 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { glob } from 'tinyglobby';
 import { applyImport } from '../scripts/import-document/core/apply.ts';
@@ -64,6 +65,66 @@ test('confirmed Markdown and TXT render under the site base while originals stay
       const response = await page.request.get(site.baseUrl + 'attachments/originals/' + original);
       expect(response.status()).toBe(404);
     }
+  } finally {
+    await site.close();
+  }
+});
+
+test('confirmed PDF import renders text, tables, images and approved embedded files under the site base', async ({
+  page,
+}) => {
+  const source = fileURLToPath(new URL('../docs/pdf-proof/fixtures/preserved-basic.pdf', import.meta.url));
+  const slug = 'import-pdf';
+  let imagePath = '';
+  let embeddedPath = '';
+  const site = await createFixtureSite(async (workspace) => {
+    const draft = await previewImport(source, { workspace, slug });
+    expect(draft.status).toBe('warning');
+    expect(draft.format).toBe('pdf');
+    const image = draft.attachments.find(({ filename }) => filename === 'page-1-image-1.png')!;
+    const embedded = draft.attachments.find(({ filename }) => filename === 'algorithm-checklist.txt')!;
+    imagePath = image.path.replace(/^public\//, '');
+    embeddedPath = embedded.path.replace(/^public\//, '');
+    const plan = await previewImport(source, {
+      workspace, slug, publishAttachments: [image.id, embedded.id],
+    });
+    expect(plan.status).toBe('ready');
+    expect(plan.fidelity).toBe('preserved');
+    expect(plan.diagnostics).toEqual([]);
+    const applied = await applyImport(plan, { workspace, confirm: plan.integrity });
+    expect(applied.written).toHaveLength(5);
+    const originals = await glob(['originals/**', 'public/attachments/originals/**'], {
+      cwd: workspace,
+      dot: true,
+    });
+    expect(originals).toEqual([]);
+  });
+
+  try {
+    await page.goto(site.baseUrl + 'knowledge/' + slug + '/');
+    const article = page.getByRole('article');
+    await expect(article.getByRole('heading', { level: 1, name: '数据结构与算法导论' }).last()).toBeVisible();
+    await expect(article.getByRole('heading', { level: 2, name: '常见数据结构' })).toBeVisible();
+    await expect(article.getByRole('heading', { level: 2, name: '复杂度示例' })).toBeVisible();
+    await expect(article.getByRole('cell', { name: 'O(1)' }).first()).toBeVisible();
+    const image = article.getByRole('img', { name: '第 1 页插图 1' });
+    await expect(image).toHaveAttribute('src', BASE_PATH + '/' + imagePath);
+    await expect(image).toBeVisible();
+    await expect(image).toHaveJSProperty('naturalWidth', 720);
+    await expect(article.getByText('图一：数组与链表的存储方式', { exact: true })).toBeVisible();
+    await expect(article.getByRole('link', { name: '访问算法参考示例' }))
+      .toHaveAttribute('href', 'https://example.com/algorithms');
+
+    const embedded = article.getByRole('link', { name: 'algorithm-checklist.txt' });
+    await expect(embedded).toHaveAttribute('href', BASE_PATH + '/' + embeddedPath);
+    const pendingDownload = page.waitForEvent('download');
+    await embedded.click();
+    const download = await pendingDownload;
+    expect(await readFile(await download.path(), 'utf8')).toBe(
+      '复习清单\n1. 分析输入规模。\n2. 比较时间复杂度。\n',
+    );
+    const original = await page.request.get(site.baseUrl + 'attachments/originals/' + slug + '.pdf');
+    expect(original.status()).toBe(404);
   } finally {
     await site.close();
   }

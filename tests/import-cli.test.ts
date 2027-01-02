@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -30,6 +30,7 @@ test('CLI help explains preview, original visibility, confirmation and exit stat
   const { status, stdout, stderr } = runCli('--help');
   assert.equal(status, 0, stderr);
   assert.match(stdout, /preview <文件>/);
+  assert.match(stdout, /Markdown、TXT 或普通文本型 PDF/);
   assert.match(stdout, /--overwrite.*--id/);
   assert.match(stdout, /repository.*公开仓库/);
   assert.match(stdout, /public.*公开附件/);
@@ -86,6 +87,49 @@ test('CLI previews a Chinese TXT file with the requested knowledge point metadat
   assert.equal(plan.target, 'src/content/points/mysql-index.md');
   assert.deepEqual(plan.baseline, [{ path: plan.target, digest: null }]);
   assert.match(plan.integrity, /^[a-f0-9]{64}$/);
+});
+
+test('CLI previews a text PDF, approves attachments individually, and applies after the source is removed', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'roadmap-cli-pdf-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const workspace = join(directory, 'site');
+  await mkdir(workspace);
+  const file = join(directory, 'preserved-basic.pdf');
+  await copyFile(fileURLToPath(new URL('../docs/pdf-proof/fixtures/preserved-basic.pdf', import.meta.url)), file);
+
+  const baseArgs = ['preview', file, '--workspace', workspace, '--slug', 'pdf-cli'];
+  const draftResult = runCli(...baseArgs);
+  assert.equal(draftResult.status, 1, draftResult.stderr);
+  assert.equal(draftResult.stderr, '');
+  const draft: ImportPlan = JSON.parse(draftResult.stdout);
+  assert.equal(draft.format, 'pdf');
+  assert.equal(draft.status, 'warning');
+  assert.equal(draft.attachments.length, 2);
+  assert.deepEqual(await readdir(workspace), []);
+
+  const flags = draft.attachments.flatMap(({ id }) => ['--publish-attachment', id]);
+  const approvedResult = runCli(...baseArgs, ...flags);
+  assert.equal(approvedResult.status, 0, approvedResult.stderr);
+  assert.equal(approvedResult.stderr, '');
+  const approved: ImportPlan = JSON.parse(approvedResult.stdout);
+  assert.equal(approved.status, 'ready');
+  assert.equal(approved.fidelity, 'preserved');
+  assert.deepEqual(approved.diagnostics, []);
+  assert.equal(approved.draft.attachmentIds?.length, 2);
+  assert.equal(approved.baseline.length, 5);
+  assert.deepEqual(await readdir(workspace), []);
+
+  await rm(file);
+  const applied = spawnSync(process.execPath, [
+    cli, 'apply', '-', '--workspace', workspace, '--confirm', approved.integrity,
+  ], { input: JSON.stringify(approved), encoding: 'utf8' });
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(applied.stderr, '');
+  const result = JSON.parse(applied.stdout);
+  assert.equal(result.status, 'applied');
+  assert.equal(result.written.length, 5);
+  assert.deepEqual((await readdir(workspace)).sort(), ['public', 'src']);
+  assert.match(await readFile(join(workspace, approved.target), 'utf8'), /attachments\/file-[a-f0-9]+\.png/);
 });
 
 test('CLI identifies a missing Markdown image by its source line and blocks application', async (t) => {

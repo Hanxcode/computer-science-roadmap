@@ -34,22 +34,30 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
   const replacements = new Map<string, string | null>();
   const diagnostics: Diagnostic[] = [];
   const files = new Map<string, Buffer>();
-  for (const { reference, kind, line } of conversion.references) {
+  for (const item of conversion.references) {
+    const extracted = 'placeholder' in item;
+    const url = extracted ? item.placeholder : item.reference;
+    const { reference, kind, line } = item;
     let bytes: Buffer;
     let filename: string;
-    try {
-      const path = await localReference(file, reference);
-      bytes = files.get(path) ?? await readFile(path);
-      files.set(path, bytes);
-      filename = basename(path);
-    } catch (error) {
-      if (error instanceof RangeError) {
-        diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });
-      } else {
-        diagnostics.push({ severity: 'error', code: 'REFERENCE_MISSING', source, line,
-          message: `无法找到或读取引用文件 ${reference}` });
+    if (extracted) {
+      bytes = Buffer.from(item.bytes);
+      filename = item.filename;
+    } else {
+      try {
+        const path = await localReference(file, reference);
+        bytes = files.get(path) ?? await readFile(path);
+        files.set(path, bytes);
+        filename = basename(path);
+      } catch (error) {
+        if (error instanceof RangeError) {
+          diagnostics.push({ severity: 'error', code: 'REFERENCE_UNSUPPORTED', source, line, message: error.message });
+        } else {
+          diagnostics.push({ severity: 'error', code: 'REFERENCE_MISSING', source, line,
+            message: `无法找到或读取引用文件 ${reference}` });
+        }
+        continue;
       }
-      continue;
     }
     const extension = extname(filename).toLowerCase();
     const mimeType = MIME_BY_EXTENSION[extension];
@@ -71,8 +79,8 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
         message: `${filename} 仅留在本机，正文保留说明文字。` });
       attachments.set(id, attachment);
     }
-    const suffix = reference.match(/#[\p{L}\p{N}_.=-]+$/u)?.[0] ?? '';
-    replacements.set(reference, approved ? BASE_PATH + path.slice('public'.length) + suffix : null);
+    const suffix = url.match(/#[\p{L}\p{N}_.=-]+$/u)?.[0] ?? '';
+    replacements.set(url, approved ? BASE_PATH + path.slice('public'.length) + suffix : null);
   }
   for (const id of requested) {
     if (!attachments.has(id)) diagnostics.push({ severity: 'error', code: 'APPROVAL_UNKNOWN', source,

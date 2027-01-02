@@ -8,6 +8,7 @@ export interface Diagnostic {
   message: string;
   source: string;
   line?: number;
+  page?: number;
 }
 
 export interface Baseline {
@@ -21,6 +22,15 @@ export interface Reference {
   kind: 'image' | 'link';
 }
 
+export interface ExtractedReference extends Reference {
+  /** Relative placeholder inserted into generated Markdown before approval rewrites it. */
+  placeholder: string;
+  filename: string;
+  bytes: Uint8Array;
+}
+
+export type ConversionReference = Reference | ExtractedReference;
+
 export interface PlannedAttachment extends AttachmentData {
   approved: boolean;
   base64?: string;
@@ -31,7 +41,7 @@ export interface Conversion {
   title: string;
   summary: string;
   encoding: string;
-  references: Reference[];
+  references: ConversionReference[];
   diagnostics: Diagnostic[];
 }
 
@@ -62,7 +72,7 @@ export type Original = { visibility: 'local' } | {
 export function originalPath(visibility: 'repository' | 'public', id: string, source: string) {
   const directory = visibility === 'repository' ? 'originals' : 'public/attachments/originals';
   const extension = extname(source).toLowerCase();
-  if (!['repository', 'public'].includes(visibility) || !['.md', '.markdown', '.txt'].includes(extension)) {
+  if (!['repository', 'public'].includes(visibility) || !['.md', '.markdown', '.txt', '.pdf'].includes(extension)) {
     throw new Error('原件留存选项无效，请重新预览。');
   }
   return `${directory}/${id.slice('point:'.length)}${extension}`;

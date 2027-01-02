@@ -5,6 +5,7 @@ import { attachmentPaths } from '../../../src/lib/attachments.ts';
 import { URL_SLUG_PATTERN } from '../../../src/lib/content-integrity.ts';
 import type { Difficulty } from '../../../src/lib/point-taxonomy.ts';
 import { readMarkdown } from '../readers/markdown.ts';
+import { readPdf } from '../readers/pdf.ts';
 import { readText } from '../readers/text.ts';
 import { attachmentFiles, prepareAttachments } from './attachments.ts';
 import {
@@ -24,6 +25,15 @@ export interface PreviewOptions {
   difficulty?: Difficulty;
 }
 
+const FORMATS: Record<string, {
+  read: (bytes: Buffer, file: string, source: string) => Conversion | Promise<Conversion>;
+  attachments: boolean;
+}> = {
+  markdown: { read: (bytes, file) => readMarkdown(bytes, file), attachments: true },
+  txt: { read: (bytes, _file, source) => readText(bytes, source), attachments: false },
+  pdf: { read: (bytes, _file, source) => readPdf(bytes, source), attachments: true },
+};
+
 async function convert(file: string, format: string): Promise<Conversion & { bytes?: Buffer }> {
   const source = basename(file);
   const title = basename(source, extname(source));
@@ -31,12 +41,13 @@ async function convert(file: string, format: string): Promise<Conversion & { byt
     markdown: '', title, summary: title, encoding: 'unknown', references: [],
     diagnostics: [{ severity: 'error', source, code, message }],
   });
-  if (!['markdown', 'txt'].includes(format)) {
-    return unsupported('FORMAT_UNSUPPORTED', '当前支持 Markdown 和 TXT 文件。');
+  const reader = FORMATS[format];
+  if (!reader) {
+    return unsupported('FORMAT_UNSUPPORTED', '当前支持 Markdown、TXT 和普通文本型 PDF 文件。');
   }
   try {
     const bytes = await readFile(file);
-    const result = format === 'txt' ? readText(bytes, source) : await readMarkdown(bytes, file);
+    const result = await reader.read(bytes, file, source);
     if (!result.markdown.trim() && !result.diagnostics.length) {
       return unsupported('EMPTY_DOCUMENT', '文档没有可导入的正文。');
     }
@@ -56,8 +67,9 @@ export async function previewImport(file: string, options: PreviewOptions = {}):
   const extension = extname(source).slice(1).toLowerCase();
   const format = extension === 'md' ? 'markdown' : extension;
   const conversion = await convert(file, format);
-  const { encoding, references } = conversion;
-  const prepared = format === 'markdown' || options.publishAttachments?.length
+  const { encoding } = conversion;
+  const references = conversion.references.map(({ reference, line, kind }) => ({ reference, line, kind }));
+  const prepared = FORMATS[format]?.attachments || options.publishAttachments?.length
     ? await prepareAttachments(file, conversion, options.publishAttachments ?? [])
     : { markdown: conversion.markdown, diagnostics: [], attachments: [] };
   const { markdown, attachments } = prepared;
