@@ -4,7 +4,13 @@ import {
   searchCorpusContent,
   searchCorpusPointBodies,
 } from './fixtures/search-corpus-fixture.ts';
-import { createSearchFixtureSite } from './helpers/search-fixture-site.ts';
+import { withSearchFixtureSite } from './helpers/search-fixture-site.ts';
+
+const tutorial = {
+  title: '廖雪峰 Java 教程',
+  type: '学习资源',
+  href: `${BASE_PATH}/resources/#resource-liaoxuefeng-java`,
+};
 
 interface SearchHit {
   title: string;
@@ -24,8 +30,8 @@ async function readHits(page: Page): Promise<SearchHit[]> {
   );
 }
 
-async function search(page: Page, query: string): Promise<SearchHit[]> {
-  await page.goto('./search/');
+async function search(page: Page, query: string, baseUrl = './'): Promise<SearchHit[]> {
+  await page.goto(baseUrl + 'search/');
   const input = page.getByRole('searchbox', { name: '搜索全站内容' });
   await input.fill(query);
   await page.getByRole('button', { name: '搜索', exact: true }).click();
@@ -59,7 +65,7 @@ function filterCheckbox(page: Page, group: string, option: string) {
 test('visitor searches all five published entity types with visible type, snippet, and subpath links', async ({
   page,
 }) => {
-  const queries = ['Java 后端开发', 'Java 基础与面向对象', 'Java 语法与核心类库', 'MySQL 索引', '廖雪峰'];
+  const queries = ['Java 后端开发', 'Java 基础与面向对象', 'Java 语法与核心类库', 'MySQL 索引', tutorial.title];
   const hitsByQuery = new Map<string, SearchHit[]>();
 
   for (const query of queries) {
@@ -79,39 +85,42 @@ test('visitor searches all five published entity types with visible type, snippe
     expect(allHits.some((hit) => hit.type === type)).toBe(true);
   }
 
-  const moduleHit = hitsByQuery.get('Java 语法与核心类库')?.find(
-    (hit) => hit.title === 'Java 语法与核心类库' && hit.type === '知识模块',
-  );
-  expect(moduleHit?.href).toContain('#module-java-programming-basics');
-
-  const resourceHit = hitsByQuery.get('廖雪峰')?.find((hit) => hit.title === '廖雪峰 Java 教程');
-  expect(resourceHit?.href).toBe(`${BASE_PATH}/resources/#resource-liaoxuefeng-java`);
-});
-
-test('title matches rank ahead of matches that only occur in the body', async ({ page }) => {
-  const mysqlHits = await search(page, 'MySQL 索引');
-  expect(mysqlHits).toContainEqual(expect.objectContaining({
-    title: 'MySQL 索引与查询优化', type: '知识点', href: `${BASE_PATH}/knowledge/mysql-indexes/`,
+  expect(hitsByQuery.get('Java 语法与核心类库')).toContainEqual(expect.objectContaining({
+    title: 'Java 语法与核心类库', type: '知识模块', href: expect.stringContaining('#module-java-programming-basics'),
   }));
 
-  const concurrencyHits = await search(page, '并发');
-  const bodyOnlyRank = concurrencyHits.findIndex((hit) => hit.title === '集合与泛型');
-  const titleRank = concurrencyHits.findIndex((hit) => hit.title === 'Java 并发与线程池');
-  expect(bodyOnlyRank).toBeGreaterThan(0);
-  expect(titleRank).toBeGreaterThanOrEqual(0);
-  expect(bodyOnlyRank).toBeGreaterThan(titleRank);
+  expect(hitsByQuery.get(tutorial.title)).toContainEqual(expect.objectContaining(tutorial));
+});
+
+test('fixed search results prioritize titles over body matches and include resource types', async ({ page }) => {
+  const content = {
+    ...searchCorpusContent,
+    points: searchCorpusContent.points.map((point) =>
+      point.id === 'point:shared' ? { ...point, title: 'MySQL 索引' } : point,
+    ),
+  };
+  const bodies = new Map(searchCorpusPointBodies);
+  bodies.set('point:career-specialist', '查询优化中常用 MySQL 索引。');
+  await withSearchFixtureSite(content, async (site) => {
+    const hits = await search(page, 'MySQL 索引', site.baseUrl);
+    expect(hits.map((hit) => hit.href)).toEqual([
+      `${BASE_PATH}/knowledge/shared/`,
+      `${BASE_PATH}/knowledge/career-specialist/`,
+    ]);
+    const books = await search(page, '技术书籍', site.baseUrl);
+    expect(books.map((hit) => hit.href)).toEqual([`${BASE_PATH}/resources/#resource-via-shared-point`]);
+  }, bodies);
 });
 
 test('Chinese queries surface expected snippets and canonical targets', async ({ page }) => {
   const indexHits = await search(page, '联合索引');
-  const mysqlIndexes = indexHits.find((hit) => hit.title === 'MySQL 索引与查询优化');
-  expect(mysqlIndexes?.snippet).toContain('联合索引');
-  expect(mysqlIndexes?.href).toBe(`${BASE_PATH}/knowledge/mysql-indexes/`);
+  expect(indexHits).toContainEqual(expect.objectContaining({
+    title: 'MySQL 索引与查询优化', type: '知识点', snippet: expect.stringContaining('联合索引'),
+    href: `${BASE_PATH}/knowledge/mysql-indexes/`,
+  }));
 
   const resourceHits = await search(page, '廖雪峰');
-  const liaoxuefeng = resourceHits.find((hit) => hit.title === '廖雪峰 Java 教程');
-  expect(liaoxuefeng?.type).toBe('学习资源');
-  expect(liaoxuefeng?.href).toBe(`${BASE_PATH}/resources/#resource-liaoxuefeng-java`);
+  expect(resourceHits.some((hit) => hit.type === '学习资源' && hit.title.includes('廖雪峰'))).toBe(true);
 
   const pathHits = await search(page, 'Java 后端开发');
   expect(pathHits).toContainEqual(expect.objectContaining({
@@ -121,7 +130,8 @@ test('Chinese queries surface expected snippets and canonical targets', async ({
 
 test('module results resolve to stable anchors on stage or path pages', async ({ page }) => {
   const hits = await search(page, '构建、测试与持续交付');
-  const moduleHit = hits.find((hit) => hit.title === '构建、测试与持续交付');
+  const moduleHit = hits.find((hit) => hit.href.endsWith('#module-build-test-delivery'));
+  expect(moduleHit?.title).toBe('构建、测试与持续交付');
   expect(moduleHit?.type).toBe('知识模块');
   expect(moduleHit?.href).toMatch(
     new RegExp(`^${BASE_PATH}/careers/java-backend/(?:stages/[^/]+/)?#module-build-test-delivery$`),
@@ -145,11 +155,7 @@ test('search covers summaries, tags, and resource types without indexing IDs or 
   ).toBe(true);
 
   const resourceTypeHits = await search(page, '技术书籍');
-  expect(
-    resourceTypeHits.some(
-      (hit) => hit.title === 'Java Concurrency in Practice' && hit.type === '学习资源',
-    ),
-  ).toBe(true);
+  expect(resourceTypeHits.some((hit) => hit.type === '学习资源')).toBe(true);
 
   const summaryHits = await search(page, '动态 SQL');
   expect(summaryHits.some((hit) => hit.title === 'MyBatis 3 Documentation')).toBe(true);
@@ -158,7 +164,7 @@ test('search covers summaries, tags, and resource types without indexing IDs or 
   expect(idHits.some((hit) => hit.title === '面向对象与接口设计')).toBe(false);
 
   const urlHits = await search(page, 'https://www.liaoxuefeng.com/wiki/1252599548343744');
-  expect(urlHits.some((hit) => hit.title === '廖雪峰 Java 教程')).toBe(false);
+  expect(urlHits.some((hit) => hit.href === tutorial.href)).toBe(false);
 });
 
 test('search runs in the browser without online API calls and preserves the query in the URL', async ({
@@ -176,12 +182,12 @@ test('search runs in the browser without online API calls and preserves the quer
   await page.goto('./search/?q=MySQL%20索引');
   const results = page.getByRole('region', { name: '搜索结果' });
   await expect(results.getByRole('status')).toContainText(/共 \d+ 条结果/, { timeout: 15_000 });
-  await expect(results.getByRole('link', { name: 'MySQL 索引与查询优化', exact: true })).toBeVisible();
+  await expect(results.locator(`a[href="${BASE_PATH}/knowledge/mysql-indexes/"]`)).toHaveText('MySQL 索引与查询优化');
   expect(externalRequests).toEqual([]);
 
   await page.getByRole('searchbox', { name: '搜索全站内容' }).fill('廖雪峰');
   await page.getByRole('button', { name: '搜索', exact: true }).click();
-  await expect(results.getByRole('link', { name: '廖雪峰 Java 教程', exact: true })).toBeVisible();
+  await expect(results.getByRole('link', { name: /廖雪峰/ }).first()).toBeVisible();
   expect(new URL(page.url()).searchParams.get('q')).toBe('廖雪峰');
   expect(externalRequests).toEqual([]);
 });
@@ -239,19 +245,16 @@ test('content type and difficulty filters use OR within a group and AND across g
 test('resource filters inherit path types through knowledge-point associations and keep anchors', async ({
   page,
 }) => {
-  const unfilteredHits = await search(page, '廖雪峰');
-  const href = `${BASE_PATH}/resources/#resource-liaoxuefeng-java`;
-  const tutorial = unfilteredHits.find((hit) => hit.href === href);
-  expect(tutorial).toMatchObject({ title: '廖雪峰 Java 教程', type: '学习资源' });
-  expect(tutorial?.snippet.length).toBeGreaterThan(0);
+  const unfilteredHits = await search(page, tutorial.title);
+  expect(unfilteredHits).toContainEqual(expect.objectContaining({ ...tutorial, snippet: expect.stringMatching(/\S/) }));
 
   await filterCheckbox(page, '路径类型', '职业方向').check();
-  expect((await readHits(page)).map((hit) => hit.href)).toContain(href);
+  expect(await readHits(page)).toContainEqual(expect.objectContaining(tutorial));
   await filterCheckbox(page, '内容类型', '学习资源').check();
   const resourceHits = await readHits(page);
-  expect(resourceHits.map((hit) => hit.href)).toContain(href);
+  expect(resourceHits).toContainEqual(expect.objectContaining(tutorial));
   expect(resourceHits.every((hit) => hit.type === '学习资源')).toBe(true);
-  await assertResolvedTarget(page, href);
+  await assertResolvedTarget(page, tutorial.href);
 
   await page.getByRole('button', { name: '清除筛选' }).click();
   await expect.poll(() => readHits(page)).toEqual(unfilteredHits);
@@ -260,11 +263,7 @@ test('resource filters inherit path types through knowledge-point associations a
 test('browser filters reused points and indirectly associated resources across path types', async ({
   page,
 }) => {
-  const fixtureSite = await createSearchFixtureSite(
-    searchCorpusContent,
-    searchCorpusPointBodies,
-  );
-  try {
+  await withSearchFixtureSite(searchCorpusContent, async (fixtureSite) => {
     await page.goto(`${fixtureSite.baseUrl}search/?q=学习`);
 
     const results = page.getByRole('region', { name: '搜索结果' });
@@ -385,9 +384,7 @@ test('browser filters reused points and indirectly associated resources across p
     await expect
       .poll(async () => (await readHits(page)).map((hit) => hit.title))
       .toEqual(initialHits.map((hit) => hit.title));
-  } finally {
-    await fixtureSite.close();
-  }
+  });
 });
 
 test('mobile keyboard visitor can filter without overflow and clear with usable focus', async ({

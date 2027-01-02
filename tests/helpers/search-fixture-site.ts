@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 
 import { BASE_PATH } from '../../site.config.mjs';
 import type { ValidatedContent } from '../../src/lib/content-integrity.ts';
+import { searchCorpusPointBodies } from '../fixtures/search-corpus-fixture.ts';
 
 const execFileAsync = promisify(execFile);
 const PROJECT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -125,6 +126,19 @@ export async function createSearchFixtureSite(
   return createFixtureSite((workspace) =>
     writeContent(join(workspace, 'src', 'content'), content, pointBodies),
   );
+}
+
+export async function withSearchFixtureSite(
+  content: ValidatedContent,
+  visit: (site: FixtureSite) => Promise<void>,
+  pointBodies = searchCorpusPointBodies,
+): Promise<void> {
+  const site = await createSearchFixtureSite(content, pointBodies);
+  try {
+    await visit(site);
+  } finally {
+    await site.close();
+  }
 }
 
 export async function createFixtureSite(

@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { LearningResourceData } from '../src/content/schemas.ts';
 import { BASE_PATH } from '../site.config.mjs';
-import { searchCorpusContent, searchCorpusPointBodies } from './fixtures/search-corpus-fixture.ts';
-import { createSearchFixtureSite } from './helpers/search-fixture-site.ts';
+import { searchCorpusContent } from './fixtures/search-corpus-fixture.ts';
+import { withSearchFixtureSite } from './helpers/search-fixture-site.ts';
 
 function resourceFilterCheckbox(page: Page, group: string, option: string) {
   return page
@@ -16,6 +16,11 @@ function resourceLibrary(page: Page) {
 
 async function visibleResourceTitles(page: Page): Promise<string[]> {
   return resourceLibrary(page).getByRole('article').getByRole('heading').allTextContents();
+}
+
+async function resourceUrls(region: Locator) {
+  return region.getByRole('heading', { level: 3 }).getByRole('link')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort());
 }
 
 async function expectTitles(page: Page, ...titles: string[]) {
@@ -56,7 +61,7 @@ test('resource library filters by resource type and clear restores every resourc
 
   await resourceFilterCheckbox(page, '资源类型', '技术书籍').check();
   await expectFilteredResources(page, initialTitles.length, '技术书籍');
-  const externalLink = library.getByRole('link', {
+  const externalLink = library.locator('#resource-java-concurrency-in-practice').getByRole('link', {
     name: '打开外部资源：Java Concurrency in Practice', exact: true,
   });
   await expect(externalLink).toHaveAttribute('href', 'https://jcip.net/');
@@ -65,7 +70,7 @@ test('resource library filters by resource type and clear restores every resourc
   await resourceFilterCheckbox(page, '资源类型', '在线教程').check();
   await expectFilteredResources(page, initialTitles.length, /^(技术书籍|在线教程)$/);
   await expect(externalLink).toBeVisible();
-  await expect(library.getByRole('heading', { name: '廖雪峰 Java 教程', exact: true })).toBeVisible();
+  await expect(library.locator('#resource-liaoxuefeng-java')).toBeVisible();
   await clearAndCheckAll(page, initialTitles);
 });
 
@@ -100,9 +105,7 @@ test('directions distinguish individual paths, including shared points and indir
       },
     ],
   };
-  const site = await createSearchFixtureSite(content, searchCorpusPointBodies);
-
-  try {
+  await withSearchFixtureSite(content, async (site) => {
     await page.goto(site.baseUrl + 'resources/#resource-filters');
     const target = resourceLibrary(page).getByRole('article').and(page.locator(':target'));
     await expect(target).toContainText('直接关联路径的资源');
@@ -125,9 +128,7 @@ test('directions distinguish individual paths, including shared points and indir
     await page.getByRole('button', { name: '清除筛选' }).click();
     await resourceFilterCheckbox(page, '关联方向', '移动端开发').check();
     await expectTitles(page, '移动应用开发指南');
-  } finally {
-    await site.close();
-  }
+  });
 });
 
 test('fixed resources cover type, language and tag unions, intersections and empty results', async ({ page }) => {
@@ -147,10 +148,7 @@ test('fixed resources cover type, language and tag unions, intersections and emp
     { id: 'resource:topic', title: '专题教程', type: '在线教程', language: '中文', tags: ['Java'],
       targets: ['path:topic-track'], url: 'https://example.com/topic', summary: '其他学习路径' },
   ];
-  const site = await createSearchFixtureSite(
-    { ...searchCorpusContent, resources: samples }, searchCorpusPointBodies,
-  );
-  try {
+  await withSearchFixtureSite({ ...searchCorpusContent, resources: samples }, async (site) => {
     await page.goto(site.baseUrl + 'resources/');
     const initial = await visibleResourceTitles(page);
     await expectTitles(page, ...samples.map((sample) => sample.title));
@@ -177,22 +175,23 @@ test('fixed resources cover type, language and tag unions, intersections and emp
     await expect(page.getByRole('status')).toContainText('没有找到匹配的学习资源');
     await expect(resourceLibrary(page).getByRole('article')).toHaveCount(0);
     await clearAndCheckAll(page, initial);
-  } finally {
-    await site.close();
-  }
+  });
 });
 
 test('language and tag choices narrow a path and type while retaining the resource anchor', async ({ page }) => {
+  await page.goto('./careers/java-backend/');
+  const backendUrls = await resourceUrls(page.getByRole('region', { name: /^学习路径(直接关联资源|汇总学习资源)$/ }));
   await page.goto('./resources/#resource-liaoxuefeng-java');
   const initial = await visibleResourceTitles(page);
   const tutorial = '廖雪峰 Java 教程';
   await resourceFilterCheckbox(page, '关联方向', 'Java 后端开发').check();
+  expect(await resourceUrls(resourceLibrary(page))).toEqual(backendUrls);
   await resourceFilterCheckbox(page, '资源类型', '在线教程').check();
   await resourceFilterCheckbox(page, '语言', '中文').check();
   await expectFilteredResources(page, initial.length, '在线教程', '中文');
   await resourceFilterCheckbox(page, '标签', '#Java').check();
   await expectFilteredResources(page, initial.length, '在线教程', '中文', '#Java');
-  await expect(resourceLibrary(page).getByRole('link', { name: tutorial, exact: true })).toHaveAttribute(
+  await expect(page.locator(':target').getByRole('link', { name: tutorial, exact: true })).toHaveAttribute(
     'href', 'https://www.liaoxuefeng.com/wiki/1252599548343744',
   );
   expect(new URL(page.url()).pathname).toBe(BASE_PATH + '/resources/');
@@ -211,8 +210,8 @@ test('mobile keyboard users can select, clear and return to the first filter', a
   await expect(first).toBeFocused();
   await page.keyboard.press('Space');
   await expect(first).toBeChecked();
-  await expect(resourceLibrary(page).getByRole('heading', { name: 'The Java Tutorials', exact: true })).toBeVisible();
-  await expect(resourceLibrary(page).getByRole('heading', { name: '廖雪峰 Java 教程', exact: true })).toHaveCount(0);
+  await expect(resourceLibrary(page).locator('#resource-oracle-java-tutorial')).toBeVisible();
+  await expect(resourceLibrary(page).locator('#resource-liaoxuefeng-java')).toBeHidden();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: '清除筛选' })).toBeFocused();
   await page.keyboard.press('Enter');

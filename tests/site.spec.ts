@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { BASE_PATH } from '../site.config.mjs';
-import { searchCorpusContent, searchCorpusPointBodies } from './fixtures/search-corpus-fixture.ts';
-import { createSearchFixtureSite } from './helpers/search-fixture-site.ts';
+import { searchCorpusContent } from './fixtures/search-corpus-fixture.ts';
+import { withSearchFixtureSite } from './helpers/search-fixture-site.ts';
 
 async function resourceLinks(region: Locator) {
   return region.getByRole('article').evaluateAll((cards) => cards.map((card) => {
@@ -26,7 +26,7 @@ test('homepage presents published learning paths and recommended resources from 
 
   await expect(primaryNavigation.getByRole('link', { name: '职业方向' })).toBeVisible();
 
-  await expect(main.getByRole('link', { name: '查看 Java 后端开发学习路径' })).toHaveAttribute(
+  await expect(main.getByRole('link', { name: '查看 Java 后端开发学习路径', exact: true })).toHaveAttribute(
     'href',
     `${BASE_PATH}/careers/java-backend/`,
   );
@@ -64,11 +64,11 @@ test('visitor completes the core learning journey from the homepage using intern
 }) => {
   await page.goto('./');
 
-  await page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径' }).click();
+  await page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径', exact: true }).click();
   expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/java-backend/`);
   await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
 
-  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象' }).click();
+  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象', exact: true }).click();
   expect(new URL(page.url()).pathname).toBe(
     `${BASE_PATH}/careers/java-backend/stages/foundations/`,
   );
@@ -118,14 +118,14 @@ test('visitor browses the career overview to a Java backend stage detail', async
 
   const primaryNavigation = page.getByRole('navigation', { name: '主导航' });
   await expect(
-    page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径' }),
+    page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径', exact: true }),
   ).toBeVisible();
 
   await primaryNavigation.getByRole('link', { name: '职业方向' }).click();
   expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/`);
   await expect(page.getByRole('heading', { level: 1, name: '职业方向' })).toBeVisible();
 
-  await page.getByRole('link', { name: '查看 Java 后端开发学习路径' }).click();
+  await page.getByRole('link', { name: '查看 Java 后端开发学习路径', exact: true }).click();
   expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/java-backend/`);
   await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
   const stageCount = await page.getByRole('link', { name: /^查看阶段：/ }).count();
@@ -141,7 +141,7 @@ test('visitor browses the career overview to a Java backend stage detail', async
   expect(foundationModules).toContain('Java 语法与核心类库');
 
   await page
-    .getByRole('link', { name: '查看阶段：Java 基础与面向对象' })
+    .getByRole('link', { name: '查看阶段：Java 基础与面向对象', exact: true })
     .click();
   expect(new URL(page.url()).pathname).toBe(
     `${BASE_PATH}/careers/java-backend/stages/foundations/`,
@@ -163,8 +163,7 @@ test('only categories with published paths appear in navigation, homepage and ro
       },
     ],
   };
-  const site = await createSearchFixtureSite(content, searchCorpusPointBodies);
-  try {
+  await withSearchFixtureSite(content, async (site) => {
     await page.goto(site.baseUrl);
     const navigation = page.getByRole('navigation', { name: '主导航' });
     const main = page.getByRole('main');
@@ -180,9 +179,7 @@ test('only categories with published paths appear in navigation, homepage and ro
     );
     const response = await page.goto(site.baseUrl + 'fundamentals/');
     expect(response?.status()).toBe(404);
-  } finally {
-    await site.close();
-  }
+  });
 });
 
 test('keyboard visitor can skip navigation and move focus to main content', async ({ page }) => {
@@ -384,7 +381,7 @@ test('visitor opens a knowledge point from a stage and returns through path brea
     page.getByRole('link', { name: 'Java 语言基础', exact: true }),
   ).toBeVisible();
 
-  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象' }).click();
+  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象', exact: true }).click();
   expect(new URL(page.url()).pathname).toBe(
     `${BASE_PATH}/careers/java-backend/stages/foundations/`,
   );
@@ -521,9 +518,9 @@ test('visitor reaches a real learning resource from a knowledge point', async ({
 
   const resources = page.getByRole('region', { name: '学习资源', exact: true });
   await expect(resources.getByRole('heading', { level: 2, name: '学习资源' })).toBeVisible();
-  const mysqlIndexesResource = resources
-    .getByRole('article')
-    .filter({ hasText: 'MySQL 8.0 Reference Manual :: Indexes' });
+  const mysqlIndexesResource = resources.getByRole('article').filter({
+    has: page.getByRole('heading', { name: 'MySQL 8.0 Reference Manual :: Indexes', exact: true }),
+  });
   await expect(mysqlIndexesResource).toBeVisible();
   await expect(mysqlIndexesResource).toContainText('官方文档');
   await expect(
@@ -551,7 +548,7 @@ test('path and stage pages show direct and aggregated learning resources across 
   });
   await expect(aggregatedPathResources).toContainText('MySQL 8.0 Reference Manual :: Indexes');
 
-  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象' }).click();
+  await page.getByRole('link', { name: '查看阶段：Java 基础与面向对象', exact: true }).click();
 
   const directStageResources = page.getByRole('region', {
     name: '阶段直接关联资源',
