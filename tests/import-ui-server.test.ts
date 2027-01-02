@@ -6,6 +6,7 @@ import test, { type TestContext } from 'node:test';
 import { duringWrites } from '../scripts/import-document/core/transaction.ts';
 import { IMPORT_LIMITS } from '../scripts/import-document/limits.ts';
 import { startImportServer } from '../scripts/import-document/ui/server.ts';
+import { confirmAll, selection } from './helpers/import-fixtures.ts';
 
 async function example(t: TestContext) {
   const workspace = await mkdtemp(join(tmpdir(), 'roadmap-import-ui-'));
@@ -40,7 +41,7 @@ test('loopback review keeps attachments private until re-preview and applies onl
   assert.equal(limits.headers.get('cache-control'), 'no-store');
 
   const path = '目录/notes.md';
-  const image = await readFile(new URL('../docs/local-ui-proof/fixtures/selection/diagram.png', import.meta.url));
+  const image = await readFile(join(selection, 'diagram.png'));
   const files = { [path]: '# 计划\n\n**示意图**\n\n![图](img/图.png)', '目录/img/图.png': image };
   const first = await (await preview(files)).json();
   assert.equal(first.entries.length, 1);
@@ -92,6 +93,26 @@ test('loopback review preserves core limit diagnostics, allowing the oversized f
   assert.deepEqual(await readdir(join(workspace, 'src/content/points')), ['good.md']);
 });
 
+test('loopback review renders the same footnote text and numbering as the Astro site', async (t) => {
+  const { preview } = await example(t);
+  const response = await preview({ 'notes.md': '注释[^1]\n\n[^1]: 补充材料' });
+  const { entries: [entry] } = await response.json();
+  assert.equal(entry.state, 'confirmable');
+  assert.match(entry.html, /<sup>.*1.*<\/sup>/);
+  assert.match(entry.html, /<section[^>]*>[\s\S]*补充材料/);
+});
+
+test('an invalid image URL is a per-document diagnostic and the rest of the batch can be reviewed', async (t) => {
+  const { preview } = await example(t);
+  const response = await preview({ 'broken.md': '![图](https://example.org/100%.png)', 'good.txt': '可导入。' });
+  assert.equal(response.status, 200);
+  const { entries: [broken, good] } = await response.json();
+  assert.equal(broken.state, 'blocked');
+  assert.equal(broken.plan.diagnostics[0].code, 'REFERENCE_UNSUPPORTED');
+  assert.equal(broken.plan.diagnostics[0].line, 1);
+  assert.equal(good.state, 'confirmable');
+});
+
 test('loopback review accepts only same-origin actions and scoped uploads and renders inert previews', async (t) => {
   const { workspace, url, preview } = await example(t);
   assert.equal((await fetch(url + 'api/preview', { method: 'POST' })).status, 403);
@@ -109,10 +130,29 @@ test('loopback review accepts only same-origin actions and scoped uploads and re
   ].join('\n\n');
   const batch = await (await preview({ 'raw.md': markdown })).json();
   assert.equal(batch.entries[0].state, 'blocked');
-  assert.match(batch.entries[0].html, /换行前<br>换行后 &amp; 1 &lt; 2/);
+  assert.match(batch.entries[0].html, /换行前<br>\s*换行后 &amp; 1 &lt; 2/);
   assert.match(batch.entries[0].html, /外部链接/);
   assert.doesNotMatch(batch.entries[0].html, /<img|<script|<a href/i);
   assert.deepEqual(await readdir(workspace), []);
+});
+
+test('a changed baseline is rejected before writes and reports the need for a fresh preview', async (t) => {
+  const { workspace, preview, apply } = await example(t);
+  const original = await (await preview({ 'first.md': '已有正文。' })).json();
+  const result = await apply(original.integrity, confirmAll(original.entries));
+  assert.equal(result.status, 200);
+  const update = await (await preview({ 'first.md': '更新正文。' }, {
+    'first.md': { id: 'point:first', slug: 'first', overwrite: true },
+  })).json();
+  const target = join(workspace, update.entries[0].plan.target);
+  const changed = (await readFile(target, 'utf8')) + '\n独立修改。\n';
+  await writeFile(target, changed);
+  const rejected = await apply(update.integrity, confirmAll(update.entries));
+  assert.equal(rejected.status, 400);
+  const failure = await rejected.json();
+  assert.match(failure.error, /已改变.*重新预览/);
+  assert.equal(failure.recovery, '本次写入尚未开始。');
+  assert.equal(await readFile(target, 'utf8'), changed);
 });
 
 for (const incomplete of [false, true]) {
@@ -123,8 +163,7 @@ for (const incomplete of [false, true]) {
       throw new Error('模拟写入失败');
     }, () => example(t));
     const batch = await (await preview({ 'first.md': '第一项。', 'second.md': '第二项。' })).json();
-    const decisions = batch.entries.map(({ index, plan }: { index: number; plan: { integrity: string } }) =>
-      ({ index, state: 'confirmed', integrity: plan.integrity }));
+    const decisions = confirmAll(batch.entries);
     const result = await apply(batch.integrity, decisions);
     assert.equal(result.status, 400);
     const failure = await result.json();
@@ -133,7 +172,7 @@ for (const incomplete of [false, true]) {
       assert.equal(failure.recovery.includes(workspace), false);
       assert.equal(await readFile(join(workspace, 'src/content/points/first.md'), 'utf8'), '保留并发变更。');
     } else {
-      assert.match(failure.recovery, /已回滚/);
+      assert.equal(failure.recovery, '本次写入已回滚。请重新预览。');
       assert.deepEqual(await readdir(workspace), []);
     }
     assert.equal((await apply(batch.integrity, decisions)).status, 409);

@@ -101,7 +101,7 @@ export async function prepareAttachments(file: string, conversion: Conversion, a
       const attachment: PlannedAttachment = { ...metadata.data, approved };
       if (approved) attachment.base64 = bytes.toString('base64');
       else diagnostics.push({ severity: 'warning', code: 'ATTACHMENT_PRIVATE', source, line,
-        message: `${filename} 仅留在本机，正文保留说明文字。` });
+        message: `${filename} 未在本计划中批准公开，正文保留说明文字。` });
       attachments.set(id, attachment);
     }
     const suffix = url.match(/#[\p{L}\p{N}_.=-]+$/u)?.[0] ?? '';

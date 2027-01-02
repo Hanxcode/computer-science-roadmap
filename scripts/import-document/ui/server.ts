@@ -1,22 +1,17 @@
 import { once } from 'node:events';
 import { readFile, realpath } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { applyImportBatch, type ImportBatch } from '../core/batch.ts';
-import { IMPORT_LIMITS, ImportLimitError } from '../limits.ts';
-import { previewSelection } from './preview.ts';
+import { RolledBackError } from '../core/transaction.ts';
+import { IMPORT_LIMITS, ImportLimitError, MAX_UPLOAD_BYTES } from '../limits.ts';
+import { previewSelection, relativeMessage } from './preview.ts';
 
 const assets = new Map([
   ['/', { file: 'index.html', type: 'text/html' }],
   ['/app.js', { file: 'app.js', type: 'text/javascript' }],
   ['/styles.css', { file: 'styles.css', type: 'text/css' }],
 ]);
-
-// Allow a full batch, its companion files, and multipart headers. The core
-// diagnoses individual oversized files so the rest can still be confirmed.
-const uploadBudget = IMPORT_LIMITS.maxAttachmentTotalBytes +
-  IMPORT_LIMITS.maxFileBytes * (IMPORT_LIMITS.maxBatchFiles + 1);
 
 async function body(request: IncomingMessage, budget: number) {
   const chunks: Buffer[] = [];
@@ -42,17 +37,19 @@ function failure(error: unknown, workspace: string, applying: boolean) {
   if (error instanceof AggregateError) {
     return {
       error: '应用批次失败。',
-      recovery: '回滚未完成。' + error.message.replace(workspace + sep, ''),
+      recovery: '回滚未完成。' + relativeMessage(error.message, workspace),
     };
   }
-  const message = error instanceof Error && !(error instanceof SyntaxError) &&
-    !(error instanceof TypeError) && !('path' in error)
-    ? error.message.replaceAll(workspace + sep, '')
+  const cause = error instanceof RolledBackError ? error.cause : error;
+  const message = cause instanceof Error && !(cause instanceof SyntaxError) &&
+    !(cause instanceof TypeError) && !('path' in cause)
+    ? relativeMessage(cause.message, workspace)
     : applying ? '工作区读写失败，请检查目录权限和可用空间。' : '请检查文件及请求格式后重试。';
+  const recovery = error instanceof RolledBackError ? '本次写入已回滚。' : '本次写入尚未开始。';
   return {
     error: message,
-    code: error instanceof ImportLimitError ? error.code : undefined,
-    recovery: applying ? '本次写入已回滚或尚未开始，工作区未留下本次导入的更改。请重新预览。' : undefined,
+    code: cause instanceof ImportLimitError ? cause.code : undefined,
+    recovery: applying ? recovery + (message.includes('重新预览') ? '' : '请重新预览。') : undefined,
   };
 }
 
@@ -71,7 +68,7 @@ export async function startImportServer(workspace = process.cwd()) {
       return json(response, 403, { error: '请从当前本地导入界面发起请求。' });
     }
     if (method === 'GET' && url === '/api/limits') {
-      return json(response, 200, { ...IMPORT_LIMITS, maxUploadBytes: uploadBudget });
+      return json(response, 200, { ...IMPORT_LIMITS, maxUploadBytes: MAX_UPLOAD_BYTES });
     }
     const asset = method === 'GET' && url && assets.get(url);
     if (asset) {
@@ -95,7 +92,7 @@ export async function startImportServer(workspace = process.cwd()) {
       if (url === '/api/preview') {
         current = undefined;
         if (!/^multipart\/form-data;/i.test(type)) throw new Error('请选择要预览的文件。');
-        const upload = new Response(await body(request, uploadBudget), { headers: { 'content-type': type } });
+        const upload = new Response(await body(request, MAX_UPLOAD_BYTES), { headers: { 'content-type': type } });
         const { batch, review } = await previewSelection(await upload.formData(), root);
         current = batch;
         return json(response, 200, review);
@@ -109,7 +106,7 @@ export async function startImportServer(workspace = process.cwd()) {
       current = undefined;
       applying = true;
       const result = await applyImportBatch(batch, input.decisions, { workspace: root });
-      if (result.warnings) result.warnings = result.warnings.map((warning) => warning.replace(root + sep, ''));
+      if (result.warnings) result.warnings = result.warnings.map((warning) => relativeMessage(warning, root));
       json(response, 200, result);
     } catch (error) {
       json(response, 400, failure(error, root, applying));

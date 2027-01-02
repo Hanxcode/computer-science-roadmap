@@ -15,6 +15,7 @@ import {
 } from './limits.ts';
 import { digest, freeze, seal, type Diagnostic, type ImportPlan } from './plan.ts';
 import { previewImport, type PreviewOptions } from './preview.ts';
+import type { FileChange } from './transaction.ts';
 import { readWorkspace, workspaceId } from './workspace.ts';
 
 export type BatchEntryOptions = Omit<PreviewOptions, 'workspace'>;
@@ -106,7 +107,19 @@ function withBatchDiagnostic(
   });
 }
 
-async function warnOnCombinedAttachments(
+function attachmentConflicts(changes: (FileChange & { entry: BatchEntry })[]) {
+  const conflicts = new Map<string, string>();
+  for (const [path, targets] of Map.groupBy(changes, ({ path }) => path)) {
+    const [first, ...others] = targets;
+    if (others.every((other) => other.digest === first.digest &&
+        Buffer.compare(other.content, first.content) === 0)) continue;
+    const sources = targets.map(({ entry }) => `第 ${entry.index + 1} 项 ${entry.source}`).join('、');
+    conflicts.set(path, `批次内${sources} 的附件目标 ${path} 内容冲突。`);
+  }
+  return conflicts;
+}
+
+async function reviewBatchAttachments(
   workspace: string,
   entries: BatchEntry[],
 ): Promise<BatchEntry[]> {
@@ -115,25 +128,40 @@ async function warnOnCombinedAttachments(
   if (candidates.length < 2) return entries;
 
   const snapshot = await readWorkspace(workspace);
+  const changes = candidates.flatMap((entry) => planFileChanges(entry.plan, snapshot)
+    .filter(({ path }) => path !== entry.plan.target)
+    .map((change) => ({ ...change, entry })));
+  const conflicts = attachmentConflicts(changes);
+  const reviewed = [...entries];
   const writes: CountedWrite[] = [];
   const contributors = new Set<BatchEntry>();
-  for (const entry of candidates) {
-    const changes = planFileChanges(entry.plan, snapshot).filter(({ path }) => isAttachmentPath(path));
-    const pending = writesFromChanges(changes);
+  for (const [entry, targets] of Map.groupBy(changes, ({ entry }) => entry)) {
+    const paths = targets.map(({ path }) => path).filter((path) => conflicts.has(path));
+    if (paths.length) {
+      const plan = withBatchDiagnostic(entry.plan, {
+        severity: 'error',
+        code: 'BATCH_CONFLICT',
+        source: entry.source,
+        message: paths.map((path) => conflicts.get(path)).join('') + '请撤销其中一项公开或统一附件文件名后重新预览。',
+      }, paths);
+      reviewed[entry.index] = { ...entry, state: 'blocked', plan };
+      continue;
+    }
+    const pending = writesFromChanges(targets.filter(({ path }) => isAttachmentPath(path)));
     if (!pending.length) continue;
     contributors.add(entry);
     writes.push(...pending);
   }
-  if (contributors.size < 2) return entries;
+  if (contributors.size < 2) return reviewed;
 
   const usage = await scanAttachmentUsage(workspace);
   const projected = attachmentTotalAfter(usage, writes);
-  if (projected <= IMPORT_LIMITS.maxAttachmentTotalBytes) return entries;
+  if (projected <= IMPORT_LIMITS.maxAttachmentTotalBytes) return reviewed;
 
   const sources = [...contributors].map(({ source }) => source).join('、');
   const message = `若全部确认（${sources}），${attachmentTotalMessage(usage.total, projected)}` +
-    '请跳过部分文件，或调整附件与原件选项后重新预览。';
-  return entries.map((entry) => {
+    '请跳过部分文件，或调整公开选项后重新预览。';
+  return reviewed.map((entry) => {
     if (!contributors.has(entry)) return entry;
     const plan = withBatchDiagnostic(entry.plan, {
       severity: 'warning',
@@ -182,7 +210,7 @@ export async function previewImportBatch(
       plan: resolved,
     };
   });
-  const entries = await warnOnCombinedAttachments(options.workspace ?? process.cwd(), resolvedEntries);
+  const entries = await reviewBatchAttachments(options.workspace ?? process.cwd(), resolvedEntries);
   const body: BatchData = {
     kind: 'import-batch',
     version: 1,

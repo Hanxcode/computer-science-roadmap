@@ -172,6 +172,35 @@ test('show limits and allow an explicit overwrite after skipping an oversized fi
   }
 });
 
+test('distinguish a private reference from an attachment approved in another plan', async ({ page }, testInfo) => {
+  const workspace = testInfo.outputPath('workspace');
+  await mkdir(workspace);
+  const shared = testInfo.outputPath('shared.md');
+  await writeFile(shared, '# 另一份笔记\n\n![图](diagram.png)');
+  const server = await startImportServer(workspace);
+  try {
+    await page.goto(server.url);
+    await page.locator('#files').setInputFiles([
+      shared, join(selection, 'markdown-demo.md'), join(selection, 'diagram.png'),
+    ]);
+    await selectPlan(page, 'markdown-demo.md');
+    await page.locator('#attachments input').check();
+    await refreshPreview(page);
+    await page.locator('#confirm').click();
+    await selectPlan(page, 'shared.md');
+    await expect(page.locator('#attachments input')).not.toBeChecked();
+    await expect(page.locator('#attachments')).toContainText('markdown-demo.md');
+    await expect(page.locator('#diagnostics')).not.toContainText('仅留在本机');
+    await page.locator('#confirm').click();
+    await page.locator('#apply').click();
+    await expect(page.locator('#result')).toContainText('导入完成');
+    expect(await glob('public/attachments/*', { cwd: workspace })).toHaveLength(1);
+    expect(await readFile(join(workspace, 'src/content/points/shared.md'), 'utf8')).not.toContain('/attachments/');
+  } finally {
+    await server.close();
+  }
+});
+
 test('report a mid-batch rollback and require a new preview before retrying', async ({ page }, testInfo) => {
   const workspace = testInfo.outputPath('workspace');
   await mkdir(workspace);

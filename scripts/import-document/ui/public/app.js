@@ -102,8 +102,9 @@ function showDiagnostics(plan) {
     const item = document.createElement('div');
     const severity = diagnostic.severity === 'error' ? '阻断' : '警告';
     item.dataset.state = diagnostic.severity;
+    const label = diagnostic.source === plan.target ? diagnosticLabels[diagnostic.code] : undefined;
     item.append(element('strong', severity + ' · ' + diagnosticLocation(diagnostic)),
-      element('p', diagnosticLabels[diagnostic.code] ?? diagnostic.message));
+      element('p', label ?? diagnostic.message));
     list.append(item);
   }
 }
@@ -122,7 +123,7 @@ function showAttachments(plan, settings) {
     const name = element('span', '公开 ' + asset.filename);
     const description = document.createElement('small');
     function updateVisibility() {
-      const visibility = checkbox.checked ? '已批准公开' : '仅本机';
+      const visibility = checkbox.checked ? '本计划已批准公开' : '本计划未批准公开';
       const status = checkbox.checked === asset.approved ? visibility : '待重新预览';
       description.textContent = status + ' · ' + asset.size.toLocaleString() + ' 字节';
     }
@@ -130,6 +131,13 @@ function showAttachments(plan, settings) {
     updateVisibility();
     name.append(description);
     if (asset.approved) name.append(element('small', asset.path));
+    const shared = batch.entries.filter((entry) => entry.index !== selected &&
+      entry.state === 'confirmable' && decisions.get(entry.index) !== 'skipped' &&
+      entry.plan.attachments.some((other) => other.id === asset.id && other.approved));
+    if (shared.length) {
+      const sources = shared.map((entry) => entry.path).join('、');
+      name.append(element('small', '同一附件在 ' + sources + ' 中获批。导入相应计划将公开此附件。'));
+    }
     label.append(checkbox, name);
     list.append(label);
   }
@@ -157,8 +165,8 @@ function showPlan(index) {
   byId('point-id').value = settings.id ?? plan.draft.id;
   byId('slug').value = settings.slug ?? plan.draft.slug;
   byId('overwrite').checked = settings.overwrite ?? plan.overwrite;
-  byId('target-settings').open = plan.overwrite || modified.has(path) ||
-    (plan.status === 'blocked' && plan.fidelity !== 'unsupported');
+  byId('target-settings').open = plan.overwrite || modified.has(path) || plan.conflicts.includes(plan.target) ||
+    plan.diagnostics.some(({ code }) => ['ID_INVALID', 'SLUG_INVALID', 'SCHEMA_INVALID', 'OVERWRITE_INVALID'].includes(code));
   showAttachments(plan, settings);
   showDiagnostics(plan);
   updateActions();

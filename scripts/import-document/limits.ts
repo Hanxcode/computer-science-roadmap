@@ -5,6 +5,10 @@ export const IMPORT_LIMITS = Object.freeze({
   maxDocxExpandedBytes: 4 * 1024 * 1024,
 });
 
+// Reserve one file's worth of space for multipart headers on a full UI upload.
+export const MAX_UPLOAD_BYTES = IMPORT_LIMITS.maxAttachmentTotalBytes +
+  IMPORT_LIMITS.maxFileBytes * (IMPORT_LIMITS.maxBatchFiles + 1);
+
 export type ImportLimitCode =
   | 'SOURCE_TOO_LARGE'
   | 'ATTACHMENT_TOO_LARGE'

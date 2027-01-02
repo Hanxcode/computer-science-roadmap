@@ -141,8 +141,11 @@ export async function readMarkdown(bytes: Uint8Array, file: string): Promise<Con
         node.type !== 'link' && node.type !== 'linkReference') return;
     if (node.type === 'definition' && used.has(node.identifier) && definitions.get(node.identifier) === node) return;
     const reference = 'url' in node ? node.url : definitions.get(node.identifier)?.url;
-    if (!reference || !isLocal(reference)) return;
+    if (!reference) return;
     try {
+      // Astro decodes image URLs during the site build, including remote images.
+      if (node.type === 'image' || node.type === 'imageReference') decodeURI(reference);
+      if (!isLocal(reference)) return;
       relativeFile(reference);
     } catch {
       diagnostics.push({

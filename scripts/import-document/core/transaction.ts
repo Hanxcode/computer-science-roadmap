@@ -8,6 +8,8 @@ export interface FileChange extends Baseline {
   content: Uint8Array;
 }
 
+export class RolledBackError extends Error {}
+
 type TransactionOperation = Baseline & (
   | { kind: 'write'; content: Uint8Array }
   | { kind: 'delete' }
@@ -122,6 +124,7 @@ async function runTransaction(
       throw new AggregateError([error, ...errors], `操作回滚失败，请检查备份目录 ${staging}。`);
     }
     await rm(staging, { recursive: true, force: true });
+    if (undo.length && error instanceof Error) throw new RolledBackError(error.message, { cause: error });
     throw error;
   }
   await rm(staging, { recursive: true, force: true, maxRetries: 2 }).catch(() => {

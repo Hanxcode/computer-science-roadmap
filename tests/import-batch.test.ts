@@ -9,7 +9,7 @@ import { duringWrites } from '../scripts/import-document/core/transaction.ts';
 import { attachmentEntry, readWorkspace } from '../scripts/import-document/core/workspace.ts';
 import { BASE_PATH } from '../site.config.mjs';
 import { validateContent } from '../src/lib/content-integrity.ts';
-import { seedConflictWorkspace, selection } from './helpers/import-fixtures.ts';
+import { confirmAll, seedConflictWorkspace, selection } from './helpers/import-fixtures.ts';
 
 async function example(t: TestContext) {
   const directory = await mkdtemp(join(tmpdir(), 'roadmap-batch-'));
@@ -78,6 +78,41 @@ test('batch preview blocks every file that collides with another plan before con
   }
   assert.notEqual(batch.entries[0].plan.target, undefined);
   assert.deepEqual(await readdir(workspace), []);
+});
+
+test('batch preview blocks conflicting attachment metadata until one approval is withdrawn', async (t) => {
+  const { directory, workspace } = await example(t);
+  const image = await readFile(join(selection, 'diagram.png'));
+  const first = join(directory, 'first.md');
+  const second = join(directory, 'second.md');
+  await writeFile(join(directory, 'first.png'), image);
+  await writeFile(join(directory, 'second.png'), image);
+  await writeFile(first, '# 甲\n\n![图](first.png)');
+  await writeFile(second, '# 乙\n\n![图](second.png)');
+  const draft = await previewImportBatch([first, second], { workspace });
+  const attachment = draft.entries[0].plan.attachments[0];
+  const metadataPath = attachmentEntry(attachment).source;
+  const options = { publishAttachments: [attachment.id] };
+  const batch = await previewImportBatch([
+    { file: first, options }, { file: second, options }, join(selection, 'text-demo.txt'),
+  ], { workspace });
+
+  assert.deepEqual(batch.entries.map(({ state }) => state), ['blocked', 'blocked', 'confirmable']);
+  for (const { plan } of batch.entries.slice(0, 2)) {
+    assert.deepEqual(plan.conflicts, [metadataPath]);
+    const diagnostic = plan.diagnostics.find(({ code }) => code === 'BATCH_CONFLICT');
+    assert.equal(diagnostic?.severity, 'error');
+    assert.match(diagnostic.message, /first\.md.*second\.md/);
+    assert.ok(diagnostic.message.includes(metadataPath));
+  }
+  await assert.rejects(applyImportBatch(batch, confirmAll(batch.entries), { workspace }), /阻断/);
+  assert.deepEqual(await readdir(workspace), []);
+
+  const resolved = await previewImportBatch([{ file: first, options }, second], { workspace });
+  assert.deepEqual(resolved.entries.map(({ state }) => state), ['confirmable', 'confirmable']);
+  await applyImportBatch(resolved, confirmAll(resolved.entries), { workspace });
+  assert.equal(JSON.parse(await readFile(join(workspace, metadataPath), 'utf8')).filename, 'first.png');
+  assert.deepEqual(await readFile(join(workspace, attachment.path)), image);
 });
 
 test('a blocked file does not poison a colliding valid file that can be confirmed after skipping', async (t) => {
@@ -390,11 +425,7 @@ test('batch preview applies an explicit overwrite through per-entry options with
   assert.deepEqual(batch.entries[0].plan.diagnostics, []);
   assert.equal(await readFile(join(workspace, seededFile), 'utf8'), seededContent);
 
-  const result = await applyImportBatch(batch, batch.entries.map((entry) => ({
-    index: entry.index,
-    state: 'confirmed' as const,
-    integrity: entry.plan.integrity,
-  })), { workspace });
+  const result = await applyImportBatch(batch, confirmAll(batch.entries), { workspace });
   assert.deepEqual([...result.written].sort(), [
     seededFile,
     'src/content/points/text-demo.md',
