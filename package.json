@@ -7,6 +7,8 @@
     "build": "astro build && node scripts/build-search-index.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "agent": "node scripts/agent-handoff.ts",
+    "test:agent": "node --test tests/agent-handoff.test.ts",
     "test:content": "node --test tests/content-integrity.test.ts",
     "import": "node scripts/import-document/cli.ts",
     "import:ui": "node scripts/import-document/ui/server.ts",
@@ -21,7 +23,7 @@
     "proof:local-ui": "npm ci --prefix docs/local-ui-proof/prototype --no-audit --no-fund && node docs/local-ui-proof/prototype/verify.mjs",
     "proof:local-ui:fixtures": "node docs/local-ui-proof/prototype/generate-fixtures.mjs",
     "proof:import-limits": "node scripts/measure-import-limits.ts",
-    "verify": "npm run test:content && npm run test:import && npm run check && npm run build && npm run test:links && npm run test:e2e"
+    "verify": "npm run test:agent && npm run test:content && npm run test:import && npm run check && npm run build && npm run test:links && npm run test:e2e"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
