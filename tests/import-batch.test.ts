@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { applyImportBatch, previewImportBatch } from '../scripts/import-document/core/batch.ts';
 import { digest } from '../scripts/import-document/core/plan.ts';
 import { duringWrites } from '../scripts/import-document/core/transaction.ts';
-import { readWorkspace } from '../scripts/import-document/core/workspace.ts';
+import { attachmentEntry, readWorkspace } from '../scripts/import-document/core/workspace.ts';
+import { BASE_PATH } from '../site.config.mjs';
 import { validateContent } from '../src/lib/content-integrity.ts';
+import { seedConflictWorkspace, selection } from './helpers/import-fixtures.ts';
 
 async function example(t: TestContext) {
   const directory = await mkdtemp(join(tmpdir(), 'roadmap-batch-'));
@@ -274,4 +276,131 @@ test('batch apply rejects tampered plans, tampered batch envelopes and the wrong
   assert.deepEqual(await readdir(otherWorkspace), []);
   assert.equal(await readFile(first, 'utf8'), '# 事务\n\n第一份。');
   assert.equal(await readFile(second, 'utf8'), '索引\n\n第二份。');
+});
+
+test('batch preview accepts per-entry options and applies approved attachments and resolved conflicts atomically', async (t) => {
+  const { workspace } = await example(t);
+  const { seededFile, seededContent } = await seedConflictWorkspace(workspace);
+  const files = [
+    'markdown-demo.md', 'text-demo.txt', 'pdf-demo.pdf',
+    'docx-demo.docx', 'conflict-demo.md', 'blocked-docx.docx',
+  ].map((name) => join(selection, name));
+  const before = (await readdir(workspace, { recursive: true })).sort();
+  const draft = await previewImportBatch(files, { workspace });
+  assert.equal(draft.status, 'blocked');
+  assert.equal(draft.entries[0].plan.status, 'warning');
+  assert.equal(draft.entries[0].plan.attachments[0].approved, false);
+  const attachmentId = draft.entries[0].plan.attachments[0].id;
+
+  const batch = await previewImportBatch([
+    { file: files[0], options: { publishAttachments: [attachmentId] } },
+    files[1],
+    files[2],
+    files[3],
+    { file: files[4], options: { id: 'point:conflict-resolved', slug: 'conflict-resolved' } },
+    files[5],
+  ], { workspace });
+
+  assert.notEqual(batch.integrity, draft.integrity);
+  assert.deepEqual(batch.entries.map(({ state, plan }) => ({
+    state, status: plan.status, fidelity: plan.fidelity,
+  })), [
+    { state: 'confirmable', status: 'ready', fidelity: 'preserved' },
+    { state: 'confirmable', status: 'ready', fidelity: 'preserved' },
+    { state: 'confirmable', status: 'warning', fidelity: 'degraded' },
+    { state: 'confirmable', status: 'warning', fidelity: 'degraded' },
+    { state: 'confirmable', status: 'ready', fidelity: 'preserved' },
+    { state: 'blocked', status: 'blocked', fidelity: 'unsupported' },
+  ]);
+  const markdown = batch.entries[0].plan;
+  assert.equal(markdown.attachments[0].approved, true);
+  assert.ok(markdown.attachments[0].base64);
+  assert.ok(markdown.markdown.includes(BASE_PATH + '/attachments/'));
+  assert.deepEqual(markdown.draft.attachmentIds, [attachmentId]);
+  assert.notEqual(markdown.integrity, draft.entries[0].plan.integrity);
+  const conflict = batch.entries[4].plan;
+  assert.equal(conflict.target, 'src/content/points/conflict-resolved.md');
+  assert.deepEqual(conflict.conflicts, []);
+  assert.deepEqual(conflict.diagnostics, []);
+  assert.deepEqual((await readdir(workspace, { recursive: true })).sort(), before);
+  assert.equal(await readFile(join(workspace, seededFile), 'utf8'), seededContent);
+
+  const decisions = batch.entries.map(({ state, index, plan }) => (
+    state === 'blocked'
+      ? { index, state: 'skipped' as const }
+      : { index, state: 'confirmed' as const, integrity: plan.integrity }
+  ));
+  const staleDecisions = [
+    { index: 0, state: 'confirmed' as const, integrity: draft.entries[0].plan.integrity },
+    ...decisions.slice(1),
+  ];
+  await assert.rejects(applyImportBatch(batch, staleDecisions, { workspace }), /确认标识/);
+  assert.deepEqual((await readdir(workspace, { recursive: true })).sort(), before);
+
+  const result = await applyImportBatch(batch, decisions, { workspace });
+  const attachmentPath = markdown.attachments[0].path;
+  const metadataPath = attachmentEntry(markdown.attachments[0]).source;
+  assert.equal(result.status, 'applied');
+  assert.deepEqual([...result.written].sort(), [
+    'src/content/points/conflict-resolved.md',
+    'src/content/points/docx-demo.md',
+    'src/content/points/markdown-demo.md',
+    'src/content/points/pdf-demo.md',
+    'src/content/points/text-demo.md',
+    attachmentPath,
+    metadataPath,
+  ].sort());
+  assert.deepEqual(result.entries.map(({ index, state }) => ({ index, state })), [
+    { index: 0, state: 'applied' },
+    { index: 1, state: 'applied' },
+    { index: 2, state: 'applied' },
+    { index: 3, state: 'applied' },
+    { index: 4, state: 'applied' },
+    { index: 5, state: 'skipped' },
+  ]);
+  assert.equal(await readFile(join(workspace, seededFile), 'utf8'), seededContent);
+  assert.ok((await readFile(join(workspace, attachmentPath))).equals(
+    await readFile(join(selection, 'diagram.png')),
+  ));
+  assert.equal(JSON.parse(await readFile(join(workspace, metadataPath), 'utf8')).id, attachmentId);
+  assert.ok((await readFile(join(workspace, 'src/content/points/markdown-demo.md'), 'utf8'))
+    .includes(attachmentId));
+  assert.deepEqual(await readdir(join(workspace, 'public/attachments')), [basename(attachmentPath)]);
+  await assert.rejects(readdir(join(workspace, 'originals')), { code: 'ENOENT' });
+  const checked = validateContent(await readWorkspace(workspace));
+  assert.equal(checked.ok, true, JSON.stringify(checked.diagnostics));
+});
+
+test('batch preview applies an explicit overwrite through per-entry options without touching other entries', async (t) => {
+  const { workspace } = await example(t);
+  const { seededFile, seededContent } = await seedConflictWorkspace(workspace);
+  const conflictFile = join(selection, 'conflict-demo.md');
+  const textFile = join(selection, 'text-demo.txt');
+  const blocked = await previewImportBatch([conflictFile, textFile], { workspace });
+  assert.equal(blocked.entries[0].state, 'blocked');
+  assert.ok(blocked.entries[0].plan.diagnostics.some(({ code }) => code === 'TARGET_CONFLICT'));
+
+  const batch = await previewImportBatch([
+    { file: conflictFile, options: { id: 'point:conflict-demo', slug: 'conflict-demo', overwrite: true } },
+    textFile,
+  ], { workspace });
+  assert.equal(batch.status, 'ready');
+  assert.equal(batch.entries[0].plan.overwrite, true);
+  assert.equal(batch.entries[0].plan.target, seededFile);
+  assert.deepEqual(batch.entries[0].plan.diagnostics, []);
+  assert.equal(await readFile(join(workspace, seededFile), 'utf8'), seededContent);
+
+  const result = await applyImportBatch(batch, batch.entries.map((entry) => ({
+    index: entry.index,
+    state: 'confirmed' as const,
+    integrity: entry.plan.integrity,
+  })), { workspace });
+  assert.deepEqual([...result.written].sort(), [
+    seededFile,
+    'src/content/points/text-demo.md',
+  ].sort());
+  const overwritten = await readFile(join(workspace, seededFile), 'utf8');
+  assert.ok(overwritten.includes('该文件与隔离工作区中已有知识点使用相同的规范地址'));
+  assert.ok(overwritten.includes('id: "point:conflict-demo"'));
+  assert.equal(validateContent(await readWorkspace(workspace)).ok, true);
 });

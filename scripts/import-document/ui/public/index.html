@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>文档导入 · 计算机学习路径</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#review">跳到导入审阅</a>
+    <header>
+      <div class="wrap row">
+        <strong class="brand">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+          计算机学习路径
+        </strong>
+        <span class="local">仅限本机</span>
+      </div>
+    </header>
+    <main id="review" class="wrap" tabindex="-1">
+      <section id="picker" aria-labelledby="title">
+        <div class="intro">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 15V3m-5 5 5-5 5 5"/></svg>
+          <h1 id="title">导入学习文档</h1>
+          <p>选择 Markdown、TXT、文本型 PDF 或 DOCX，逐份审阅后生成知识点。</p>
+        </div>
+        <div class="picker-actions">
+          <input id="files" type="file" multiple hidden>
+          <input id="folder" type="file" multiple webkitdirectory hidden>
+          <button data-picker="files" class="primary">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 14h8m-4-4v8"/></svg>
+            选择文件
+          </button>
+          <button data-picker="folder">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7V6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>
+            选择文件夹
+          </button>
+        </div>
+        <p class="hint">Markdown 含相对路径图片时，请选择包含图片的文件夹。<br>原件仅保留在本机，附件需逐项批准公开。</p>
+        <button id="limits" class="link" aria-haspopup="dialog">导入限制</button>
+      </section>
+      <p id="status" role="status"></p>
+      <p id="error" role="alert" tabindex="-1" hidden></p>
+      <section id="result" role="status" tabindex="-1" hidden></section>
+      <section id="batch" aria-label="导入批次" hidden>
+        <aside class="panel files">
+          <div class="row section-title">
+            <h2>批次文件</h2>
+            <span id="count"></span>
+          </div>
+          <div id="file-list"></div>
+        </aside>
+        <div id="details">
+          <section class="panel document" aria-label="转换预览">
+            <div class="row section-title">
+              <h2>转换预览</h2>
+              <span id="fidelity"></span>
+            </div>
+            <div class="content">
+              <p id="source"></p>
+              <article id="preview"></article>
+              <details id="source-view">
+                <summary>查看 Markdown 源文</summary>
+                <pre id="markdown"></pre>
+              </details>
+            </div>
+          </section>
+          <section class="panel settings" aria-label="当前文件审阅">
+            <div class="section-title row">
+              <h2>导入计划</h2>
+              <button id="refresh" class="link">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
+                重新预览
+              </button>
+            </div>
+            <div class="group">
+              <h3 id="point-title"></h3>
+              <p id="target"></p>
+              <p id="conflicts"></p>
+              <details id="target-settings">
+                <summary>知识点信息与目标设置</summary>
+                <p id="metadata"></p>
+                <label>知识点 ID<input id="point-id" type="text" spellcheck="false" autocomplete="off"></label>
+                <label>规范地址（slug）<input id="slug" type="text" spellcheck="false" autocomplete="off"></label>
+                <label class="check"><input type="checkbox" id="overwrite">确认覆盖已有知识点</label>
+              </details>
+            </div>
+            <div class="group">
+              <h3>附件公开审批</h3>
+              <div id="attachments"></div>
+            </div>
+            <div class="group">
+              <h3>转换诊断</h3>
+              <div id="diagnostics"></div>
+            </div>
+            <p id="pending" hidden>选项已更改，请重新预览后核对正文和目标。</p>
+            <div class="actions">
+              <button id="skip" aria-pressed="false">跳过</button>
+              <button id="confirm" aria-pressed="false">确认导入</button>
+            </div>
+          </section>
+        </div>
+        <div class="panel row summary">
+          <p id="summary" aria-live="polite"></p>
+          <button id="apply" class="primary" disabled>应用批次</button>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="limits-title">
+      <h2 id="limits-title">导入限制</h2>
+      <dl id="limit-values"></dl>
+      <button id="close" class="primary">关闭</button>
+    </dialog>
+  </body>
+</html>

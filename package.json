@@ -9,6 +9,7 @@
     "check": "astro check",
     "test:content": "node --test tests/content-integrity.test.ts",
     "import": "node scripts/import-document/cli.ts",
+    "import:ui": "node scripts/import-document/ui/server.ts",
     "test:import": "node --test \"tests/import-*.test.ts\"",
     "test:e2e": "playwright test",
     "test:links": "node scripts/check-links.mjs",

@@ -345,7 +345,7 @@ test('existing attachment bytes count once and are not rewritten at the total li
   assert.equal(validateContent(await readWorkspace(workspace)).ok, true);
 });
 
-test('batch apply counts a shared approved attachment once across confirmed plans', async (t) => {
+test('batch preview and apply count a shared approved attachment once at the exact limit', async (t) => {
   const { directory, workspace } = await tempWorkspace(t);
   const content = 's'.repeat(64);
   await writeFile(join(directory, '共享.txt'), content);
@@ -353,16 +353,16 @@ test('batch apply counts a shared approved attachment once across confirmed plan
   const secondSource = await writeLinkedSource(directory, '乙', '共享.txt');
   await sparseFile(
     join(workspace, 'public/attachments/existing-filler.bin'),
-    IMPORT_LIMITS.maxAttachmentTotalBytes - content.length - 1,
+    IMPORT_LIMITS.maxAttachmentTotalBytes - content.length,
   );
 
-  const first = await approvedAttachmentPlan(firstSource, workspace, 'shared-a');
-  const second = await approvedAttachmentPlan(secondSource, workspace, 'shared-b');
-  assert.equal(first.status, 'ready', JSON.stringify(first.diagnostics));
-  assert.equal(second.status, 'ready', JSON.stringify(second.diagnostics));
-  assert.equal(first.attachments[0].path, second.attachments[0].path);
-
-  const batch = asBatch([first, second]);
+  const draft = await previewImport(firstSource, { workspace });
+  const options = { publishAttachments: [draft.attachments[0].id] };
+  const batch = await previewImportBatch([
+    { file: firstSource, options }, { file: secondSource, options },
+  ], { workspace });
+  assert.equal(batch.status, 'ready');
+  assert.equal(batch.entries[0].plan.attachments[0].path, batch.entries[1].plan.attachments[0].path);
   const result = await applyImportBatch(batch, batch.entries.map((entry) => ({
     index: entry.index,
     state: 'confirmed',
@@ -370,11 +370,11 @@ test('batch apply counts a shared approved attachment once across confirmed plan
   })), { workspace });
   assert.equal(result.status, 'applied');
   assert.equal(result.written.filter((path) => path.startsWith('public/attachments/')).length, 1);
-  assert.equal(await workspaceAttachmentBytes(workspace), IMPORT_LIMITS.maxAttachmentTotalBytes - 1);
+  assert.equal(await workspaceAttachmentBytes(workspace), IMPORT_LIMITS.maxAttachmentTotalBytes);
   assert.equal(validateContent(await readWorkspace(workspace)).ok, true);
 });
 
-test('batch apply rejects combined confirmed attachments above the total limit without partial writes', async (t) => {
+test('batch preview warns on combined overages and apply rejects only over-limit selections without partial writes', async (t) => {
   const { directory, workspace } = await tempWorkspace(t);
   const contentA = 'a'.repeat(64);
   const contentB = 'b'.repeat(64);
@@ -386,11 +386,27 @@ test('batch apply rejects combined confirmed attachments above the total limit w
   const existing = IMPORT_LIMITS.maxAttachmentTotalBytes - contentA.length - 1;
   await sparseFile(filler, existing);
 
-  const first = await approvedAttachmentPlan(firstSource, workspace, 'combined-a');
-  const second = await approvedAttachmentPlan(secondSource, workspace, 'combined-b');
-  assert.equal(first.status, 'ready', JSON.stringify(first.diagnostics));
-  assert.equal(second.status, 'ready', JSON.stringify(second.diagnostics));
-  const batch = asBatch([first, second]);
+  const files = [firstSource, secondSource];
+  const draft = await previewImportBatch(files, { workspace });
+  const approved = draft.entries.map(({ index, plan }) => ({
+    file: files[index], options: { publishAttachments: [plan.attachments[0].id] },
+  }));
+  const batch = await previewImportBatch(approved, { workspace });
+  const [{ plan: first }, { plan: second }] = batch.entries;
+  assert.equal(batch.status, 'warning');
+  for (const { state, plan } of batch.entries) {
+    assert.equal(state, 'confirmable');
+    const [diagnostic] = plan.diagnostics;
+    assert.equal(diagnostic.code, 'ATTACHMENT_TOTAL_TOO_LARGE');
+    assert.equal(diagnostic.severity, 'warning');
+    assert.equal(diagnostic.limitBytes, IMPORT_LIMITS.maxAttachmentTotalBytes);
+    assert.equal(diagnostic.actualBytes, existing + contentA.length + contentB.length);
+    assert.match(diagnostic.message, /甲\.md.*乙\.md/);
+    assert.match(diagnostic.message, /跳过/);
+  }
+  const reduced = await previewImportBatch([approved[0], secondSource], { workspace });
+  assert.equal(reduced.entries[0].plan.status, 'ready');
+  assert.equal(reduced.entries[1].plan.diagnostics[0].code, 'ATTACHMENT_PRIVATE');
 
   await assert.rejects(applyImportBatch(batch, batch.entries.map((entry) => ({
     index: entry.index,

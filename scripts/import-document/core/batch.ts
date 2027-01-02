@@ -1,12 +1,30 @@
 import {
   assertPlanIntegrity,
   commitPlans,
+  planFileChanges,
   requireConfirmablePlan,
+  writesFromChanges,
 } from './apply.ts';
 import { IMPORT_LIMITS, ImportLimitError } from '../limits.ts';
+import {
+  attachmentTotalAfter,
+  attachmentTotalMessage,
+  isAttachmentPath,
+  scanAttachmentUsage,
+  type CountedWrite,
+} from './limits.ts';
 import { digest, freeze, seal, type Diagnostic, type ImportPlan } from './plan.ts';
 import { previewImport, type PreviewOptions } from './preview.ts';
-import { workspaceId } from './workspace.ts';
+import { readWorkspace, workspaceId } from './workspace.ts';
+
+export type BatchEntryOptions = Omit<PreviewOptions, 'workspace'>;
+
+export interface BatchPreviewEntry {
+  file: string;
+  options?: BatchEntryOptions;
+}
+
+export type BatchPreviewInput = string | BatchPreviewEntry;
 
 export type BatchEntryState = 'confirmable' | 'blocked';
 
@@ -75,10 +93,10 @@ function collides(first: ImportPlan, second: ImportPlan): boolean {
     first.draft.slug === second.draft.slug;
 }
 
-function withBatchConflict(
+function withBatchDiagnostic(
   plan: ImportPlan,
   diagnostic: Diagnostic,
-  conflictingTargets: readonly string[],
+  conflictingTargets: readonly string[] = [],
 ): ImportPlan {
   const { integrity: _integrity, status: _status, ...body } = plan;
   return seal({
@@ -88,27 +106,73 @@ function withBatchConflict(
   });
 }
 
+async function warnOnCombinedAttachments(
+  workspace: string,
+  entries: BatchEntry[],
+): Promise<BatchEntry[]> {
+  const candidates = entries.filter(({ state, plan }) => state === 'confirmable' &&
+    (plan.original.visibility !== 'local' || plan.attachments.some(({ approved }) => approved)));
+  if (candidates.length < 2) return entries;
+
+  const snapshot = await readWorkspace(workspace);
+  const writes: CountedWrite[] = [];
+  const contributors = new Set<BatchEntry>();
+  for (const entry of candidates) {
+    const changes = planFileChanges(entry.plan, snapshot).filter(({ path }) => isAttachmentPath(path));
+    const pending = writesFromChanges(changes);
+    if (!pending.length) continue;
+    contributors.add(entry);
+    writes.push(...pending);
+  }
+  if (contributors.size < 2) return entries;
+
+  const usage = await scanAttachmentUsage(workspace);
+  const projected = attachmentTotalAfter(usage, writes);
+  if (projected <= IMPORT_LIMITS.maxAttachmentTotalBytes) return entries;
+
+  const sources = [...contributors].map(({ source }) => source).join('、');
+  const message = `若全部确认（${sources}），${attachmentTotalMessage(usage.total, projected)}` +
+    '请跳过部分文件，或调整附件与原件选项后重新预览。';
+  return entries.map((entry) => {
+    if (!contributors.has(entry)) return entry;
+    const plan = withBatchDiagnostic(entry.plan, {
+      severity: 'warning',
+      code: 'ATTACHMENT_TOTAL_TOO_LARGE',
+      source: entry.source,
+      message,
+      limitBytes: IMPORT_LIMITS.maxAttachmentTotalBytes,
+      actualBytes: projected,
+    });
+    return { ...entry, plan };
+  });
+}
+
 export async function previewImportBatch(
-  files: readonly string[],
+  inputs: readonly BatchPreviewInput[],
   options: BatchPreviewOptions = {},
 ): Promise<ImportBatch> {
-  if (!files.length) throw new Error('请至少提供一个原始文件。');
-  assertBatchCount(files.length);
-  const previewOptions: PreviewOptions = { workspace: options.workspace };
+  if (!inputs.length) throw new Error('请至少提供一个原始文件。');
+  assertBatchCount(inputs.length);
   const previews: { index: number; source: string; plan: ImportPlan }[] = [];
-  for (const [index, file] of files.entries()) {
+  for (const [index, input] of inputs.entries()) {
+    const file = typeof input === 'string' ? input : input?.file;
+    if (typeof file !== 'string' || !file) throw new Error('请为批次中的每个条目提供原始文件。');
+    const previewOptions: PreviewOptions = {
+      ...(typeof input === 'string' ? {} : input.options),
+      workspace: options.workspace,
+    };
     const plan = await previewImport(file, previewOptions);
     previews.push({ index, source: plan.source, plan });
   }
   const candidates = previews.filter(({ plan }) => plan.status !== 'blocked');
-  const entries = previews.map(({ index, source, plan }) => {
+  const resolvedEntries: BatchEntry[] = previews.map(({ index, source, plan }) => {
     const conflicts = candidates.filter((other) => other.index !== index && collides(plan, other.plan));
     const resolved = conflicts.length
-      ? withBatchConflict(plan, {
+      ? withBatchDiagnostic(plan, {
           severity: 'error',
           code: 'BATCH_CONFLICT',
           source,
-          message: `批次内第 ${conflicts.map(({ index: other }) => other + 1).join('、')} 个文件也使用相同的目标或知识点标识，请修改文件名或分别导入。`,
+          message: `批次内第 ${conflicts.map(({ index: other }) => other + 1).join('、')} 个文件也使用相同的目标或知识点标识，请更换 ID 和地址或分别导入。`,
         }, conflicts.map(({ plan: other }) => other.target))
       : plan;
     return {
@@ -116,14 +180,15 @@ export async function previewImportBatch(
       source,
       state: resolved.status === 'blocked' ? 'blocked' : 'confirmable',
       plan: resolved,
-    } as const;
+    };
   });
+  const entries = await warnOnCombinedAttachments(options.workspace ?? process.cwd(), resolvedEntries);
   const body: BatchData = {
     kind: 'import-batch',
     version: 1,
     workspaceId: entries[0].plan.workspaceId,
     status: batchStatus(entries),
-    entries: [...entries],
+    entries,
   };
   return freeze({ ...body, integrity: digest(JSON.stringify(body)) });
 }

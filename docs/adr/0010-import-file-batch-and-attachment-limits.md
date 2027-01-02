@@ -53,7 +53,8 @@
 - **批次数量上限**：`previewImportBatch` 在开始任何文件预览前检查数量，超过时抛出 `ImportLimitError`（`code: BATCH_TOO_LARGE`）；CLI 捕获后以退出码 2 失败且不输出批次。批次内单个超限文件只阻断自身条目，可跳过并应用其余条目。
 - **总量预览诊断**：`previewImport` 扫描工作区当前用量，只计入计划中已批准附件和留存原件的实际写入；同摘要已有附件不重复计算。超过总量上限时计划带 `ATTACHMENT_TOTAL_TOO_LARGE` 阻断诊断（带 `limitBytes`、`actualBytes`）。
 - **应用前锁内复核**：`commitPlans` 在 `.import-document.lock` 内重新扫描当前用量，并按实际确认计划的去重写入计算最终总量：共享附件只计一次、跳过条目不计、已有同内容附件计 0 增量、显式覆盖按新字节减旧字节计算、留存原件计入。超限时在事务写入前抛出 `ImportLimitError`（错误信息列出涉及文件），不留下部分写入。旧版本 plan 仍在应用前复核单个附件/留存原件大小与总量。
-- **批次组合总量**：当前 `previewImportBatch` 只接受 `--workspace`，批次内附件保持非公开、原件仅本地留存，因此单条计划预览已覆盖各自可能的增量；组合增量只能在确认阶段确定，由 `applyImportBatch` 的锁内复核按实际确认项计算并阻止超限。工单 22 扩展批次逐项审批时，可复用共享核心导出的 `scanAttachmentUsage`、`attachmentTotalAfter`、`limitDiagnostic` 与 `ImportLimitError` 在预览阶段提示组合总量。
+- **批次组合总量**：工单 22 为 `previewImportBatch` 增加逐项选项。多份可确认计划合计才超限时，核心按预期写入路径去重，为相关计划附加 `ATTACHMENT_TOTAL_TOO_LARGE` 警告并列出涉及文件和预计用量。管理员可以跳过部分条目，或调整审批后重新预览。应用时由锁内复核按实际确认项确定是否超限。命令行 `batch-preview` 仍使用默认的仅本机选项。
+- **本机传输预算**：浏览器预览请求按 64 MiB 附件、10 份各 1 MiB 原件和 1 MiB 表单余量设置总计 75 MiB 的接收上限。超出时服务提示缩小选择范围。预算内的文件由共享核心逐项诊断。
 
 ## 兼容与影响
 
