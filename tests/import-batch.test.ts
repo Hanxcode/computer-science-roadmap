@@ -1,0 +1,277 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test, { type TestContext } from 'node:test';
+import { applyImportBatch, previewImportBatch } from '../scripts/import-document/core/batch.ts';
+import { digest } from '../scripts/import-document/core/plan.ts';
+import { duringWrites } from '../scripts/import-document/core/transaction.ts';
+import { readWorkspace } from '../scripts/import-document/core/workspace.ts';
+import { validateContent } from '../src/lib/content-integrity.ts';
+
+async function example(t: TestContext) {
+  const directory = await mkdtemp(join(tmpdir(), 'roadmap-batch-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const workspace = join(directory, 'site');
+  await mkdir(workspace);
+  return { directory, workspace };
+}
+
+test('batch preview keeps each file plan, diagnostics and state independent without writing', async (t) => {
+  const { directory, workspace } = await example(t);
+  const good = join(directory, '事务.md');
+  const blocked = join(directory, '缺图.md');
+  const goodBody = '# 事务\n\n确认后写入。';
+  const blockedBody = '# 缺图\n\n![缺失](missing.png)';
+  await writeFile(good, goodBody);
+  await writeFile(blocked, blockedBody);
+
+  const batch = await previewImportBatch([good, blocked], { workspace });
+
+  assert.equal(batch.kind, 'import-batch');
+  assert.equal(batch.version, 1);
+  assert.equal(batch.status, 'blocked');
+  assert.match(batch.integrity, /^[a-f0-9]{64}$/);
+  assert.equal(batch.entries.length, 2);
+  assert.deepEqual(batch.entries.map(({ index, source, state, plan }) => ({
+    index, source, state, planStatus: plan.status,
+  })), [
+    { index: 0, source: '事务.md', state: 'confirmable', planStatus: 'ready' },
+    { index: 1, source: '缺图.md', state: 'blocked', planStatus: 'blocked' },
+  ]);
+  assert.match(batch.entries[0].plan.draft.slug, /^note-[a-f0-9]{12}$/);
+  assert.deepEqual(batch.entries[0].plan.diagnostics, []);
+  assert.equal(batch.entries[1].plan.diagnostics[0].code, 'REFERENCE_MISSING');
+  assert.equal(batch.entries[1].plan.diagnostics[0].line, 3);
+  assert.equal(batch.entries[0].plan.workspaceId, batch.workspaceId);
+  assert.ok(Object.isFrozen(batch) && Object.isFrozen(batch.entries[0]) && Object.isFrozen(batch.entries[0].plan));
+  assert.deepEqual(JSON.parse(JSON.stringify(batch)), batch);
+  assert.deepEqual(await readdir(workspace), []);
+  assert.equal(await readFile(good, 'utf8'), goodBody);
+  assert.equal(await readFile(blocked, 'utf8'), blockedBody);
+});
+
+test('batch preview blocks every file that collides with another plan before confirmation', async (t) => {
+  const { directory, workspace } = await example(t);
+  const firstDirectory = join(directory, 'first');
+  const secondDirectory = join(directory, 'second');
+  await mkdir(firstDirectory);
+  await mkdir(secondDirectory);
+  const first = join(firstDirectory, '笔记.md');
+  const second = join(secondDirectory, '笔记.md');
+  await writeFile(first, '# 第一份\n\n内容甲。');
+  await writeFile(second, '# 第二份\n\n内容乙。');
+
+  const batch = await previewImportBatch([first, second], { workspace });
+
+  assert.equal(batch.status, 'blocked');
+  assert.deepEqual(batch.entries.map((entry) => entry.state), ['blocked', 'blocked']);
+  for (const entry of batch.entries) {
+    assert.equal(entry.plan.status, 'blocked');
+    assert.equal(entry.plan.diagnostics.length, 1);
+    assert.equal(entry.plan.diagnostics[0].code, 'BATCH_CONFLICT');
+    assert.equal(entry.plan.diagnostics[0].severity, 'error');
+    assert.match(entry.plan.diagnostics[0].message, /批次内/);
+    assert.deepEqual(entry.plan.conflicts, [entry.plan.target]);
+  }
+  assert.notEqual(batch.entries[0].plan.target, undefined);
+  assert.deepEqual(await readdir(workspace), []);
+});
+
+test('a blocked file does not poison a colliding valid file that can be confirmed after skipping', async (t) => {
+  const { directory, workspace } = await example(t);
+  const blockedDirectory = join(directory, 'blocked');
+  const validDirectory = join(directory, 'valid');
+  await mkdir(blockedDirectory);
+  await mkdir(validDirectory);
+  const blocked = join(blockedDirectory, '笔记.md');
+  const valid = join(validDirectory, '笔记.md');
+  await writeFile(blocked, '# 缺图\n\n![缺失](missing.png)');
+  await writeFile(valid, '# 可用\n\n跳过另一份后写入。');
+
+  const batch = await previewImportBatch([blocked, valid], { workspace });
+
+  assert.equal(batch.entries[0].state, 'blocked');
+  assert.equal(batch.entries[1].state, 'confirmable');
+  assert.equal(batch.entries[1].plan.status, 'ready');
+  const result = await applyImportBatch(batch, [
+    { index: 0, state: 'skipped' },
+    { index: 1, state: 'confirmed', integrity: batch.entries[1].plan.integrity },
+  ], { workspace });
+  assert.equal(result.status, 'applied');
+  assert.equal(result.written.length, 1);
+});
+
+test('batch preview keeps a valid plan available when another file cannot be parsed', async (t) => {
+  const { directory, workspace } = await example(t);
+  const valid = join(directory, '有效.txt');
+  const unsupported = join(directory, '扫描件.xyz');
+  await writeFile(valid, '有效内容\n\n仍然可以预览。');
+  await writeFile(unsupported, '无法识别的格式');
+
+  const batch = await previewImportBatch([valid, unsupported], { workspace });
+
+  assert.equal(batch.status, 'blocked');
+  assert.deepEqual(batch.entries.map(({ state, plan }) => ({ state, status: plan.status })), [
+    { state: 'confirmable', status: 'ready' },
+    { state: 'blocked', status: 'blocked' },
+  ]);
+  assert.equal(batch.entries[0].plan.markdown, '# 有效内容\n\n仍然可以预览。');
+  assert.equal(batch.entries[1].plan.diagnostics[0].code, 'FORMAT_UNSUPPORTED');
+  assert.deepEqual(await readdir(workspace), []);
+});
+
+test('batch apply writes every confirmed plan as one valid snapshot', async (t) => {
+  const { directory, workspace } = await example(t);
+  const first = join(directory, '事务.md');
+  const second = join(directory, '索引.txt');
+  await writeFile(first, '# 事务\n\n确认后一起写入。');
+  await writeFile(second, '索引\n\n通过索引加快查询。');
+  const batch = await previewImportBatch([first, second], { workspace });
+  assert.equal(batch.status, 'ready');
+
+  const result = await applyImportBatch(batch, batch.entries.map((entry) => ({
+    index: entry.index,
+    state: 'confirmed',
+    integrity: entry.plan.integrity,
+  })), { workspace });
+
+  assert.equal(result.status, 'applied');
+  assert.deepEqual(result.written, batch.entries.map((entry) => entry.plan.target));
+  assert.deepEqual(result.entries, batch.entries.map((entry) => ({
+    index: entry.index,
+    source: entry.source,
+    state: 'applied',
+    written: [entry.plan.target],
+  })));
+  assert.equal(validateContent(await readWorkspace(workspace)).ok, true);
+  assert.deepEqual((await readdir(workspace)).sort(), ['src']);
+  assert.deepEqual(await readdir(join(workspace, 'src/content/points')).then((files) => files.length), 2);
+});
+
+test('batch apply requires one explicit decision per file and skips blocked plans without failing', async (t) => {
+  const { directory, workspace } = await example(t);
+  const good = join(directory, '事务.md');
+  const blocked = join(directory, '缺图.md');
+  await writeFile(good, '# 事务\n\n只写入这一份。');
+  await writeFile(blocked, '# 缺图\n\n![缺失](missing.png)');
+  const batch = await previewImportBatch([good, blocked], { workspace });
+  const [goodEntry, blockedEntry] = batch.entries;
+
+  await assert.rejects(applyImportBatch(batch, [], { workspace }), /每个文件/);
+  await assert.rejects(applyImportBatch(batch, [
+    { index: 0, state: 'confirmed', integrity: goodEntry.plan.integrity },
+  ], { workspace }), /每个文件/);
+  await assert.rejects(applyImportBatch(batch, [
+    { index: 0, state: 'confirmed', integrity: goodEntry.plan.integrity },
+    { index: 1, state: 'confirmed', integrity: blockedEntry.plan.integrity },
+  ], { workspace }), /阻断/);
+  await assert.rejects(applyImportBatch(batch, [
+    { index: 0, state: 'confirmed', integrity: '0'.repeat(64) },
+    { index: 1, state: 'skipped' },
+  ], { workspace }), /确认标识/);
+  assert.deepEqual(await readdir(workspace), []);
+
+  const result = await applyImportBatch(batch, [
+    { index: 0, state: 'confirmed', integrity: goodEntry.plan.integrity },
+    { index: 1, state: 'skipped' },
+  ], { workspace });
+
+  assert.equal(result.status, 'applied');
+  assert.deepEqual(result.entries, [
+    { index: 0, source: '事务.md', state: 'applied', written: [goodEntry.plan.target] },
+    { index: 1, source: '缺图.md', state: 'skipped', written: [] },
+  ]);
+  assert.deepEqual(result.written, [goodEntry.plan.target]);
+  assert.deepEqual(await readdir(join(workspace, 'src/content/points')), [goodEntry.plan.target.split('/').at(-1)]);
+  assert.equal(await readFile(good, 'utf8'), '# 事务\n\n只写入这一份。');
+
+  const allSkipped = await applyImportBatch(batch, [
+    { index: 0, state: 'skipped' },
+    { index: 1, state: 'skipped' },
+  ], { workspace: join(directory, 'not-a-workspace') });
+  assert.equal(allSkipped.status, 'skipped');
+  assert.deepEqual(allSkipped.written, []);
+});
+
+test('failure during the second confirmed write restores the complete pre-apply batch state', async (t) => {
+  const { directory, workspace } = await example(t);
+  const first = join(directory, '事务.md');
+  const second = join(directory, '索引.txt');
+  await writeFile(first, '# 事务\n\n第一份。');
+  await writeFile(second, '索引\n\n第二份。');
+  const batch = await previewImportBatch([first, second], { workspace });
+  let reachedSecond = false;
+
+  await assert.rejects(duringWrites.run((_path, index) => {
+    if (index === 1) {
+      reachedSecond = true;
+      throw new Error('模拟批量写入失败');
+    }
+  }, () => applyImportBatch(batch, batch.entries.map((entry) => ({
+    index: entry.index,
+    state: 'confirmed',
+    integrity: entry.plan.integrity,
+  })), { workspace })), /模拟批量写入失败/);
+
+  assert.equal(reachedSecond, true);
+  assert.deepEqual(await readdir(workspace), []);
+  assert.equal(await readFile(first, 'utf8'), '# 事务\n\n第一份。');
+  assert.equal(await readFile(second, 'utf8'), '索引\n\n第二份。');
+});
+
+test('a changed second baseline rejects the batch before the first plan is published', async (t) => {
+  const { directory, workspace } = await example(t);
+  const first = join(directory, '事务.md');
+  const second = join(directory, '索引.txt');
+  await writeFile(first, '# 事务\n\n第一份。');
+  await writeFile(second, '索引\n\n第二份。');
+  const batch = await previewImportBatch([first, second], { workspace });
+  const secondTarget = batch.entries[1].plan.target;
+  await mkdir(join(workspace, 'src/content/points'), { recursive: true });
+  await writeFile(join(workspace, secondTarget), '预览后的独立修改');
+
+  await assert.rejects(applyImportBatch(batch, batch.entries.map((entry) => ({
+    index: entry.index,
+    state: 'confirmed',
+    integrity: entry.plan.integrity,
+  })), { workspace }), /重新预览/);
+
+  assert.equal(await readFile(join(workspace, secondTarget), 'utf8'), '预览后的独立修改');
+  await assert.rejects(readFile(join(workspace, batch.entries[0].plan.target), 'utf8'), { code: 'ENOENT' });
+});
+
+test('batch apply rejects tampered plans, tampered batch envelopes and the wrong workspace', async (t) => {
+  const { directory, workspace } = await example(t);
+  const otherWorkspace = join(directory, 'other-site');
+  await mkdir(otherWorkspace);
+  const first = join(directory, '事务.md');
+  const second = join(directory, '索引.txt');
+  await writeFile(first, '# 事务\n\n第一份。');
+  await writeFile(second, '索引\n\n第二份。');
+  const batch = await previewImportBatch([first, second], { workspace });
+  const decisions = batch.entries.map((entry) => ({
+    index: entry.index,
+    state: 'confirmed' as const,
+    integrity: entry.plan.integrity,
+  }));
+
+  await assert.rejects(applyImportBatch({ ...batch, status: 'warning' }, decisions, { workspace }), /批次确认/);
+
+  const { integrity: _batchIntegrity, ...body } = batch;
+  const tamperedBody = {
+    ...body,
+    entries: [
+      { ...batch.entries[0], plan: { ...batch.entries[0].plan, markdown: '未预览的正文' } },
+      batch.entries[1],
+    ],
+  };
+  const tampered = { ...tamperedBody, integrity: digest(JSON.stringify(tamperedBody)) };
+  await assert.rejects(applyImportBatch(tampered, decisions, { workspace }), /确认标识/);
+
+  await assert.rejects(applyImportBatch(batch, decisions, { workspace: otherWorkspace }), /工作区/);
+  assert.deepEqual(await readdir(workspace), []);
+  assert.deepEqual(await readdir(otherWorkspace), []);
+  assert.equal(await readFile(first, 'utf8'), '# 事务\n\n第一份。');
+  assert.equal(await readFile(second, 'utf8'), '索引\n\n第二份。');
+});

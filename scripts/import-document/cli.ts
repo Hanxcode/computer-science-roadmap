@@ -5,6 +5,8 @@ import { DIFFICULTIES } from '../../src/lib/point-taxonomy.ts';
 
 const help = `node scripts/import-document/cli.ts preview <文件> [预览选项] [--workspace <目录>]
 node scripts/import-document/cli.ts apply <计划.json|-> (--confirm <integrity> | --skip) [--workspace <目录>]
+node scripts/import-document/cli.ts batch-preview <文件> <文件>... [--workspace <目录>]
+node scripts/import-document/cli.ts batch-apply <批次.json|-> (--confirm <序号>=<integrity> | --skip <序号>)... [--workspace <目录>]
 
 preview 只读预览单个 Markdown 或 TXT 文件，将导入计划以 JSON 输出到标准输出。
   --title <标题> --summary <简介> --difficulty <${DIFFICULTIES.join('|')}>
@@ -16,16 +18,67 @@ preview 只读预览单个 Markdown 或 TXT 文件，将导入计划以 JSON 输
   --publish-attachment <attachment:ID>  批准公开指定附件，可多次使用。
 
 apply 从文件或标准输入（-）读取计划。核对计划后用其 integrity 值确认写入，或用 --skip 跳过。
+batch-preview 为每个文件生成独立计划、诊断和状态，输出包含全部计划的导入批次，不修改工作区。
+batch-apply 要求为批次中的每个文件明确选择确认或跳过；阻断文件不能确认，只能修正后重新预览或跳过。
 退出码：0 就绪、已写入或已跳过，1 预览有警告，2 已阻断、参数错误或应用失败。`;
 
-async function readPlan(file: string) {
+async function readJson(file: string) {
   const bytes = file === '-' ? await buffer(process.stdin) : await readFile(file);
   const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8';
   return JSON.parse(new TextDecoder(encoding, { fatal: true }).decode(bytes));
 }
 
-try {
+function batchIndex(value: string, option: string): number {
+  if (!/^(0|[1-9]\d*)$/.test(value)) throw new Error(`--${option} 需要从 0 开始的批次序号。`);
+  return Number(value);
+}
+
+async function runBatchApply(args: string[]) {
+  const { positionals, values } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean' },
+      workspace: { type: 'string' },
+      confirm: { type: 'string', multiple: true },
+      skip: { type: 'string', multiple: true },
+    },
+  });
+  if (values.help) {
+    console.log(help);
+    return;
+  }
+  if (positionals.length !== 1) throw new Error(help);
+  const decisions = [
+    ...(values.skip ?? []).map((value) => ({
+      index: batchIndex(value, 'skip'),
+      state: 'skipped' as const,
+    })),
+    ...(values.confirm ?? []).map((value) => {
+      const match = value.match(/^(\d+)=(.+)$/s);
+      if (!match) throw new Error('--confirm 需要 <序号>=<integrity>。');
+      return {
+        index: batchIndex(match[1], 'confirm'),
+        state: 'confirmed' as const,
+        integrity: match[2],
+      };
+    }),
+  ];
+  if (!decisions.length) throw new Error('batch-apply 需要为每个文件指定 --confirm 或 --skip。');
+  const { applyImportBatch } = await import('./core/batch.ts');
+  const batch = await readJson(positionals[0]);
+  const result = await applyImportBatch(batch, decisions, { workspace: values.workspace });
+  console.log(JSON.stringify(result, null, 2));
+}
+
+async function main() {
+  const rawArgs = process.argv.slice(2);
+  if (rawArgs[0] === 'batch-apply') {
+    await runBatchApply(rawArgs.slice(1));
+    return;
+  }
   const { positionals, values, tokens } = parseArgs({
+    args: rawArgs,
     allowPositionals: true,
     tokens: true,
     options: {
@@ -49,17 +102,26 @@ try {
     if (token.name !== 'publish-attachment' && seen.has(token.name)) throw new Error(`--${token.name} 只能指定一次。`);
     seen.add(token.name);
   }
-  const [command, file] = positionals;
+  const [command, file, ...rest] = positionals;
   const { help: showHelp, workspace, confirm, skip, ...options } = values;
   if (showHelp) {
     console.log(help);
-  } else if (!file || positionals.length !== 2) {
+  } else if (command === 'batch-preview') {
+    const files = file ? [file, ...rest] : [];
+    if (files.length < 2 || Object.keys(options).length || confirm !== undefined || skip) {
+      throw new Error('batch-preview 只接受至少两个原始文件，以及可选的 --workspace。');
+    }
+    const { previewImportBatch } = await import('./core/batch.ts');
+    const batch = await previewImportBatch(files, { workspace });
+    console.log(JSON.stringify(batch, null, 2));
+    process.exitCode = { ready: 0, warning: 1, blocked: 2 }[batch.status];
+  } else if (!file || rest.length) {
     throw new Error(help);
   } else if (command === 'apply') {
     if (Object.keys(options).length || (skip ? confirm !== undefined : !confirm?.trim())) {
       throw new Error('apply 只接受 --confirm <integrity> 或 --skip 其中一项，以及可选的 --workspace。');
     }
-    const plan = await readPlan(file);
+    const plan = await readJson(file);
     const { applyImport } = await import('./core/apply.ts');
     const result = await applyImport(plan, { workspace, confirm, skip });
     console.log(JSON.stringify(result, null, 2));
@@ -82,6 +144,10 @@ try {
     console.log(JSON.stringify(plan, null, 2));
     process.exitCode = { ready: 0, warning: 1, blocked: 2 }[plan.status];
   }
+}
+
+try {
+  await main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 2;

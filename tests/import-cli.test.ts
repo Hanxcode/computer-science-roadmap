@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { ImportBatch } from '../scripts/import-document/core/batch.ts';
 import type { ImportPlan } from '../scripts/import-document/core/plan.ts';
 
 const cli = fileURLToPath(new URL('../scripts/import-document/cli.ts', import.meta.url));
@@ -33,6 +34,8 @@ test('CLI help explains preview, original visibility, confirmation and exit stat
   assert.match(stdout, /repository.*公开仓库/);
   assert.match(stdout, /public.*公开附件/);
   assert.match(stdout, /apply .*--confirm <integrity>.*--skip/);
+  assert.match(stdout, /batch-preview <文件> <文件>/);
+  assert.match(stdout, /batch-apply .*--confirm <序号>=<integrity>.*--skip <序号>/);
   assert.match(stdout, /0 .*1 .*2 /);
 });
 
@@ -48,6 +51,14 @@ test('CLI rejects invalid commands and flags without printing a plan', () => {
     ['preview', '原文.md', '--id', 'point:a', '--id', 'point:b'],
     ['preview', '原文.md', '--confirm', 'abc'],
     ['preview', '原文.md', '--skip'],
+    ['batch-preview'],
+    ['batch-preview', '原文.md'],
+    ['batch-preview', '原文.md', '--slug', 'batch'],
+    ['batch-preview', '原文.md', '--original', 'public'],
+    ['batch-apply'],
+    ['batch-apply', '批次.json', '--confirm', 'missing-separator'],
+    ['batch-apply', '批次.json', '--skip', 'first'],
+    ['batch-apply', '批次.json', '--skip', '-1'],
     ['apply', '计划.json'],
     ['apply', '计划.json', '--confirm', 'abc', '--skip'],
     ['apply', '计划.json', '--skip', '--original', 'public'],
@@ -164,4 +175,97 @@ test('CLI keeps publication separate from original retention and accepts individ
   assert.equal(approved.original.visibility, 'local');
   assert.equal(approved.baseline.length, 5);
   assert.deepEqual((await readdir(workspace)).sort(), ['a.txt', 'b.txt', '笔记.md']);
+});
+
+test('CLI batch-preview reports every file and returns an overall blocked status without writing', async (t) => {
+  const workspace = await mkdtemp(join(tmpdir(), 'roadmap-cli-batch-'));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const good = join(workspace, '事务.md');
+  const blocked = join(workspace, '缺图.md');
+  await writeFile(good, '# 事务\n\n等待确认。');
+  await writeFile(blocked, '# 缺图\n\n![缺失](missing.png)');
+
+  const result = runCli('batch-preview', good, blocked, '--workspace', workspace);
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stderr, '');
+  const batch = JSON.parse(result.stdout) as ImportBatch;
+  assert.equal(batch.kind, 'import-batch');
+  assert.equal(batch.status, 'blocked');
+  assert.deepEqual(batch.entries.map((entry) => ({
+    source: entry.source,
+    state: entry.state,
+    status: entry.plan.status,
+    diagnostics: entry.plan.diagnostics.map((diagnostic) => diagnostic.code),
+  })), [
+    { source: '事务.md', state: 'confirmable', status: 'ready', diagnostics: [] },
+    { source: '缺图.md', state: 'blocked', status: 'blocked', diagnostics: ['REFERENCE_MISSING'] },
+  ]);
+  assert.deepEqual((await readdir(workspace)).sort(), ['事务.md', '缺图.md']);
+});
+
+test('CLI batch-apply requires explicit per-file decisions and applies only confirmed plans', async (t) => {
+  const workspace = await mkdtemp(join(tmpdir(), 'roadmap-cli-batch-'));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const good = join(workspace, '事务.md');
+  const blocked = join(workspace, '缺图.md');
+  await writeFile(good, '# 事务\n\n只确认这一份。');
+  await writeFile(blocked, '# 缺图\n\n![缺失](missing.png)');
+  const preview = runCli('batch-preview', good, blocked, '--workspace', workspace);
+  const batch = JSON.parse(preview.stdout) as ImportBatch;
+  const [goodEntry, blockedEntry] = batch.entries;
+  const args = [cli, 'batch-apply', '-', '--workspace', workspace];
+
+  const missing = spawnSync(process.execPath, [
+    ...args, '--confirm', `0=${goodEntry.plan.integrity}`,
+  ], { input: preview.stdout, encoding: 'utf8' });
+  assert.equal(missing.status, 2);
+  assert.match(missing.stderr, /每个文件/);
+
+  const blockedConfirm = spawnSync(process.execPath, [
+    ...args,
+    '--confirm', `0=${goodEntry.plan.integrity}`,
+    '--confirm', `1=${blockedEntry.plan.integrity}`,
+  ], { input: preview.stdout, encoding: 'utf8' });
+  assert.equal(blockedConfirm.status, 2);
+  assert.match(blockedConfirm.stderr, /阻断/);
+  assert.deepEqual((await readdir(workspace)).sort(), ['事务.md', '缺图.md']);
+
+  const applied = spawnSync(process.execPath, [
+    ...args,
+    '--confirm', `0=${goodEntry.plan.integrity}`,
+    '--skip', '1',
+  ], { input: preview.stdout, encoding: 'utf8' });
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(applied.stderr, '');
+  const result = JSON.parse(applied.stdout);
+  assert.equal(result.status, 'applied');
+  assert.deepEqual(result.entries, [
+    { index: 0, source: '事务.md', state: 'applied', written: [goodEntry.plan.target] },
+    { index: 1, source: '缺图.md', state: 'skipped', written: [] },
+  ]);
+  assert.deepEqual(await readdir(join(workspace, 'src/content/points')), [
+    goodEntry.plan.target.split('/').at(-1),
+  ]);
+});
+
+test('CLI batch-preview exits zero for ready batches and one for warning batches', async (t) => {
+  const workspace = await mkdtemp(join(tmpdir(), 'roadmap-cli-batch-'));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const first = join(workspace, '事务.md');
+  const second = join(workspace, '索引.txt');
+  await writeFile(first, '# 事务\n\n第一份。');
+  await writeFile(second, '索引\n\n第二份。');
+  const ready = runCli('batch-preview', first, second, '--workspace', workspace);
+  assert.equal(ready.status, 0, ready.stderr);
+  assert.equal(JSON.parse(ready.stdout).status, 'ready');
+
+  const attachment = join(workspace, '图文.md');
+  await writeFile(attachment, '# 图文\n\n![示意](图.png)');
+  await writeFile(join(workspace, '图.png'), Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64'));
+  const warning = runCli('batch-preview', attachment, first, '--workspace', workspace);
+  assert.equal(warning.status, 1, warning.stderr);
+  assert.equal(JSON.parse(warning.stdout).status, 'warning');
 });

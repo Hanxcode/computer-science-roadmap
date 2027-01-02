@@ -19,7 +19,7 @@ export function attachmentEntry({ id, path, filename, mimeType, size }: PlannedA
 export async function checkPoints(
   workspace: string,
   snapshot: ContentSnapshot,
-  plans: Pick<PlanData, 'draft' | 'target' | 'overwrite' | 'attachments' | 'markdown'>[],
+  plans: readonly Pick<PlanData, 'draft' | 'target' | 'overwrite' | 'attachments' | 'markdown'>[],
 ) {
   const replaced = new Set(plans.filter((plan) => plan.overwrite).map((plan) => plan.target));
   const attachments = [...(snapshot.attachments ?? [])];

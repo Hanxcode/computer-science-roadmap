@@ -41,6 +41,22 @@ node scripts/import-document/cli.ts apply $plan --confirm '<integrity>'
 
 原件默认仅留在本机。预览时指定 `--original repository` 会批准将原件写入公开仓库的 `originals/`。指定 `--original public` 会批准将原件写入 `public/attachments/originals/` 供网站下载。这两种计划中都包含原件字节，请在本机保管计划文件。
 
+### 批量导入
+
+`batch-preview` 一次只读预览至少两个 Markdown 或 TXT 文件，为每个文件保留独立计划、诊断和状态。批次预览只接受 `--workspace`，原件仅本地留存，附件保持非公开；需要公开原件或附件时先单独预览对应文件。
+
+```sh
+npm run --silent import -- batch-preview "../笔记/事务.md" "../笔记/索引.txt" --workspace .
+```
+
+批次中每个条目都有从 `0` 开始的序号、`confirmable` 或 `blocked` 状态，以及包含诊断和目标基线的 `plan`。整体退出码 `0` 表示全部就绪，`1` 表示仅有警告，`2` 表示至少一个文件被阻断。
+
+把批次 JSON 保存到本机后，为每个条目明确选择确认或跳过。阻断条目不能确认；跳过不会写入，也不计为失败。批次内发生冲突或任一确认计划无法应用时，整个已确认批次都不会留下部分写入。
+
+```sh
+node scripts/import-document/cli.ts batch-apply ../batch.json --confirm "0=<第 0 项的 integrity>" --skip 1
+```
+
 ### Markdown 附件
 
 预览列出每个相对引用的原文行号和附件信息。默认仅保留图片说明和链接文字，文件留在原处。需要发布时，从 `attachments` 中复制对应的 `id`，为每项增加一次 `--publish-attachment` 后重新预览。核对改写后的链接，再用新计划的 `integrity` 确认。原件留存与附件公开分别选择。
