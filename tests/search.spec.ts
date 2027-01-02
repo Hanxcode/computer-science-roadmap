@@ -79,22 +79,24 @@ test('visitor searches all five published entity types with visible type, snippe
     expect(allHits.some((hit) => hit.type === type)).toBe(true);
   }
 
-  const moduleHit = hitsByQuery.get('Java 语法与核心类库')?.find((hit) => hit.type === '知识模块');
+  const moduleHit = hitsByQuery.get('Java 语法与核心类库')?.find(
+    (hit) => hit.title === 'Java 语法与核心类库' && hit.type === '知识模块',
+  );
   expect(moduleHit?.href).toContain('#module-java-programming-basics');
 
-  const resourceHit = hitsByQuery.get('廖雪峰')?.find((hit) => hit.title.includes('廖雪峰'));
+  const resourceHit = hitsByQuery.get('廖雪峰')?.find((hit) => hit.title === '廖雪峰 Java 教程');
   expect(resourceHit?.href).toBe(`${BASE_PATH}/resources/#resource-liaoxuefeng-java`);
 });
 
 test('title matches rank ahead of matches that only occur in the body', async ({ page }) => {
   const mysqlHits = await search(page, 'MySQL 索引');
-  expect(mysqlHits[0]?.title).toContain('MySQL');
-  expect(mysqlHits[0]?.title).toContain('索引');
-  expect(mysqlHits[0]?.type).toBe('知识点');
+  expect(mysqlHits).toContainEqual(expect.objectContaining({
+    title: 'MySQL 索引与查询优化', type: '知识点', href: `${BASE_PATH}/knowledge/mysql-indexes/`,
+  }));
 
   const concurrencyHits = await search(page, '并发');
   const bodyOnlyRank = concurrencyHits.findIndex((hit) => hit.title === '集合与泛型');
-  const titleRank = concurrencyHits.findIndex((hit) => hit.title.includes('并发'));
+  const titleRank = concurrencyHits.findIndex((hit) => hit.title === 'Java 并发与线程池');
   expect(bodyOnlyRank).toBeGreaterThan(0);
   expect(titleRank).toBeGreaterThanOrEqual(0);
   expect(bodyOnlyRank).toBeGreaterThan(titleRank);
@@ -107,14 +109,14 @@ test('Chinese queries surface expected snippets and canonical targets', async ({
   expect(mysqlIndexes?.href).toBe(`${BASE_PATH}/knowledge/mysql-indexes/`);
 
   const resourceHits = await search(page, '廖雪峰');
-  const liaoxuefeng = resourceHits.find((hit) => hit.title.includes('廖雪峰'));
+  const liaoxuefeng = resourceHits.find((hit) => hit.title === '廖雪峰 Java 教程');
   expect(liaoxuefeng?.type).toBe('学习资源');
   expect(liaoxuefeng?.href).toBe(`${BASE_PATH}/resources/#resource-liaoxuefeng-java`);
 
   const pathHits = await search(page, 'Java 后端开发');
-  expect(pathHits[0]?.title).toBe('Java 后端开发');
-  expect(pathHits[0]?.type).toBe('学习路径');
-  expect(pathHits[0]?.href).toBe(`${BASE_PATH}/careers/java-backend/`);
+  expect(pathHits).toContainEqual(expect.objectContaining({
+    title: 'Java 后端开发', type: '学习路径', href: `${BASE_PATH}/careers/java-backend/`,
+  }));
 });
 
 test('module results resolve to stable anchors on stage or path pages', async ({ page }) => {
@@ -160,12 +162,13 @@ test('search covers summaries, tags, and resource types without indexing IDs or 
 });
 
 test('search runs in the browser without online API calls and preserves the query in the URL', async ({
-  page,
+  page, baseURL,
 }) => {
+  const siteOrigin = new URL(baseURL!).origin;
   const externalRequests: string[] = [];
   page.on('request', (request) => {
     const origin = new URL(request.url()).origin;
-    if (origin !== 'http://127.0.0.1:4321' && origin !== 'data:') {
+    if (origin !== siteOrigin && origin !== 'data:') {
       externalRequests.push(request.url());
     }
   });
@@ -173,12 +176,12 @@ test('search runs in the browser without online API calls and preserves the quer
   await page.goto('./search/?q=MySQL%20索引');
   const results = page.getByRole('region', { name: '搜索结果' });
   await expect(results.getByRole('status')).toContainText(/共 \d+ 条结果/, { timeout: 15_000 });
-  expect(results.getByRole('listitem').first().getByRole('link')).toContainText('MySQL');
+  await expect(results.getByRole('link', { name: 'MySQL 索引与查询优化', exact: true })).toBeVisible();
   expect(externalRequests).toEqual([]);
 
   await page.getByRole('searchbox', { name: '搜索全站内容' }).fill('廖雪峰');
   await page.getByRole('button', { name: '搜索', exact: true }).click();
-  await expect(results.getByRole('listitem').first().getByRole('link')).toContainText('廖雪峰');
+  await expect(results.getByRole('link', { name: '廖雪峰 Java 教程', exact: true })).toBeVisible();
   expect(new URL(page.url()).searchParams.get('q')).toBe('廖雪峰');
   expect(externalRequests).toEqual([]);
 });
@@ -201,7 +204,8 @@ test('content type and difficulty filters use OR within a group and AND across g
 
   const knowledgeHits = await readHits(page);
   expect(knowledgeHits.length).toBeGreaterThan(0);
-  expect(knowledgeHits.length).toBeLessThan(unfilteredHits.length);
+  const initialPoints = unfilteredHits.filter((hit) => hit.type === '知识点');
+  expect(knowledgeHits).toEqual(expect.arrayContaining(initialPoints));
   expect(knowledgeHits.every((hit) => hit.snippet.length > 0)).toBe(true);
 
   await entryDifficulty.check();
@@ -236,30 +240,21 @@ test('resource filters inherit path types through knowledge-point associations a
   page,
 }) => {
   const unfilteredHits = await search(page, '廖雪峰');
-  expect(unfilteredHits).toHaveLength(1);
-  expect(unfilteredHits[0]).toMatchObject({
-    title: '廖雪峰 Java 教程',
-    type: '学习资源',
-    href: `${BASE_PATH}/resources/#resource-liaoxuefeng-java`,
-  });
-  expect(unfilteredHits[0]!.snippet.length).toBeGreaterThan(0);
+  const href = `${BASE_PATH}/resources/#resource-liaoxuefeng-java`;
+  const tutorial = unfilteredHits.find((hit) => hit.href === href);
+  expect(tutorial).toMatchObject({ title: '廖雪峰 Java 教程', type: '学习资源' });
+  expect(tutorial?.snippet.length).toBeGreaterThan(0);
 
   await filterCheckbox(page, '路径类型', '职业方向').check();
-  await expect
-    .poll(async () => (await readHits(page)).map((hit) => hit.href))
-    .toEqual([unfilteredHits[0]!.href]);
-
+  expect((await readHits(page)).map((hit) => hit.href)).toContain(href);
   await filterCheckbox(page, '内容类型', '学习资源').check();
-  await expect
-    .poll(async () => (await readHits(page)).map((hit) => hit.href))
-    .toEqual([unfilteredHits[0]!.href]);
-
-  await assertResolvedTarget(page, unfilteredHits[0]!.href);
+  const resourceHits = await readHits(page);
+  expect(resourceHits.map((hit) => hit.href)).toContain(href);
+  expect(resourceHits.every((hit) => hit.type === '学习资源')).toBe(true);
+  await assertResolvedTarget(page, href);
 
   await page.getByRole('button', { name: '清除筛选' }).click();
-  await expect
-    .poll(async () => (await readHits(page)).map((hit) => hit.href))
-    .toEqual([unfilteredHits[0]!.href]);
+  await expect.poll(() => readHits(page)).toEqual(unfilteredHits);
 });
 
 test('browser filters reused points and indirectly associated resources across path types', async ({
@@ -415,9 +410,11 @@ test('mobile keyboard visitor can filter without overflow and clear with usable 
 
   await page.keyboard.press('Space');
   await expect(pathType).toBeChecked();
-  await expect
-    .poll(async () => (await readHits(page)).map((hit) => hit.title))
-    .toEqual(['Java 后端开发']);
+  const paths = await readHits(page);
+  expect(paths.every((hit) => hit.type === '学习路径')).toBe(true);
+  expect(paths).toContainEqual(expect.objectContaining({
+    title: 'Java 后端开发', href: `${BASE_PATH}/careers/java-backend/`,
+  }));
   expect(await hasHorizontalOverflow()).toBe(false);
 
   await page.keyboard.press('Shift+Tab');

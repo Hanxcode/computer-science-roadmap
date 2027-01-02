@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { LearningResourceData } from '../src/content/schemas.ts';
 import { BASE_PATH } from '../site.config.mjs';
 import { searchCorpusContent, searchCorpusPointBodies } from './fixtures/search-corpus-fixture.ts';
 import { createSearchFixtureSite } from './helpers/search-fixture-site.ts';
@@ -17,6 +18,30 @@ async function visibleResourceTitles(page: Page): Promise<string[]> {
   return resourceLibrary(page).getByRole('article').getByRole('heading').allTextContents();
 }
 
+async function expectTitles(page: Page, ...titles: string[]) {
+  expect((await visibleResourceTitles(page)).sort()).toEqual(titles.sort());
+}
+
+async function expectFilteredResources(page: Page, total: number, ...labels: (string | RegExp)[]) {
+  const articles = await resourceLibrary(page).getByRole('article').all();
+  expect(articles.length).toBeGreaterThan(0);
+  for (const article of articles) {
+    for (const label of labels) {
+      await expect(article.getByText(label, { exact: true })).toBeVisible();
+    }
+  }
+  await expect(page.getByRole('status')).toHaveText(`显示 ${articles.length} / ${total} 个学习资源`);
+}
+
+async function clearAndCheckAll(page: Page, initialTitles: string[]) {
+  const clear = page.getByRole('button', { name: '清除筛选' });
+  await clear.click();
+  expect(await visibleResourceTitles(page)).toEqual(initialTitles);
+  await expect(page.getByRole('status')).toHaveText(`显示全部 ${initialTitles.length} 个学习资源`);
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await expect(clear).toBeDisabled();
+}
+
 test('resource library filters by resource type and clear restores every resource', async ({
   page,
 }) => {
@@ -30,29 +55,18 @@ test('resource library filters by resource type and clear restores every resourc
   await expect(clearFilters).toBeDisabled();
 
   await resourceFilterCheckbox(page, '资源类型', '技术书籍').check();
-  await expect(library.getByRole('article')).toHaveCount(1);
-  await expect(library.getByRole('article')).toContainText('技术书籍');
-  await expect(library.getByRole('article').getByRole('heading')).toHaveText(
-    'Java Concurrency in Practice',
-  );
-  await expect(page.getByRole('status')).toHaveText(
-    `显示 1 / ${initialTitles.length} 个学习资源`,
-  );
-
+  await expectFilteredResources(page, initialTitles.length, '技术书籍');
   const externalLink = library.getByRole('link', {
-    name: '打开外部资源：Java Concurrency in Practice',
+    name: '打开外部资源：Java Concurrency in Practice', exact: true,
   });
   await expect(externalLink).toHaveAttribute('href', 'https://jcip.net/');
   await expect(externalLink).toHaveAttribute('target', '_blank');
 
   await resourceFilterCheckbox(page, '资源类型', '在线教程').check();
-  expect((await visibleResourceTitles(page)).sort()).toEqual([
-    'Building a RESTful Web Service', 'Java Concurrency in Practice', '廖雪峰 Java 教程',
-  ]);
-
-  await clearFilters.click();
-  expect(await visibleResourceTitles(page)).toEqual(initialTitles);
-  await expect(clearFilters).toBeDisabled();
+  await expectFilteredResources(page, initialTitles.length, /^(技术书籍|在线教程)$/);
+  await expect(externalLink).toBeVisible();
+  await expect(library.getByRole('heading', { name: '廖雪峰 Java 教程', exact: true })).toBeVisible();
+  await clearAndCheckAll(page, initialTitles);
 });
 
 test('directions distinguish individual paths, including shared points and indirect targets', async ({
@@ -100,72 +114,105 @@ test('directions distinguish individual paths, including shared points and indir
     const direct = '直接关联路径的资源';
     const stage = '关联阶段的资源';
     const module = '关联模块的资源';
-    const expectTitles = async (...titles: string[]) => {
-      expect((await visibleResourceTitles(page)).sort()).toEqual(titles.sort());
-    };
     await backend.check();
-    await expectTitles(direct, shared);
+    await expectTitles(page, direct, shared);
     await topic.check();
-    await expectTitles(direct, shared, stage, module);
+    await expectTitles(page, direct, shared, stage, module);
     await backend.uncheck();
-    await expectTitles(shared, stage, module);
+    await expectTitles(page, shared, stage, module);
     await resourceFilterCheckbox(page, '资源类型', '官方文档').check();
-    await expectTitles(stage, module);
+    await expectTitles(page, stage, module);
     await page.getByRole('button', { name: '清除筛选' }).click();
     await resourceFilterCheckbox(page, '关联方向', '移动端开发').check();
-    await expectTitles('移动应用开发指南');
+    await expectTitles(page, '移动应用开发指南');
   } finally {
     await site.close();
   }
 });
 
-test('language and tag choices narrow a path and type, with recoverable empty results', async ({
-  page,
-}) => {
+test('fixed resources cover type, language and tag unions, intersections and empty results', async ({ page }) => {
+  const samples: LearningResourceData[] = [
+    { id: 'resource:one', title: '基础教程', type: '在线教程', language: '中文', tags: ['Java'],
+      targets: ['point:career-specialist'], url: 'https://example.com/one', summary: '中文基础教程' },
+    { id: 'resource:two', title: '进阶教程', type: '在线教程', language: '中文', tags: ['Java'],
+      targets: ['path:career-track'], url: 'https://example.com/two', summary: '中文进阶教程' },
+    { id: 'resource:english', title: '英文教程', type: '在线教程', language: '英文', tags: ['Java'],
+      targets: ['path:career-track'], url: 'https://example.com/en', summary: '英文基础教程' },
+    { id: 'resource:unlabeled', title: '接口实践', type: '在线教程', tags: ['REST'],
+      targets: ['path:career-track'], url: 'https://example.com/rest', summary: '接口教程' },
+    { id: 'resource:book', title: '基础读本', type: '技术书籍', language: '中文', tags: ['Java'],
+      targets: ['path:career-track'], url: 'https://example.com/book', summary: '中文书籍' },
+    { id: 'resource:other-book', title: '进阶读本', type: '技术书籍', language: '英文', tags: ['REST'],
+      targets: ['path:career-track'], url: 'https://example.com/other-book', summary: '英文书籍' },
+    { id: 'resource:topic', title: '专题教程', type: '在线教程', language: '中文', tags: ['Java'],
+      targets: ['path:topic-track'], url: 'https://example.com/topic', summary: '其他学习路径' },
+  ];
+  const site = await createSearchFixtureSite(
+    { ...searchCorpusContent, resources: samples }, searchCorpusPointBodies,
+  );
+  try {
+    await page.goto(site.baseUrl + 'resources/');
+    const initial = await visibleResourceTitles(page);
+    await expectTitles(page, ...samples.map((sample) => sample.title));
+    const books = resourceFilterCheckbox(page, '资源类型', '技术书籍');
+    await books.check();
+    await expectTitles(page, '基础读本', '进阶读本');
+    await resourceFilterCheckbox(page, '关联方向', '后端职业方向').check();
+    await resourceFilterCheckbox(page, '资源类型', '在线教程').check();
+    await expectTitles(page, '基础读本', '进阶读本', '基础教程', '进阶教程', '英文教程', '接口实践');
+    await books.uncheck();
+    await resourceFilterCheckbox(page, '语言', '中文').check();
+    await expectTitles(page, '基础教程', '进阶教程');
+    const unlabeled = resourceFilterCheckbox(page, '语言', '未标注');
+    await unlabeled.check();
+    await expectTitles(page, '基础教程', '进阶教程', '接口实践');
+    const java = resourceFilterCheckbox(page, '标签', '#Java');
+    await java.check();
+    await expectTitles(page, '基础教程', '进阶教程');
+    await resourceFilterCheckbox(page, '标签', '#REST').check();
+    await expectTitles(page, '基础教程', '进阶教程', '接口实践');
+    await java.uncheck();
+    await expectTitles(page, '接口实践');
+    await unlabeled.uncheck();
+    await expect(page.getByRole('status')).toContainText('没有找到匹配的学习资源');
+    await expect(resourceLibrary(page).getByRole('article')).toHaveCount(0);
+    await clearAndCheckAll(page, initial);
+  } finally {
+    await site.close();
+  }
+});
+
+test('language and tag choices narrow a path and type while retaining the resource anchor', async ({ page }) => {
   await page.goto('./resources/#resource-liaoxuefeng-java');
-  const library = resourceLibrary(page);
-  const status = page.getByRole('status');
+  const initial = await visibleResourceTitles(page);
   const tutorial = '廖雪峰 Java 教程';
-  const guide = 'Building a RESTful Web Service';
   await resourceFilterCheckbox(page, '关联方向', 'Java 后端开发').check();
   await resourceFilterCheckbox(page, '资源类型', '在线教程').check();
   await resourceFilterCheckbox(page, '语言', '中文').check();
-  expect(await visibleResourceTitles(page)).toEqual([tutorial]);
-  await resourceFilterCheckbox(page, '语言', '未标注').check();
-  expect((await visibleResourceTitles(page)).sort()).toEqual([guide, tutorial]);
-
-  const java = resourceFilterCheckbox(page, '标签', '#Java');
-  await java.check();
-  expect(await visibleResourceTitles(page)).toEqual([tutorial]);
-  await expect(library.getByRole('link', { name: tutorial, exact: true })).toHaveAttribute(
+  await expectFilteredResources(page, initial.length, '在线教程', '中文');
+  await resourceFilterCheckbox(page, '标签', '#Java').check();
+  await expectFilteredResources(page, initial.length, '在线教程', '中文', '#Java');
+  await expect(resourceLibrary(page).getByRole('link', { name: tutorial, exact: true })).toHaveAttribute(
     'href', 'https://www.liaoxuefeng.com/wiki/1252599548343744',
   );
   expect(new URL(page.url()).pathname).toBe(BASE_PATH + '/resources/');
   await expect(page.locator(':target')).toContainText(tutorial);
-  await resourceFilterCheckbox(page, '标签', '#REST').check();
-  expect((await visibleResourceTitles(page)).sort()).toEqual([guide, tutorial]);
-  await java.uncheck();
-  expect(await visibleResourceTitles(page)).toEqual([guide]);
-  await resourceFilterCheckbox(page, '语言', '未标注').uncheck();
-  await expect(status).toContainText('没有找到匹配的学习资源');
-  await expect(library.getByRole('article')).toHaveCount(0);
-  await page.getByRole('button', { name: '清除筛选' }).click();
-  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await clearAndCheckAll(page, initial);
   await expect(page.locator(':target')).toBeVisible();
-  await expect(library.getByRole('heading', { name: guide })).toBeVisible();
 });
 
 test('mobile keyboard users can select, clear and return to the first filter', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('./resources/');
+  const initial = await visibleResourceTitles(page);
   const first = resourceFilterCheckbox(page, '资源类型', '官方文档');
   await page.getByRole('navigation', { name: '面包屑' }).getByRole('link', { name: '首页' }).focus();
   await page.keyboard.press('Tab');
   await expect(first).toBeFocused();
   await page.keyboard.press('Space');
   await expect(first).toBeChecked();
-  await expect(resourceLibrary(page).getByRole('heading', { name: 'The Java Tutorials' })).toBeVisible();
-  await expect(resourceLibrary(page).getByRole('heading', { name: '廖雪峰 Java 教程' })).toHaveCount(0);
+  await expect(resourceLibrary(page).getByRole('heading', { name: 'The Java Tutorials', exact: true })).toBeVisible();
+  await expect(resourceLibrary(page).getByRole('heading', { name: '廖雪峰 Java 教程', exact: true })).toHaveCount(0);
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: '清除筛选' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -176,6 +223,7 @@ test('mobile keyboard users can select, clear and return to the first filter', a
   await page.keyboard.press('Enter');
   await expect(page.getByRole('region', { name: '学习资源库', exact: true })).toBeFocused();
   await resourceFilterCheckbox(page, '标签', '#OpenTelemetry').check();
-  expect(await visibleResourceTitles(page)).toEqual(['OpenTelemetry Documentation']);
+  await expectFilteredResources(page, initial.length, '#OpenTelemetry');
+  expect(await visibleResourceTitles(page)).toContain('OpenTelemetry Documentation');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

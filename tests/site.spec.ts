@@ -1,5 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { BASE_PATH } from '../site.config.mjs';
+import { searchCorpusContent, searchCorpusPointBodies } from './fixtures/search-corpus-fixture.ts';
+import { createSearchFixtureSite } from './helpers/search-fixture-site.ts';
+
+async function resourceLinks(region: Locator) {
+  return region.getByRole('article').evaluateAll((cards) => cards.map((card) => {
+    const title = card.querySelector('h3 a');
+    const external = card.querySelector('a[aria-label]');
+    return {
+      title: title?.textContent?.trim(),
+      url: title?.getAttribute('href'),
+      external: external?.getAttribute('href'),
+      type: card.querySelector('span')?.textContent?.trim(),
+    };
+  }));
+}
 
 test('homepage presents published learning paths and recommended resources from content', async ({
   page,
@@ -10,8 +25,6 @@ test('homepage presents published learning paths and recommended resources from 
   const primaryNavigation = page.getByRole('navigation', { name: '主导航' });
 
   await expect(primaryNavigation.getByRole('link', { name: '职业方向' })).toBeVisible();
-  await expect(primaryNavigation.getByRole('link', { name: '技术专题' })).toHaveCount(0);
-  await expect(primaryNavigation.getByRole('link', { name: '计算机基础' })).toHaveCount(0);
 
   await expect(main.getByRole('link', { name: '查看 Java 后端开发学习路径' })).toHaveAttribute(
     'href',
@@ -21,19 +34,16 @@ test('homepage presents published learning paths and recommended resources from 
     'href',
     `${BASE_PATH}/careers/`,
   );
-  await expect(main.getByRole('heading', { name: '技术专题' })).toHaveCount(0);
-  await expect(main.getByRole('heading', { name: '计算机基础' })).toHaveCount(0);
 
   const recommendations = main.getByRole('region', { name: '推荐学习资源列表' });
   await expect(recommendations.getByRole('article')).toHaveCount(4);
-  const javaTutorial = recommendations
-    .getByRole('article')
-    .filter({ hasText: 'The Java Tutorials' });
-  await expect(javaTutorial).toBeVisible();
-  await expect(javaTutorial).toContainText('官方文档');
-  await expect(
-    javaTutorial.getByRole('link', { name: '打开外部资源：The Java Tutorials' }),
-  ).toHaveAttribute('href', 'https://docs.oracle.com/javase/tutorial/');
+  const featured = await resourceLinks(recommendations);
+  for (const resource of featured) {
+    expect(resource.title).toBeTruthy();
+    expect(resource.type).toBeTruthy();
+    expect(resource.url).toMatch(/^https?:\/\//);
+    expect(resource.external).toBe(resource.url);
+  }
   await expect(main.getByRole('link', { name: '查看全部学习资源' })).toHaveAttribute(
     'href',
     `${BASE_PATH}/resources/`,
@@ -44,6 +54,9 @@ test('homepage presents published learning paths and recommended resources from 
   for (let index = 0; index < (await cards.count()); index += 1) {
     await expect(cards.nth(index).getByRole('link').first()).toBeVisible();
   }
+  await main.getByRole('link', { name: '查看全部学习资源' }).click();
+  const library = await resourceLinks(page.getByRole('region', { name: '学习资源列表' }));
+  expect(library).toEqual(expect.arrayContaining(featured));
 });
 
 test('visitor completes the core learning journey from the homepage using internal links', async ({
@@ -68,7 +81,9 @@ test('visitor completes the core learning journey from the homepage using intern
   await expect(page.getByRole('heading', { level: 1, name: 'Java 语言基础' })).toBeVisible();
 
   const resources = page.getByRole('region', { name: '学习资源', exact: true });
-  const tutorial = resources.getByRole('article').filter({ hasText: 'The Java Tutorials' });
+  const tutorial = resources.getByRole('article').filter({
+    has: page.getByRole('heading', { name: 'The Java Tutorials', exact: true }),
+  });
   await expect(tutorial).toBeVisible();
   const externalLink = tutorial.getByRole('link', {
     name: '打开外部资源：The Java Tutorials',
@@ -102,10 +117,6 @@ test('visitor browses the career overview to a Java backend stage detail', async
   await page.goto('./');
 
   const primaryNavigation = page.getByRole('navigation', { name: '主导航' });
-  await expect(primaryNavigation.getByRole('link', { name: '技术专题' })).toHaveCount(0);
-  await expect(primaryNavigation.getByRole('link', { name: '计算机基础' })).toHaveCount(0);
-  await expect(page.getByRole('main').getByRole('link', { name: '技术专题' })).toHaveCount(0);
-  await expect(page.getByRole('main').getByRole('link', { name: '计算机基础' })).toHaveCount(0);
   await expect(
     page.getByRole('main').getByRole('link', { name: '查看 Java 后端开发学习路径' }),
   ).toBeVisible();
@@ -117,10 +128,17 @@ test('visitor browses the career overview to a Java backend stage detail', async
   await page.getByRole('link', { name: '查看 Java 后端开发学习路径' }).click();
   expect(new URL(page.url()).pathname).toBe(`${BASE_PATH}/careers/java-backend/`);
   await expect(page.getByRole('heading', { level: 1, name: 'Java 后端开发' })).toBeVisible();
-  await expect(page.getByText('3 个学习阶段')).toBeVisible();
-  await expect(page.getByText('6 个知识模块')).toBeVisible();
-  await expect(page.getByRole('link', { name: /^查看阶段：/ })).toHaveCount(3);
-  await expect(page.getByRole('heading', { level: 4 })).toHaveCount(6);
+  const stageCount = await page.getByRole('link', { name: /^查看阶段：/ }).count();
+  const moduleCount = await page.getByRole('list', { name: /知识模块$/ }).locator(':scope > li').count();
+  expect(stageCount).toBeGreaterThanOrEqual(3);
+  expect(moduleCount).toBeGreaterThanOrEqual(6);
+  await expect(page.getByText(`${stageCount} 个学习阶段`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`${moduleCount} 个知识模块`, { exact: true })).toBeVisible();
+  const foundationModules = await page
+    .getByRole('list', { name: 'Java 基础与面向对象的知识模块' })
+    .locator(':scope > li > h4')
+    .allInnerTexts();
+  expect(foundationModules).toContain('Java 语法与核心类库');
 
   await page
     .getByRole('link', { name: '查看阶段：Java 基础与面向对象' })
@@ -130,13 +148,40 @@ test('visitor browses the career overview to a Java backend stage detail', async
   );
   await expect(page.getByRole('heading', { level: 1, name: 'Java 基础与面向对象' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: '阶段目标' })).toBeVisible();
-  await expect(page.getByRole('list', { name: '知识模块' }).getByRole('listitem')).toHaveCount(2);
+  const modules = page.getByRole('list', { name: '知识模块', exact: true }).locator(':scope > li > h3');
+  await expect(modules).toHaveText(foundationModules);
 });
 
-test('empty top-level learning path categories are not published', async ({ page }) => {
-  for (const emptyKind of ['topics', 'fundamentals']) {
-    const response = await page.goto(`./${emptyKind}/`);
+test('only categories with published paths appear in navigation, homepage and routes', async ({ page }) => {
+  const content = {
+    ...searchCorpusContent,
+    paths: [
+      ...searchCorpusContent.paths,
+      {
+        id: 'path:empty', slug: 'empty', kind: 'fundamental' as const,
+        title: '未发布的基础路径', summary: '尚未添加内容', order: 3,
+      },
+    ],
+  };
+  const site = await createSearchFixtureSite(content, searchCorpusPointBodies);
+  try {
+    await page.goto(site.baseUrl);
+    const navigation = page.getByRole('navigation', { name: '主导航' });
+    const main = page.getByRole('main');
+    await expect(navigation.getByRole('link', { name: '计算机基础' })).toHaveCount(0);
+    await expect(main.getByRole('heading', { name: '计算机基础' })).toHaveCount(0);
+    await expect(main.getByRole('link', { name: /计算机基础|未发布的基础路径/ })).toHaveCount(0);
+    await expect(main.getByRole('heading', { name: '技术专题', exact: true })).toBeVisible();
+    await expect(main.getByRole('link', { name: '查看全部技术专题' })).toHaveAttribute('href', `${BASE_PATH}/topics/`);
+    await navigation.getByRole('link', { name: '技术专题' }).click();
+    expect(page.url()).toBe(site.baseUrl + 'topics/');
+    await expect(page.getByRole('link', { name: '查看 前端技术专题学习路径' })).toHaveAttribute(
+      'href', `${BASE_PATH}/topics/topic-track/`,
+    );
+    const response = await page.goto(site.baseUrl + 'fundamentals/');
     expect(response?.status()).toBe(404);
+  } finally {
+    await site.close();
   }
 });
 
@@ -458,7 +503,7 @@ test('visitor browses the MVP resource library with type, summary, tags, languag
   await expect(library.locator('#resource-liaoxuefeng-java')).toHaveCount(1);
   await expect(library.locator('#resource-oracle-java-tutorial')).toHaveCount(1);
 
-  const oracleTutorial = library.getByRole('article').filter({ hasText: 'The Java Tutorials' });
+  const oracleTutorial = library.locator('#resource-oracle-java-tutorial');
   await expect(oracleTutorial).toContainText('官方文档');
   await expect(oracleTutorial).toContainText('Oracle 官方 Java 教程');
   await expect(oracleTutorial).toContainText('Java');
@@ -520,6 +565,7 @@ test('path and stage pages show direct and aggregated learning resources across 
   });
   await expect(aggregatedStageResources).toContainText('廖雪峰 Java 教程');
 
-  const moduleResources = page.getByRole('region', { name: '模块学习资源', exact: true }).first();
+  const moduleResources = page.locator('#module-java-programming-basics')
+    .getByRole('region', { name: '模块学习资源', exact: true });
   await expect(moduleResources).toContainText('Java 集合与泛型教程');
 });
