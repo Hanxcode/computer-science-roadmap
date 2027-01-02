@@ -67,6 +67,20 @@ npm run --silent import -- preview "../笔记/事务隔离.md" --slug transactio
 
 支持 PNG、JPEG、GIF、WebP、PDF 和 UTF-8 编码的 TXT、CSV。已批准文件写入 `public/attachments/`，元数据写入 `src/content/attachments/`。缺失的相对引用需要先修正再应用。
 
+### 无引用附件检查与清理
+
+无引用附件是 `src/content/attachments/` 中声明的附件，其在知识点 `attachmentIds` 和正文 Markdown 链接或图片中都没有有效引用。报告只读，不修改或删除任何文件，也不清理未知文件、`public/attachments/originals/` 中的公开原件或仓库留存原件。
+
+```sh
+npm run --silent import -- unreferenced-report --workspace .
+```
+
+报告列出每个无引用附件的 ID、元数据路径、公开文件路径和当前文件摘要，并带有 `integrity` 标识。核对报告后，只有独立的显式删除命令才会删除报告中列出的元数据与对应公开文件，其他内容保持不变。删除前会在工作区锁内重新核对最新引用与文件状态；报告之后新增了引用或文件发生变化时，命令会拒绝并要求重新生成报告。
+
+```sh
+node scripts/import-document/cli.ts unreferenced-delete ../cleanup-report.json --confirm '<报告 integrity>' --workspace .
+```
+
 ## 验证
 
 ```sh

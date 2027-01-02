@@ -7,6 +7,8 @@ import { checkAttachmentFiles } from '../../../src/lib/attachments.ts';
 import { validateContent, type ContentSnapshot, type RawContentEntry } from '../../../src/lib/content-integrity.ts';
 import { digest, type Baseline, type PlanData, type PlannedAttachment } from './plan.ts';
 
+export type WorkspaceEntry = RawContentEntry & { digest: string };
+
 export function newPointPath(slug: string) {
   return `${collectionSources.points.base}/${slug}.md`;
 }
@@ -79,7 +81,7 @@ export async function readWorkspace(workspace: string) {
   const root = await stat(workspace).catch(() => null);
   if (!root?.isDirectory()) throw new Error('请指定可读取的工作区目录。');
 
-  async function readCollection(key: keyof typeof collectionSources): Promise<(RawContentEntry & { digest: string })[]> {
+  async function readCollection(key: keyof typeof collectionSources): Promise<WorkspaceEntry[]> {
     const { base, pattern } = collectionSources[key];
     const files = await glob(pattern, { cwd: await resolveTarget(workspace, base), expandDirectories: false });
     return Promise.all(files.sort().map(async (file) => {

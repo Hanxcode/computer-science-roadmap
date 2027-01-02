@@ -1,18 +1,26 @@
 import { lstat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { marked } from 'marked';
-import { BASE_PATH } from '../../site.config.mjs';
+import { BASE_PATH, SITE_BASE_URL, SITE_ORIGIN } from '../../site.config.mjs';
 import type { AttachmentData } from '../content/schemas.ts';
 import type { ContentDiagnostic } from './content-integrity.ts';
 
-export function attachmentPaths(markdown: string): Set<string> {
+export function attachmentPaths(markdown: string, documentUrl = SITE_BASE_URL): Set<string> {
   const paths = new Set<string>();
   if (!markdown.includes('/attachments/')) return paths;
+  const base = new URL(documentUrl);
   marked.walkTokens(marked.lexer(markdown), (token) => {
     if (token.type !== 'link' && token.type !== 'image') return;
-    const url = token.href.split(/[?#]/)[0];
-    if (url.startsWith(BASE_PATH + '/attachments/') && !url.startsWith(BASE_PATH + '/attachments/originals/')) {
-      paths.add('public' + url.slice(BASE_PATH.length));
+    let url: URL;
+    try {
+      url = new URL(token.href, base);
+    } catch {
+      return;
+    }
+    if (url.origin !== SITE_ORIGIN) return;
+    const path = url.pathname;
+    if (path.startsWith(BASE_PATH + '/attachments/') && !path.startsWith(BASE_PATH + '/attachments/originals/')) {
+      paths.add('public' + path.slice(BASE_PATH.length));
     }
   });
   return paths;

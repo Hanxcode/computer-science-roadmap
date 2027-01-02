@@ -7,6 +7,8 @@ const help = `node scripts/import-document/cli.ts preview <文件> [预览选项
 node scripts/import-document/cli.ts apply <计划.json|-> (--confirm <integrity> | --skip) [--workspace <目录>]
 node scripts/import-document/cli.ts batch-preview <文件> <文件>... [--workspace <目录>]
 node scripts/import-document/cli.ts batch-apply <批次.json|-> (--confirm <序号>=<integrity> | --skip <序号>)... [--workspace <目录>]
+node scripts/import-document/cli.ts unreferenced-report [--workspace <目录>]
+node scripts/import-document/cli.ts unreferenced-delete <报告.json|-> --confirm <integrity> [--workspace <目录>]
 
 preview 只读预览单个 Markdown、TXT、普通文本型 PDF 或 DOCX 文件，将导入计划以 JSON 输出到标准输出。
   --title <标题> --summary <简介> --difficulty <${DIFFICULTIES.join('|')}>
@@ -20,7 +22,9 @@ preview 只读预览单个 Markdown、TXT、普通文本型 PDF 或 DOCX 文件�
 apply 从文件或标准输入（-）读取计划。核对计划后用其 integrity 值确认写入，或用 --skip 跳过。
 batch-preview 为每个文件生成独立计划、诊断和状态，输出包含全部计划的导入批次，不修改工作区。
 batch-apply 要求为批次中的每个文件明确选择确认或跳过；阻断文件不能确认，只能修正后重新预览或跳过。
-退出码：0 就绪、已写入或已跳过，1 预览有警告，2 已阻断、参数错误或应用失败。`;
+unreferenced-report 只读报告没有有效引用的附件及其元数据，不修改或删除任何文件。
+unreferenced-delete 读取同一份无引用附件报告，核对 integrity 后原子删除报告中仍无引用的附件元数据与公开文件。
+退出码：0 就绪、已写入、已跳过或已删除，1 预览有警告，2 已阻断、参数错误或应用失败。`;
 
 async function readJson(file: string) {
   const bytes = file === '-' ? await buffer(process.stdin) : await readFile(file);
@@ -31,6 +35,61 @@ async function readJson(file: string) {
 function batchIndex(value: string, option: string): number {
   if (!/^(0|[1-9]\d*)$/.test(value)) throw new Error(`--${option} 需要从 0 开始的批次序号。`);
   return Number(value);
+}
+
+function rejectDuplicateOptions(tokens: readonly { kind: string; name?: string }[]) {
+  const seen = new Set<string>();
+  for (const token of tokens) {
+    if (token.kind !== 'option' || !token.name) continue;
+    if (seen.has(token.name)) throw new Error(`--${token.name} 只能指定一次。`);
+    seen.add(token.name);
+  }
+}
+
+async function runUnreferencedReport(args: string[]) {
+  const { values, tokens } = parseArgs({
+    args,
+    tokens: true,
+    options: {
+      help: { type: 'boolean' },
+      workspace: { type: 'string' },
+    },
+  });
+  rejectDuplicateOptions(tokens);
+  if (values.help) {
+    console.log(help);
+    return;
+  }
+  const { reportUnreferencedAttachments } = await import('./core/cleanup.ts');
+  const report = await reportUnreferencedAttachments({ workspace: values.workspace });
+  console.log(JSON.stringify(report, null, 2));
+}
+
+async function runUnreferencedDelete(args: string[]) {
+  const { positionals, values, tokens } = parseArgs({
+    args,
+    allowPositionals: true,
+    tokens: true,
+    options: {
+      help: { type: 'boolean' },
+      workspace: { type: 'string' },
+      confirm: { type: 'string' },
+    },
+  });
+  rejectDuplicateOptions(tokens);
+  if (values.help) {
+    console.log(help);
+    return;
+  }
+  if (positionals.length !== 1) throw new Error(help);
+  if (!values.confirm?.trim()) throw new Error('unreferenced-delete 需要用 --confirm <integrity> 明确确认删除。');
+  const { deleteUnreferencedAttachments } = await import('./core/cleanup.ts');
+  const report = await readJson(positionals[0]);
+  const result = await deleteUnreferencedAttachments(report, {
+    workspace: values.workspace,
+    confirm: values.confirm,
+  });
+  console.log(JSON.stringify(result, null, 2));
 }
 
 async function runBatchApply(args: string[]) {
@@ -75,6 +134,14 @@ async function main() {
   const rawArgs = process.argv.slice(2);
   if (rawArgs[0] === 'batch-apply') {
     await runBatchApply(rawArgs.slice(1));
+    return;
+  }
+  if (rawArgs[0] === 'unreferenced-report') {
+    await runUnreferencedReport(rawArgs.slice(1));
+    return;
+  }
+  if (rawArgs[0] === 'unreferenced-delete') {
+    await runUnreferencedDelete(rawArgs.slice(1));
     return;
   }
   const { positionals, values, tokens } = parseArgs({
